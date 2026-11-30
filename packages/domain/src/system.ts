@@ -1,0 +1,71 @@
+import { isCapital, type Power } from './powers.ts';
+
+export type PowerplayState = 'Unoccupied' | 'Exploited' | 'Fortified' | 'Stronghold';
+
+export type Operation = 'Acquisition' | 'Reinforcement' | 'Undermining';
+
+export const OPERATIONS: readonly Operation[] = ['Acquisition', 'Reinforcement', 'Undermining'];
+
+export interface ConflictProgress {
+	power: Power;
+	/** Progress towards acquiring the system, as a fraction of the acquisition threshold. */
+	progress: number;
+}
+
+/** What the domain needs to know about a system's Powerplay standing. */
+export interface PowerplaySystem {
+	name: string;
+	state: PowerplayState;
+	/** Absent when the system is Unoccupied. */
+	controllingPower?: Power;
+	/** Powers with a Supporting System whose range covers this system. */
+	supportedBy: readonly Power[];
+	/** Each Power's progress towards acquiring an Unoccupied system. */
+	conflictProgress: readonly ConflictProgress[];
+	strongholdCarrier: boolean;
+}
+
+/** What an Activity in `system` does for `pledgedPower`, or `undefined` if it serves none. */
+export function resolveOperation(
+	system: PowerplaySystem,
+	pledgedPower: Power
+): Operation | undefined {
+	if (system.state === 'Unoccupied' || system.controllingPower === undefined) {
+		return system.supportedBy.includes(pledgedPower) ? 'Acquisition' : undefined;
+	}
+	if (isCapital(system.name)) return undefined;
+	return system.controllingPower === pledgedPower ? 'Reinforcement' : 'Undermining';
+}
+
+const SUPPORTING_RANGE_LY: Partial<Record<PowerplayState, number>> = {
+	Fortified: 20,
+	Stronghold: 30
+};
+
+/** Whether `candidate` is a Supporting System of `pledgedPower` for a system `distanceLy` away. */
+export function isSupportingSystem(
+	candidate: PowerplaySystem,
+	distanceLy: number,
+	pledgedPower: Power
+): boolean {
+	const range = SUPPORTING_RANGE_LY[candidate.state];
+	return range !== undefined && candidate.controllingPower === pledgedPower && distanceLy <= range;
+}
+
+/**
+ * Conflict progress a Power must reach for an Acquisition conflict: 36,000 of the 120,000 Control
+ * Points needed to acquire (SOTL reference card).
+ */
+export const CONFLICT_THRESHOLD = 0.3;
+
+/** Powers past the conflict threshold in an Unoccupied system. */
+export function contenders(system: PowerplaySystem): Power[] {
+	if (system.state !== 'Unoccupied') return [];
+	return system.conflictProgress
+		.filter(({ progress }) => progress >= CONFLICT_THRESHOLD)
+		.map(({ power }) => power);
+}
+
+export function isContested(system: PowerplaySystem): boolean {
+	return contenders(system).length >= 2;
+}

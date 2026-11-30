@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { PACKAGE_NAME } from '@punya/domain';
+import { normalisePower } from '@punya/domain';
 
 describe('@punya/web', () => {
-	it('can import the domain package', () => {
-		expect(PACKAGE_NAME).toBe('@punya/domain');
+	it('uses the domain package', () => {
+		expect(normalisePower('A. Lavigny-Duval')).toBe('Arissa Lavigny-Duval');
 	});
 });
