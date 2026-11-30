@@ -3,7 +3,14 @@
 	"compilerOptions": {
 		"strict": true,
 		"allowImportingTsExtensions": true,
+		// Mirror the strictness flags from tsconfig.base.json; SvelteKit's generated
+		// config must be the one extended, so these can't be inherited.
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
+		"noImplicitOverride": true,
+		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
 		"types": ["$app/types", "./worker-configuration.d.ts", "node"]
 	},
-	"include": ["src", "vite.config.ts"]
+	"include": ["src", "vite.config.ts", ".storybook/**/*.ts"]
 }

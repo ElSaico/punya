@@ -3,11 +3,12 @@ import js from '@eslint/js';
 import storybook from 'eslint-plugin-storybook';
 import svelte from 'eslint-plugin-svelte';
 import { defineConfig, includeIgnoreFile } from 'eslint/config';
+import { fileURLToPath } from 'node:url';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-	includeIgnoreFile(new URL('.gitignore', import.meta.url).pathname),
+	includeIgnoreFile(fileURLToPath(new URL('.gitignore', import.meta.url))),
 	{ ignores: ['.scratch/', '**/worker-configuration.d.ts'] },
 	js.configs.recommended,
 	ts.configs.recommendedTypeChecked,

@@ -1,6 +1,8 @@
-# Issue tracker: Local Markdown
+# Issue tracker: Local Markdown, plus GitHub Issues
 
-Issues and specs for this repo live as markdown files in `.scratch/`.
+Specs and implementation issues live as markdown files in `.scratch/`. They are **local and machine-only**: `.scratch/` is gitignored and never committed. So don't cite `.scratch/` paths in commits, code or committed docs; a fresh clone or CI won't have them.
+
+All other issues (bug reports, merit-value corrections from the "report a correction" link, community requests) come from **GitHub Issues** on the repo; use the `gh` CLI for those.
 
 ## Conventions
 

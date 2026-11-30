@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues are tracked as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+Specs and implementation issues are local, machine-only markdown files under `.scratch/<feature>/` (gitignored); all other issues come from GitHub Issues. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
