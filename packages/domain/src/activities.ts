@@ -51,80 +51,204 @@ export function weakerConfidence(a: Confidence, b: Confidence): Confidence {
 	return a === 'low' || b === 'low' ? 'low' : 'high';
 }
 
-/** The forum post's abbreviations for each Power. */
-const ABBREVIATIONS: Readonly<Record<string, Power>> = {
-	A: 'Aisling Duval',
-	ALD: 'Arissa Lavigny-Duval',
-	D: 'Archon Delaine',
-	DP: 'Denton Patreus',
-	EM: 'Edmund Mahon',
-	FW: 'Felicia Winters',
-	JA: 'Jerome Archer',
-	LYR: 'Li Yong-Rui',
-	NK: 'Nakato Kaine',
-	PA: 'Pranav Antal',
-	YG: 'Yuri Grom',
-	ZT: 'Zemina Torval'
-};
+/** An Activity's place in one Operation: the Powers that prefer it there, and how surely. */
+interface OperationEntry {
+	preferredBy: readonly Power[];
+	/** Powers the forum post marks as divergent (`‡`): a Preferred Activity at low confidence. */
+	lowConfidence?: readonly Power[];
+}
 
 /**
- * Each Operation's Activities, with the Powers that prefer them, copied from the forum post.
- * `‡` marks an entry the post flags as divergent (low confidence); `ALL` means every Power.
- * The post's `†` (replaced Escape Pods as a Preferred Activity) is a normal entry.
+ * Each Operation's Activities, with the Powers that prefer them, copied from the forum post. The
+ * post's `†` (replaced Escape Pods as a Preferred Activity) marks a normal entry.
  */
-const ACTIVITIES_BY_OPERATION: Readonly<Record<Operation, Partial<Record<Activity, string>>>> = {
+const ACTIVITIES_BY_OPERATION: Readonly<
+	Record<Operation, Partial<Record<Activity, OperationEntry>>>
+> = {
 	Acquisition: {
-		'bounty-hunting': 'ALD YG DP JA',
-		'holoscreen-hacking': 'A ALD NK JA LYR FW',
-		'power-kills': '',
-		'retrieve-specific-goods': 'D',
-		'megaship-scanning': 'YG PA JA',
-		trade: 'ALD EM DP LYR ZT',
-		mining: 'EM FW NK ZT',
-		'rare-goods': 'EM A DP LYR PA',
-		'transfer-classified-data': 'YG JA D',
-		'transfer-association-data': 'A ALD LYR D',
-		'transfer-research-data': 'EM YG PA DP ZT',
-		'power-commodities': 'ALL',
-		'upload-malware': 'D',
+		'bounty-hunting': {
+			preferredBy: ['Arissa Lavigny-Duval', 'Yuri Grom', 'Denton Patreus', 'Jerome Archer']
+		},
+		'holoscreen-hacking': {
+			preferredBy: [
+				'Aisling Duval',
+				'Arissa Lavigny-Duval',
+				'Nakato Kaine',
+				'Jerome Archer',
+				'Li Yong-Rui',
+				'Felicia Winters'
+			]
+		},
+		'power-kills': { preferredBy: [] },
+		'retrieve-specific-goods': { preferredBy: ['Archon Delaine'] },
+		'megaship-scanning': { preferredBy: ['Yuri Grom', 'Pranav Antal', 'Jerome Archer'] },
+		trade: {
+			preferredBy: [
+				'Arissa Lavigny-Duval',
+				'Edmund Mahon',
+				'Denton Patreus',
+				'Li Yong-Rui',
+				'Zemina Torval'
+			]
+		},
+		mining: { preferredBy: ['Edmund Mahon', 'Felicia Winters', 'Nakato Kaine', 'Zemina Torval'] },
+		'rare-goods': {
+			preferredBy: [
+				'Edmund Mahon',
+				'Aisling Duval',
+				'Denton Patreus',
+				'Li Yong-Rui',
+				'Pranav Antal'
+			]
+		},
+		'transfer-classified-data': { preferredBy: ['Yuri Grom', 'Jerome Archer', 'Archon Delaine'] },
+		'transfer-association-data': {
+			preferredBy: ['Aisling Duval', 'Arissa Lavigny-Duval', 'Li Yong-Rui', 'Archon Delaine']
+		},
+		'transfer-research-data': {
+			preferredBy: ['Edmund Mahon', 'Yuri Grom', 'Pranav Antal', 'Denton Patreus', 'Zemina Torval']
+		},
+		'power-commodities': { preferredBy: POWERS },
+		'upload-malware': { preferredBy: ['Archon Delaine'] },
 		// Contested System only
-		'aid-missions': 'NK FW',
-		'flood-markets': '',
-		'scan-ships-and-wakes': 'YG'
+		'aid-missions': { preferredBy: ['Nakato Kaine', 'Felicia Winters'] },
+		'flood-markets': { preferredBy: [] },
+		'scan-ships-and-wakes': { preferredBy: ['Yuri Grom'] }
 	},
 	Reinforcement: {
-		'bounty-hunting': 'ALD YG DP JA',
-		'aid-missions': 'EM A‡ PA NK FW',
-		'biological-samples': 'EM‡ PA LYR',
-		'cartography-data': 'EM A PA NK LYR ZT',
-		salvage: 'EM YG PA DP JA D FW ZT NK',
-		'holoscreen-hacking': 'A DP JA',
-		'power-kills': 'ALD YG DP JA D',
-		'reboot-missions': '',
-		'megaship-scanning': 'ALD D ZT',
-		'scan-ships-and-wakes': 'ALD YG PA DP NK JA D FW',
-		trade: 'EM A LYR ZT',
-		mining: 'ZT EM FW',
-		'rare-goods': 'LYR D',
-		'transfer-classified-data': 'NK',
-		'transfer-association-data': 'YG LYR',
-		'power-commodities': 'ALL'
+		'bounty-hunting': {
+			preferredBy: ['Arissa Lavigny-Duval', 'Yuri Grom', 'Denton Patreus', 'Jerome Archer']
+		},
+		'aid-missions': {
+			preferredBy: ['Edmund Mahon', 'Pranav Antal', 'Nakato Kaine', 'Felicia Winters'],
+			lowConfidence: ['Aisling Duval']
+		},
+		'biological-samples': {
+			preferredBy: ['Pranav Antal', 'Li Yong-Rui'],
+			lowConfidence: ['Edmund Mahon']
+		},
+		'cartography-data': {
+			preferredBy: [
+				'Edmund Mahon',
+				'Aisling Duval',
+				'Pranav Antal',
+				'Nakato Kaine',
+				'Li Yong-Rui',
+				'Zemina Torval'
+			]
+		},
+		salvage: {
+			preferredBy: [
+				'Edmund Mahon',
+				'Yuri Grom',
+				'Pranav Antal',
+				'Denton Patreus',
+				'Jerome Archer',
+				'Archon Delaine',
+				'Felicia Winters',
+				'Zemina Torval',
+				'Nakato Kaine'
+			]
+		},
+		'holoscreen-hacking': { preferredBy: ['Aisling Duval', 'Denton Patreus', 'Jerome Archer'] },
+		'power-kills': {
+			preferredBy: [
+				'Arissa Lavigny-Duval',
+				'Yuri Grom',
+				'Denton Patreus',
+				'Jerome Archer',
+				'Archon Delaine'
+			]
+		},
+		'reboot-missions': { preferredBy: [] },
+		'megaship-scanning': {
+			preferredBy: ['Arissa Lavigny-Duval', 'Archon Delaine', 'Zemina Torval']
+		},
+		'scan-ships-and-wakes': {
+			preferredBy: [
+				'Arissa Lavigny-Duval',
+				'Yuri Grom',
+				'Pranav Antal',
+				'Denton Patreus',
+				'Nakato Kaine',
+				'Jerome Archer',
+				'Archon Delaine',
+				'Felicia Winters'
+			]
+		},
+		trade: { preferredBy: ['Edmund Mahon', 'Aisling Duval', 'Li Yong-Rui', 'Zemina Torval'] },
+		mining: { preferredBy: ['Zemina Torval', 'Edmund Mahon', 'Felicia Winters'] },
+		'rare-goods': { preferredBy: ['Li Yong-Rui', 'Archon Delaine'] },
+		'transfer-classified-data': { preferredBy: ['Nakato Kaine'] },
+		'transfer-association-data': { preferredBy: ['Yuri Grom', 'Li Yong-Rui'] },
+		'power-commodities': { preferredBy: POWERS }
 	},
 	Undermining: {
-		'commit-crimes': 'YG JA‡ LYR D',
-		'aid-missions': 'EM FW NK',
-		'flood-markets': 'A ZT LYR‡',
-		salvage: 'PA FW NK A EM',
-		'holoscreen-hacking': 'A‡ ALD JA LYR',
-		'power-kills': 'ALD YG DP JA D‡',
-		'retrieve-specific-goods': 'D',
-		'megaship-scanning': 'YG DP JA FW',
-		mining: '',
-		'transfer-classified-data': 'ALD DP FW YG',
-		'transfer-association-data': 'EM A PA NK LYR ZT',
-		'transfer-research-data': 'ALD PA NK LYR ZT EM‡',
-		'power-commodities': 'ALL',
-		'upload-malware': 'YG‡ PA DP JA D ZT'
+		'commit-crimes': {
+			preferredBy: ['Yuri Grom', 'Li Yong-Rui', 'Archon Delaine'],
+			lowConfidence: ['Jerome Archer']
+		},
+		'aid-missions': { preferredBy: ['Edmund Mahon', 'Felicia Winters', 'Nakato Kaine'] },
+		'flood-markets': {
+			preferredBy: ['Aisling Duval', 'Zemina Torval'],
+			lowConfidence: ['Li Yong-Rui']
+		},
+		salvage: {
+			preferredBy: [
+				'Pranav Antal',
+				'Felicia Winters',
+				'Nakato Kaine',
+				'Aisling Duval',
+				'Edmund Mahon'
+			]
+		},
+		'holoscreen-hacking': {
+			preferredBy: ['Arissa Lavigny-Duval', 'Jerome Archer', 'Li Yong-Rui'],
+			lowConfidence: ['Aisling Duval']
+		},
+		'power-kills': {
+			preferredBy: ['Arissa Lavigny-Duval', 'Yuri Grom', 'Denton Patreus', 'Jerome Archer'],
+			lowConfidence: ['Archon Delaine']
+		},
+		'retrieve-specific-goods': { preferredBy: ['Archon Delaine'] },
+		'megaship-scanning': {
+			preferredBy: ['Yuri Grom', 'Denton Patreus', 'Jerome Archer', 'Felicia Winters']
+		},
+		mining: { preferredBy: [] },
+		'transfer-classified-data': {
+			preferredBy: ['Arissa Lavigny-Duval', 'Denton Patreus', 'Felicia Winters', 'Yuri Grom']
+		},
+		'transfer-association-data': {
+			preferredBy: [
+				'Edmund Mahon',
+				'Aisling Duval',
+				'Pranav Antal',
+				'Nakato Kaine',
+				'Li Yong-Rui',
+				'Zemina Torval'
+			]
+		},
+		'transfer-research-data': {
+			preferredBy: [
+				'Arissa Lavigny-Duval',
+				'Pranav Antal',
+				'Nakato Kaine',
+				'Li Yong-Rui',
+				'Zemina Torval'
+			],
+			lowConfidence: ['Edmund Mahon']
+		},
+		'power-commodities': { preferredBy: POWERS },
+		'upload-malware': {
+			preferredBy: [
+				'Pranav Antal',
+				'Denton Patreus',
+				'Jerome Archer',
+				'Archon Delaine',
+				'Zemina Torval'
+			],
+			lowConfidence: ['Yuri Grom']
+		}
 	}
 };
 
@@ -215,22 +339,17 @@ const POWER_COMMODITIES: Readonly<Record<Power, Readonly<Record<Operation, strin
 	}
 };
 
-function parsePreferences(entry: string): Map<Power, Confidence> {
-	if (entry === 'ALL') return new Map(POWERS.map((power) => [power, 'high']));
-	const preferences = new Map<Power, Confidence>();
-	for (const token of entry.split(' ').filter(Boolean)) {
-		const divergent = token.endsWith('‡');
-		const power = ABBREVIATIONS[token.replace('‡', '')];
-		if (power === undefined) throw new Error(`Unknown Power abbreviation: ${token}`);
-		preferences.set(power, divergent ? 'low' : 'high');
-	}
-	return preferences;
+function preferences({ preferredBy, lowConfidence = [] }: OperationEntry): Map<Power, Confidence> {
+	return new Map<Power, Confidence>([
+		...preferredBy.map((power) => [power, 'high'] as const),
+		...lowConfidence.map((power) => [power, 'low'] as const)
+	]);
 }
 
 const PREFERENCES = new Map(
 	Object.entries(ACTIVITIES_BY_OPERATION).flatMap(([operation, activities]) =>
 		Object.entries(activities).map(
-			([activity, entry]) => [`${operation}/${activity}`, parsePreferences(entry)] as const
+			([activity, entry]) => [`${operation}/${activity}`, preferences(entry)] as const
 		)
 	)
 );
