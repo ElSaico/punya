@@ -3,4 +3,8 @@ packages:
 allowBuilds:
   workerd: true
   esbuild: true
+  # Optional native speedups and a version check pulled in by Testcontainers; not needed.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
 engineStrict: true

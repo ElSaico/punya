@@ -1,0 +1,20 @@
+# Local development services. Start with `docker compose up -d`.
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    environment:
+      POSTGRES_USER: punya
+      POSTGRES_PASSWORD: punya
+      POSTGRES_DB: punya
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U punya -d punya']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
