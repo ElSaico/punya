@@ -25,3 +25,9 @@ export async function systemsWithin(
 			.orderBy(distanceLy)
 	);
 }
+
+/** Whether any system is stored, such as after a bootstrap. */
+export async function hasSystems(db: Database): Promise<boolean> {
+	const [stored] = await db.select({ id64: systems.id64 }).from(systems).limit(1);
+	return stored !== undefined;
+}

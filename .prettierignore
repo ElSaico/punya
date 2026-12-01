@@ -13,3 +13,6 @@ packages/web/static/
 **/worker-configuration.d.ts
 **/.svelte-kit/
 **/storybook-static/
+
+# Recorded data kept in its source layout
+packages/listener/src/spansh/fixtures/

@@ -8,11 +8,13 @@
 	},
 	"dependencies": {
 		"@punya/db": "workspace:*",
-		"@punya/domain": "workspace:*"
+		"@punya/domain": "workspace:*",
+		"drizzle-orm": "0.45.4"
 	},
 	"scripts": {
 		"typecheck": "tsc -p .",
 		"test": "vitest run",
-		"start": "node src/main.ts"
+		"start": "node src/main.ts",
+		"spansh:import": "node src/spansh/cli.ts"
 	}
 }
