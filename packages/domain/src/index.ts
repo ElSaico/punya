@@ -35,3 +35,33 @@ export {
 	type Eligibility,
 	type RouteCandidate
 } from './eligibility.ts';
+export {
+	MERIT_FORMULAS,
+	meritFormula,
+	REFERENCE_CARD,
+	type MeritFormula,
+	type MeritUnit
+} from './merit-formulas.ts';
+export {
+	estimateMerits,
+	powerCommodityAllowance,
+	type MeritEstimate,
+	type MeritEstimateInput,
+	type MeritRange
+} from './merits.ts';
+export { cycleStart, nextCycleTick } from './cycle.ts';
+export {
+	rankOpportunities,
+	type CommanderContext,
+	type DataAge,
+	type InputAge,
+	type ObservedAt,
+	type Opportunity,
+	type OpportunityNote,
+	type RouteEnd,
+	type RouteOpportunity,
+	type RouteOpportunityCandidate,
+	type ShipProfile,
+	type SiteOpportunity,
+	type SiteOpportunityCandidate
+} from './opportunities.ts';

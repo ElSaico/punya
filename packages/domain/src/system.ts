@@ -23,6 +23,12 @@ export interface PowerplaySystem {
 	/** Each Power's progress towards acquiring an Unoccupied system. */
 	conflictProgress: readonly ConflictProgress[];
 	strongholdCarrier: boolean;
+	/**
+	 * How far a controlled system is through its Powerplay State: below 0 once net Undermining has
+	 * pushed it under the threshold of the State below, 1 or more at or past the next threshold.
+	 * Absent when unknown.
+	 */
+	stateProgress?: number;
 }
 
 /** What an Activity in `system` does for `pledgedPower`, or `undefined` if it serves none. */

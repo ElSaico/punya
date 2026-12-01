@@ -46,6 +46,11 @@ export type V1Activity = (typeof V1_ACTIVITIES)[number];
 
 export type Confidence = 'high' | 'low';
 
+/** The weaker of two Confidences: an estimate is only as firm as its shakiest input. */
+export function weakerConfidence(a: Confidence, b: Confidence): Confidence {
+	return a === 'low' || b === 'low' ? 'low' : 'high';
+}
+
 /** The forum post's abbreviations for each Power. */
 const ABBREVIATIONS: Readonly<Record<string, Power>> = {
 	A: 'Aisling Duval',

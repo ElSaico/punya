@@ -2,6 +2,7 @@ import {
 	countsFor,
 	strongholdCarrierBlocks,
 	isVulnerableTo,
+	weakerConfidence,
 	type Activity,
 	type Confidence,
 	type RouteActivity,
@@ -97,7 +98,7 @@ export function routeEligibility(
 
 	const sourced = originConfidence(activity, operation, route, pledgedPower);
 	if (sourced === undefined) return undefined;
-	return eligibility(operation, lower(counts, sourced), destination);
+	return eligibility(operation, weakerConfidence(counts, sourced), destination);
 }
 
 /** Whether the Route's origin satisfies the Route Activity's rule for `operation`. */
@@ -171,10 +172,6 @@ function rivalVulnerable(
 
 function vulnerablePowers(activity: Activity): Power[] {
 	return POWERS.filter((power) => isVulnerableTo(power, activity));
-}
-
-function lower(a: Confidence, b: Confidence): Confidence {
-	return a === 'low' || b === 'low' ? 'low' : 'high';
 }
 
 function eligibility(
