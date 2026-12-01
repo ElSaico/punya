@@ -14,6 +14,10 @@ _Avoid_: Faction (that's a minor faction, a different game concept)
 The single Power the commander currently supports; it frames every search.
 _Avoid_: Main power, my power
 
+**Rival**:
+Any Power other than the Pledged Power.
+_Avoid_: Enemy, opponent, other Power
+
 **Merit**:
 Personal Powerplay currency a commander earns for their Pledged Power by performing Activities.
 _Avoid_: Points, score
@@ -103,6 +107,10 @@ _Avoid_: Yield, ratio
 **Merit Projection**:
 The estimated total Merits for an Opportunity given a quantity the commander enters or their Ship Profile implies.
 _Avoid_: Total, forecast
+
+**Confidence**:
+How firmly community sources back an estimate or eligibility rule: low when they disagree, when none documents it, or when the only source is tentative.
+_Avoid_: Accuracy, certainty, reliability
 
 **Data Age**:
 How long ago the information behind an Opportunity was last observed in-game.
