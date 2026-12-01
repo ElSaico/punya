@@ -110,8 +110,8 @@ function originConfidence(
 	const rules = ORIGIN_RULES[activity];
 	const normal = rules[operation]?.(route, pledgedPower);
 	if (normal !== undefined) return normal;
-	// A rival's Vulnerability counts as Acquisition in a Contested System. Where its origin must be is
-	// undocumented; we assume the Undermining rule, at low confidence.
+	// A rival's Vulnerability counts as Acquisition in a Contested System, at low confidence. The forum
+	// post calls Vulnerabilities "additional undermining activities", so the Undermining origin rule applies.
 	const viaRivalVulnerability =
 		operation === 'Acquisition' && rivalVulnerable(activity, route.destination, pledgedPower);
 	if (!viaRivalVulnerability || rules.Undermining?.(route, pledgedPower) === undefined) {
