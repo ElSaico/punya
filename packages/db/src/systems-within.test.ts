@@ -5,7 +5,7 @@ import { startTestDatabase, type TestDatabase } from '@punya/db/testing';
 const observedAt = new Date('2026-11-26T08:00:00Z');
 
 function system(id64: bigint, name: string, x: number, y: number, z: number) {
-	return { id64, name, position: { x, y, z }, powerplayState: 'Unoccupied' as const, observedAt };
+	return { id64, name, x, y, z, powerplayState: 'Unoccupied' as const, observedAt };
 }
 
 describe('systemsWithin', () => {
@@ -46,7 +46,9 @@ describe('systemsWithin', () => {
 		expect(lave).toMatchObject({
 			id64: 3932277478114n,
 			name: 'Lave',
-			position: { x: 75.75, y: 48.75, z: 70.75 },
+			x: 75.75,
+			y: 48.75,
+			z: 70.75,
 			powerplayState: 'Unoccupied',
 			conflictProgress: [],
 			strongholdCarrier: false,

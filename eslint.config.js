@@ -23,7 +23,9 @@ export default defineConfig(
 		},
 		rules: {
 			// TypeScript already checks undefined identifiers.
-			'no-undef': 'off'
+			'no-undef': 'off',
+			// Allows omitting a key by destructuring it out: `const { omitted, ...rest } = object`.
+			'@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }]
 		}
 	},
 	{

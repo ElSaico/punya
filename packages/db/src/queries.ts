@@ -3,7 +3,10 @@ import type { Database } from './client.ts';
 import type { Position } from './position.ts';
 import { systems } from './schema.ts';
 
-export type SystemRow = typeof systems.$inferSelect;
+/** A stored system; `position` only exists for SQL, the coordinates are in `x`, `y` and `z`. */
+export type SystemRow = Omit<typeof systems.$inferSelect, 'position'>;
+
+const { position, ...systemColumns } = getTableColumns(systems);
 
 /** Systems within `maxDistanceLy` of `point`, nearest first, each with its distance. */
 export async function systemsWithin(
@@ -15,7 +18,7 @@ export async function systemsWithin(
 	const distanceLy = sql`ST_3DDistance(${systems.position}, ${origin})`.mapWith(Number);
 	return (
 		db
-			.select({ ...getTableColumns(systems), distanceLy })
+			.select({ ...systemColumns, distanceLy })
 			.from(systems)
 			// ST_3DDWithin, unlike a comparison on ST_3DDistance, can use the n-D spatial index.
 			.where(sql`ST_3DDWithin(${systems.position}, ${origin}, ${maxDistanceLy}::float8)`)

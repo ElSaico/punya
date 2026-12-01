@@ -62,7 +62,10 @@ CREATE TABLE "stations" (
 CREATE TABLE "systems" (
 	"id64" bigint PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
-	"position" geometry(PointZ, 0) NOT NULL,
+	"x" double precision NOT NULL,
+	"y" double precision NOT NULL,
+	"z" double precision NOT NULL,
+	"position" geometry(PointZ, 0) GENERATED ALWAYS AS (ST_MakePoint(x, y, z)) STORED,
 	"powerplay_state" "powerplay_state" NOT NULL,
 	"controlling_power" text,
 	"powers" text[] DEFAULT '{}' NOT NULL,

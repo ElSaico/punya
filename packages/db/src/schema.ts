@@ -1,4 +1,5 @@
 import type { ConflictProgress, Power, PowerplayState } from '@punya/domain';
+import { sql } from 'drizzle-orm';
 import {
 	bigint,
 	boolean,
@@ -48,7 +49,12 @@ export const systems = pgTable(
 	{
 		id64: systemId64().primaryKey(),
 		name: text().notNull(),
-		position: pointZ().notNull(),
+		/** Galactic coordinates in light years, on the game's 1/32 ly grid (exact as doubles). */
+		x: doublePrecision().notNull(),
+		y: doublePrecision().notNull(),
+		z: doublePrecision().notNull(),
+		/** The coordinates as a point, for the 3D spatial index and distance queries. */
+		position: pointZ().generatedAlwaysAs(sql`ST_MakePoint(x, y, z)`),
 		powerplayState: powerplayState().notNull(),
 		/** Absent when the system is Unoccupied. */
 		controllingPower: text().$type<Power>(),

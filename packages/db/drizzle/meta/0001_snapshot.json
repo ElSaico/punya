@@ -1,5 +1,5 @@
 {
-	"id": "2614ff1c-7c50-4d5b-b394-a30eea022766",
+	"id": "dab07477-216d-4b70-85f4-d93997735532",
 	"prevId": "0e3170ac-3b8f-4f8c-badc-f8be40e9a48e",
 	"version": "7",
 	"dialect": "postgresql",
@@ -452,11 +452,33 @@
 					"primaryKey": false,
 					"notNull": true
 				},
+				"x": {
+					"name": "x",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"y": {
+					"name": "y",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"z": {
+					"name": "z",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
 				"position": {
 					"name": "position",
 					"type": "geometry(PointZ, 0)",
 					"primaryKey": false,
-					"notNull": true
+					"notNull": false,
+					"generated": {
+						"as": "ST_MakePoint(x, y, z)",
+						"type": "stored"
+					}
 				},
 				"powerplay_state": {
 					"name": "powerplay_state",
