@@ -47,3 +47,33 @@ export async function lastEddnMessageAt(db: Database): Promise<Date | undefined>
 	const [row] = await db.select({ at: eddnStatus.lastMessageAt }).from(eddnStatus);
 	return row?.at;
 }
+
+/** A system's name and position: all a Reference System needs. */
+export interface NamedPosition extends Position {
+	name: string;
+}
+
+/** The stored system named `name` in any case, if any. */
+export async function systemNamed(db: Database, name: string): Promise<NamedPosition | undefined> {
+	const [found] = await db
+		.select({ name: systems.name, x: systems.x, y: systems.y, z: systems.z })
+		.from(systems)
+		.where(sql`lower(${systems.name}) = ${name.toLowerCase()}`)
+		.limit(1);
+	return found;
+}
+
+/** Stored systems whose name starts with `prefix` in any case, shortest name first. */
+export async function systemsNamedFrom(
+	db: Database,
+	prefix: string,
+	limit: number
+): Promise<NamedPosition[]> {
+	const pattern = `${prefix.toLowerCase().replace(/[\\%_]/g, '\\$&')}%`;
+	return db
+		.select({ name: systems.name, x: systems.x, y: systems.y, z: systems.z })
+		.from(systems)
+		.where(sql`lower(${systems.name}) LIKE ${pattern}`)
+		.orderBy(sql`length(${systems.name})`, systems.name)
+		.limit(limit);
+}

@@ -10,12 +10,15 @@ export interface TestDatabase {
 	stop: () => Promise<void>;
 }
 
-/** Starts a throwaway PostGIS container with the schema migrated. Needs Docker. */
-export async function startTestDatabase(): Promise<TestDatabase> {
+/**
+ * Starts a throwaway PostGIS container, with the schema migrated unless `migrated` is false. Needs
+ * Docker.
+ */
+export async function startTestDatabase({ migrated = true } = {}): Promise<TestDatabase> {
 	const container = await new PostgreSqlContainer(POSTGIS_IMAGE).start();
 	const url = container.getConnectionUri();
 	const { db, close } = connect(url);
-	await migrate(db);
+	if (migrated) await migrate(db);
 	return {
 		db,
 		url,

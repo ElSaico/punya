@@ -14,7 +14,8 @@ import {
 	primaryKey,
 	text,
 	timestamp,
-	unique
+	unique,
+	uniqueIndex
 } from 'drizzle-orm/pg-core';
 import { pointZ } from './position.ts';
 
@@ -75,7 +76,11 @@ export const systems = pgTable(
 		strongholdCarrierObservedAt: timestamp({ withTimezone: true }),
 		observedAt: observedAt()
 	},
-	(t) => [index('systems_position_idx').using('gist', t.position.op('gist_geometry_ops_nd'))]
+	(t) => [
+		index('systems_position_idx').using('gist', t.position.op('gist_geometry_ops_nd')),
+		// For name prefix searches in any case: `lower(name) LIKE 'prefix%'`.
+		index('systems_name_prefix_idx').using('btree', sql`lower(${t.name}) text_pattern_ops`)
+	]
 );
 
 /**
@@ -203,3 +208,24 @@ export const cycles = pgTable('cycles', {
 	startedAt: timestamp({ withTimezone: true }).primaryKey(),
 	observedAt: observedAt()
 });
+
+/** Where a Reference System we don't store was resolved from. */
+export const referenceSystemSource = pgEnum('reference_system_source', ['edsm', 'spansh']);
+
+/**
+ * Systems we don't store, resolved once by exact name from EDSM or Spansh so they can be a
+ * Reference System. Names are unique in any case, as in the game.
+ */
+export const referenceSystems = pgTable(
+	'reference_systems',
+	{
+		/** The name as the source spells it. */
+		name: text().primaryKey(),
+		x: doublePrecision().notNull(),
+		y: doublePrecision().notNull(),
+		z: doublePrecision().notNull(),
+		source: referenceSystemSource().notNull(),
+		resolvedAt: timestamp({ withTimezone: true }).notNull()
+	},
+	(t) => [uniqueIndex('reference_systems_lower_name_idx').on(sql`lower(${t.name})`)]
+);

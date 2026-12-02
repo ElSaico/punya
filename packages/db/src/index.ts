@@ -4,15 +4,24 @@ export {
 	hasSystems,
 	lastEddnMessageAt,
 	latestCycleStart,
+	systemNamed,
+	systemsNamedFrom,
 	systemsWithin,
+	type NamedPosition,
 	type SystemRow
 } from './queries.ts';
+export {
+	cachedReferenceSystem,
+	cacheReferenceSystem,
+	type ResolvedReferenceSystem
+} from './reference-systems.ts';
 export {
 	cycles,
 	eddnStatus,
 	hotspots,
 	marketCommodities,
 	marketSnapshots,
+	referenceSystems,
 	rings,
 	signals,
 	stations,
