@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
 import { toSnakeCase } from 'drizzle-orm/casing';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Database } from './client.ts';
@@ -303,14 +303,61 @@ function isNewer(observedAt: PgColumn): SQL {
 	return sql`excluded.observed_at > ${observedAt}`;
 }
 
-/** Records that a Cycle had started by `startedAt`; a start already recorded is kept. */
-export async function recordCycleStart(db: Database, startedAt: Date): Promise<void> {
-	await db.insert(cycles).values({ startedAt, observedAt: startedAt }).onConflictDoNothing();
+/** When the current Cycle and the one before it were scheduled to start. */
+export interface ScheduledCycleStarts {
+	current: Date;
+	previous: Date;
 }
 
 /**
- * Records that an EDDN message was received at `receivedAt`. Writes at most every few seconds, as
- * messages arrive several a second and the silence alert counts in minutes.
+ * Records the current Cycle's start at `system.observedAt` when `system`, about to be written, is
+ * the first observation to show it: its per-Cycle totals are lower than the stored ones, and no
+ * start at or after the scheduled one is recorded yet. Totals only grow within a Cycle, so a drop
+ * means a reset; the tick can run late, so the schedule alone can't tell.
+ *
+ * The stored totals count only if observed since the previous Cycle started, which is the later of
+ * its scheduled start and its latest recorded one: a drop from totals stored earlier could be that
+ * Cycle's own reset. Totals stored after the current Cycle's scheduled start count too, as a late
+ * tick leaves them unreset.
+ */
+export async function recordCycleStartOnReset(
+	db: Database,
+	system: SystemObservation,
+	scheduled: ScheduledCycleStarts
+): Promise<void> {
+	const { id64, reinforcement, undermining, observedAt } = system;
+	if (reinforcement == null || undermining == null) return;
+	const at = timestamp(observedAt);
+	const previousStart = sql`greatest(${timestamp(scheduled.previous)}, (select max(${cycles.startedAt}) from ${cycles}))`;
+	const resetSystem = db
+		.select({ id64: systems.id64 })
+		.from(systems)
+		.where(
+			and(
+				eq(systems.id64, id64),
+				or(gt(systems.reinforcement, reinforcement), gt(systems.undermining, undermining)),
+				gte(systems.observedAt, previousStart),
+				lt(systems.observedAt, observedAt)
+			)
+		);
+	await db.execute(sql`
+		insert into ${cycles} (${sql.identifier('started_at')}, ${sql.identifier('observed_at')})
+		select ${at}, ${at}
+		where not exists (
+			select 1 from ${cycles} where ${cycles.startedAt} >= ${timestamp(scheduled.current)}
+		)
+		and exists (${resetSystem})
+		on conflict do nothing
+	`);
+}
+
+function timestamp(date: Date): SQL {
+	return sql`${date.toISOString()}::timestamptz`;
+}
+
+/**
+ * Records that an EDDN message was received at `receivedAt`, unless a later one is recorded. Every
+ * call writes, so the caller throttles it.
  */
 export async function recordEddnMessage(db: Database, receivedAt: Date): Promise<void> {
 	await db
@@ -319,6 +366,6 @@ export async function recordEddnMessage(db: Database, receivedAt: Date): Promise
 		.onConflictDoUpdate({
 			target: eddnStatus.id,
 			set: fromExcluded(['lastMessageAt']),
-			setWhere: sql`${eddnStatus.lastMessageAt} < excluded.last_message_at - interval '5 seconds'`
+			setWhere: sql`${eddnStatus.lastMessageAt} < excluded.last_message_at`
 		});
 }

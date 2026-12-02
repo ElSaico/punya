@@ -15,7 +15,7 @@ import {
 import { startTestDatabase, type TestDatabase } from '@punya/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ingestEddnMessage } from './ingest.ts';
+import { eddnMessageHandler, ingestEddnMessage } from './ingest.ts';
 
 /** Messages recorded from the live EDDN relay, one per line, with their uploader IDs replaced. */
 const RECORDED = readFileSync(new URL('fixtures/messages.jsonl', import.meta.url), 'utf8')
@@ -278,7 +278,7 @@ describe('ingestEddnMessage', () => {
 	});
 });
 
-describe('ingestEddnMessage for the silence alert', () => {
+describe('eddnMessageHandler for the silence alert', () => {
 	let testDb: TestDatabase;
 
 	beforeAll(async () => {
@@ -287,14 +287,18 @@ describe('ingestEddnMessage for the silence alert', () => {
 
 	afterAll(() => testDb?.stop());
 
-	it('records when the last message was received, even one it ignores', async () => {
+	it('records when the last message was received, even one it ignores, at most every few seconds', async () => {
 		const { db } = testDb;
+		const handle = eddnMessageHandler(db);
 		expect(await lastEddnMessageAt(db)).toBeUndefined();
 
-		await ingestEddnMessage(db, '{"not":"an EDDN message"}', new Date('2026-12-02T17:40:00Z'));
+		await handle('{"not":"an EDDN message"}', new Date('2026-12-02T17:40:00Z'));
 		expect(await lastEddnMessageAt(db)).toEqual(new Date('2026-12-02T17:40:00Z'));
 
-		await ingestEddnMessage(db, recorded('"event":"FSDJump"'), new Date('2026-12-02T17:41:00Z'));
+		await handle(recorded('"event":"FSDJump"'), new Date('2026-12-02T17:40:01Z'));
+		expect(await lastEddnMessageAt(db)).toEqual(new Date('2026-12-02T17:40:00Z'));
+
+		await handle(recorded('"event":"FSDJump"'), new Date('2026-12-02T17:41:00Z'));
 		expect(await lastEddnMessageAt(db)).toEqual(new Date('2026-12-02T17:41:00Z'));
 	});
 });
@@ -507,6 +511,42 @@ describe('ingestEddnMessage for Cycle starts', () => {
 		);
 
 		expect(await cycleStarts()).toHaveLength(1);
+	});
+
+	it('records a late Cycle start from a system last seen after the scheduled tick but before the reset', async () => {
+		// The tick of 24 December runs two hours late; LHS 1228 is seen in between, not yet reset.
+		await ingestEddnMessage(
+			db,
+			jumpAt(lhs1228(), '2026-12-17T12:00:00Z', { reinforcement: 500, undermining: 300 })
+		);
+		await ingestEddnMessage(
+			db,
+			jumpAt(selebegua(), '2026-12-24T08:00:00Z', { reinforcement: 2000, undermining: 2000 })
+		);
+		await ingestEddnMessage(
+			db,
+			jumpAt(lhs1228(), '2026-12-24T07:30:00Z', { reinforcement: 900, undermining: 600 })
+		);
+		await ingestEddnMessage(
+			db,
+			jumpAt(lhs1228(), '2026-12-24T09:00:00Z', { reinforcement: 10, undermining: 0 })
+		);
+
+		expect((await cycleStarts()).map((c) => c.startedAt)).toEqual([
+			new Date('2026-12-03T09:12:00Z'),
+			new Date('2026-12-24T09:00:00Z')
+		]);
+	});
+
+	it('takes no reset from totals stored before the previous Cycle started late', async () => {
+		// Selebegua's totals were stored at 08:00 on 24 December, before that Cycle's late start, so
+		// a drop by 31 December's late tick is that earlier reset, not a new one.
+		await ingestEddnMessage(
+			db,
+			jumpAt(selebegua(), '2026-12-31T07:30:00Z', { reinforcement: 1500, undermining: 1500 })
+		);
+
+		expect(await cycleStarts()).toHaveLength(2);
 	});
 });
 

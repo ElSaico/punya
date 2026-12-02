@@ -1,4 +1,4 @@
-import { desc, eq, getTableColumns, sql } from 'drizzle-orm';
+import { desc, getTableColumns, sql } from 'drizzle-orm';
 import type { Database } from './client.ts';
 import type { Position } from './position.ts';
 import { cycles, eddnStatus, systems } from './schema.ts';
@@ -40,22 +40,6 @@ export async function latestCycleStart(db: Database): Promise<Date | undefined> 
 		.orderBy(desc(cycles.startedAt))
 		.limit(1);
 	return latest?.startedAt;
-}
-
-/** A stored system's per-Cycle totals and when they were observed. */
-export async function cycleTotals(
-	db: Database,
-	id64: bigint
-): Promise<Pick<SystemRow, 'reinforcement' | 'undermining' | 'observedAt'> | undefined> {
-	const [row] = await db
-		.select({
-			reinforcement: systems.reinforcement,
-			undermining: systems.undermining,
-			observedAt: systems.observedAt
-		})
-		.from(systems)
-		.where(eq(systems.id64, id64));
-	return row;
 }
 
 /** When the listener last received an EDDN message, if it ever has. */

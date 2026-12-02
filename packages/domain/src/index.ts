@@ -49,7 +49,7 @@ export {
 	type MeritEstimateInput,
 	type MeritRange
 } from './merits.ts';
-export { cycleStart, nextCycleTick } from './cycle.ts';
+export { CYCLE_MS, cycleStart, nextCycleTick } from './cycle.ts';
 export {
 	rankOpportunities,
 	type CommanderContext,

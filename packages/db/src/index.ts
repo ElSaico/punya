@@ -1,7 +1,6 @@
 export { connect, migrate, type Connection, type Database } from './client.ts';
 export type { Position } from './position.ts';
 export {
-	cycleTotals,
 	hasSystems,
 	lastEddnMessageAt,
 	latestCycleStart,
@@ -20,13 +19,14 @@ export {
 	systems
 } from './schema.ts';
 export {
-	recordCycleStart,
+	recordCycleStartOnReset,
 	recordEddnMessage,
 	writeObservations,
 	type HotspotObservation,
 	type MarketObservation,
 	type Observations,
 	type RingObservation,
+	type ScheduledCycleStarts,
 	type SignalObservation,
 	type StationObservation,
 	type StrongholdCarrierObservation,
