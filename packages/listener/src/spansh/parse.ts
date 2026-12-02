@@ -12,6 +12,9 @@ import {
 	type Power,
 	type PowerplayState
 } from '@punya/domain';
+import { arrayOf, isDefined, isInteger, isRecord, numberOrNull, parseDate } from '../json.ts';
+import { serviceFromSpansh } from '../station-services.ts';
+import { isStrongholdCarrierName, STRONGHOLD_CARRIER_STATION_TYPE } from '../stronghold-carrier.ts';
 
 const POWERPLAY_STATES: ReadonlySet<string> = new Set<PowerplayState>([
 	'Unoccupied',
@@ -22,24 +25,27 @@ const POWERPLAY_STATES: ReadonlySet<string> = new Set<PowerplayState>([
 
 /**
  * Spansh's station types under the names the journal's `StationType` uses, so stations read the
- * same whichever source wrote them. Types not listed are stored as Spansh writes them.
+ * same whichever source wrote them. Types not listed are stored as Spansh writes them. A
+ * Stronghold Carrier, which Spansh calls a planetary outpost, is typed as one.
  */
-const JOURNAL_STATION_TYPES: Readonly<Record<string, string>> = {
-	'Asteroid base': 'AsteroidBase',
-	'Coriolis Starport': 'Coriolis',
-	'Dodec Starport': 'Dodec',
-	'Drake-Class Carrier': 'FleetCarrier',
-	'Mega ship': 'MegaShip',
-	'Ocellus Starport': 'Ocellus',
-	'Orbis Starport': 'Orbis',
-	Outpost: 'Outpost',
-	'Planetary Construction Depot': 'PlanetaryConstructionDepot',
-	'Planetary Outpost': 'CraterOutpost',
-	'Planetary Port': 'CraterPort',
-	Settlement: 'OnFootSettlement',
-	'Space Construction Depot': 'SpaceConstructionDepot',
-	'Surface Settlement': 'SurfaceStation'
-};
+const JOURNAL_STATION_TYPES: ReadonlyMap<string, string> = new Map(
+	Object.entries({
+		'Asteroid base': 'AsteroidBase',
+		'Coriolis Starport': 'Coriolis',
+		'Dodec Starport': 'Dodec',
+		'Drake-Class Carrier': 'FleetCarrier',
+		'Mega ship': 'MegaShip',
+		'Ocellus Starport': 'Ocellus',
+		'Orbis Starport': 'Orbis',
+		Outpost: 'Outpost',
+		'Planetary Construction Depot': 'PlanetaryConstructionDepot',
+		'Planetary Outpost': 'CraterOutpost',
+		'Planetary Port': 'CraterPort',
+		Settlement: 'OnFootSettlement',
+		'Space Construction Depot': 'SpaceConstructionDepot',
+		'Surface Settlement': 'SurfaceStation'
+	})
+);
 
 /**
  * The system's `id64` read from the raw line: it can exceed 2^53, which `JSON.parse` would round.
@@ -140,9 +146,13 @@ function parseStation(systemId64: bigint, raw: unknown): StationObservation | un
 		id,
 		systemId64,
 		name,
-		type: JOURNAL_STATION_TYPES[type] ?? type,
+		type: isStrongholdCarrierName(name)
+			? STRONGHOLD_CARRIER_STATION_TYPE
+			: (JOURNAL_STATION_TYPES.get(type) ?? type),
 		landingPad: largestPad(raw.landingPads),
-		services: arrayOf(raw.services).filter((s): s is string => typeof s === 'string'),
+		services: arrayOf(raw.services)
+			.filter((s): s is string => typeof s === 'string')
+			.map(serviceFromSpansh),
 		distanceToArrivalLs: numberOrNull(raw.distanceToArrival),
 		observedAt
 	};
@@ -170,10 +180,6 @@ function parseMarket(stationId: number, raw: unknown): MarketObservation | undef
 		commodities.set(commodity, { commodity, buyPrice, sellPrice, stock: supply, demand });
 	}
 	return { stationId, observedAt, commodities: [...commodities.values()] };
-}
-
-function isInteger(raw: unknown): raw is number {
-	return Number.isInteger(raw);
 }
 
 function parseRing(
@@ -234,26 +240,4 @@ function parseJson(text: string): unknown {
 	} catch {
 		return undefined;
 	}
-}
-
-function parseDate(raw: unknown): Date | undefined {
-	if (typeof raw !== 'string') return undefined;
-	const date = new Date(raw);
-	return Number.isNaN(date.getTime()) ? undefined : date;
-}
-
-function numberOrNull(raw: unknown): number | null {
-	return typeof raw === 'number' ? raw : null;
-}
-
-function arrayOf(raw: unknown): unknown[] {
-	return Array.isArray(raw) ? raw : [];
-}
-
-function isRecord(raw: unknown): raw is Record<string, unknown> {
-	return typeof raw === 'object' && raw !== null && !Array.isArray(raw);
-}
-
-function isDefined<T>(value: T | undefined): value is T {
-	return value !== undefined;
 }

@@ -105,12 +105,21 @@ describe('importSpanshDump', () => {
 				name: 'Hun Point',
 				type: 'Outpost',
 				landingPad: 'M',
-				services: ['Dock', 'Market', 'Contacts', 'Powerplay'],
+				services: ['dock', 'commodities', 'contacts', 'powerplay'],
 				distanceToArrivalLs: 5.110376,
 				observedAt: new Date('2026-11-29T15:18:25Z')
 			},
 			expect.objectContaining({ id: 4393047555, name: 'Meade Reach' })
 		]);
+	});
+
+	it('stores a Stronghold Carrier as one, not as the planetary port Spansh calls it', async () => {
+		const [carrier] = await db
+			.select({ name: stations.name, type: stations.type })
+			.from(stations)
+			.where(eq(stations.id, 3930437889));
+
+		expect(carrier).toEqual({ name: 'Stronghold Carrier', type: 'StrongholdCarrier' });
 	});
 
 	it('stores stations listed under bodies, skipping those Spansh gives no type', async () => {
