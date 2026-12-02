@@ -2,6 +2,7 @@ import type { ConflictProgress, Power, PowerplayState } from '@punya/domain';
 import { sql } from 'drizzle-orm';
 import {
 	bigint,
+	check,
 	boolean,
 	doublePrecision,
 	foreignKey,
@@ -68,7 +69,10 @@ export const systems = pgTable(
 		undermining: integer(),
 		/** Each Power's progress towards acquiring an Unoccupied system. */
 		conflictProgress: jsonb().$type<ConflictProgress[]>().notNull().default([]),
+		/** Whether a Stronghold Carrier is in the system; only EDDN tells it, so it has its own time. */
 		strongholdCarrier: boolean().notNull().default(false),
+		/** When `strongholdCarrier` was last observed; absent until EDDN reports on it. */
+		strongholdCarrierObservedAt: timestamp({ withTimezone: true }),
 		observedAt: observedAt()
 	},
 	(t) => [index('systems_position_idx').using('gist', t.position.op('gist_geometry_ops_nd'))]
@@ -168,6 +172,19 @@ export const signals = pgTable(
 		observedAt: observedAt()
 	},
 	(t) => [unique().on(t.systemId64, t.kind, t.name)]
+);
+
+/**
+ * When the listener last received an EDDN message, for the API's health endpoint and the silence
+ * alert. A single row.
+ */
+export const eddnStatus = pgTable(
+	'eddn_status',
+	{
+		id: integer().primaryKey().default(1),
+		lastMessageAt: timestamp({ withTimezone: true }).notNull()
+	},
+	(t) => [check('eddn_status_single_row', sql`${t.id} = 1`)]
 );
 
 /** Observed Cycle starts, which can run later than the scheduled Thursday tick. */

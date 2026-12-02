@@ -1,7 +1,7 @@
-import { getTableColumns, sql } from 'drizzle-orm';
+import { desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import type { Database } from './client.ts';
 import type { Position } from './position.ts';
-import { systems } from './schema.ts';
+import { cycles, eddnStatus, systems } from './schema.ts';
 
 /** A stored system; `position` only exists for SQL, the coordinates are in `x`, `y` and `z`. */
 export type SystemRow = Omit<typeof systems.$inferSelect, 'position'>;
@@ -30,4 +30,36 @@ export async function systemsWithin(
 export async function hasSystems(db: Database): Promise<boolean> {
 	const [stored] = await db.select({ id64: systems.id64 }).from(systems).limit(1);
 	return stored !== undefined;
+}
+
+/** The latest observed Cycle start, if any. */
+export async function latestCycleStart(db: Database): Promise<Date | undefined> {
+	const [latest] = await db
+		.select({ startedAt: cycles.startedAt })
+		.from(cycles)
+		.orderBy(desc(cycles.startedAt))
+		.limit(1);
+	return latest?.startedAt;
+}
+
+/** A stored system's per-Cycle totals and when they were observed. */
+export async function cycleTotals(
+	db: Database,
+	id64: bigint
+): Promise<Pick<SystemRow, 'reinforcement' | 'undermining' | 'observedAt'> | undefined> {
+	const [row] = await db
+		.select({
+			reinforcement: systems.reinforcement,
+			undermining: systems.undermining,
+			observedAt: systems.observedAt
+		})
+		.from(systems)
+		.where(eq(systems.id64, id64));
+	return row;
+}
+
+/** When the listener last received an EDDN message, if it ever has. */
+export async function lastEddnMessageAt(db: Database): Promise<Date | undefined> {
+	const [row] = await db.select({ at: eddnStatus.lastMessageAt }).from(eddnStatus);
+	return row?.at;
 }

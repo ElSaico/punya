@@ -1,27 +1,42 @@
-import { inArray, sql, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
 import { toSnakeCase } from 'drizzle-orm/casing';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Database } from './client.ts';
 import {
+	cycles,
+	eddnStatus,
 	hotspots,
 	marketCommodities,
 	marketSnapshots,
 	rings,
+	signals,
 	stations,
 	systems
 } from './schema.ts';
 
 /**
- * A system as a source observed it. `strongholdCarrier` is left out: only EDDN can tell it, so a
- * write never overwrites it.
+ * A system as a source observed it. Stronghold Carrier presence is left out: it's observed on its
+ * own, as a `StrongholdCarrierObservation`.
  */
-export type SystemObservation = Omit<typeof systems.$inferInsert, 'position' | 'strongholdCarrier'>;
+export type SystemObservation = Omit<
+	typeof systems.$inferInsert,
+	'position' | 'strongholdCarrier' | 'strongholdCarrierObservedAt'
+>;
+
+/** Whether a Stronghold Carrier was seen in a stored system, or seen to be absent from it. */
+export interface StrongholdCarrierObservation {
+	systemId64: bigint;
+	present: boolean;
+	observedAt: Date;
+}
 
 export type StationObservation = typeof stations.$inferInsert;
 
 export type RingObservation = typeof rings.$inferInsert;
 
 export type HotspotObservation = typeof hotspots.$inferInsert;
+
+export type SignalObservation = Omit<typeof signals.$inferInsert, 'id'>;
 
 /** A station's whole market at one moment; it replaces the stored one as a whole. */
 export interface MarketObservation {
@@ -34,17 +49,18 @@ export interface MarketObservation {
 const ROWS_PER_INSERT = 4000;
 
 /**
- * Records observed together, such as one Spansh line or one EDDN message. Every record must belong
- * to a system that is stored or in `systems`.
+ * Records observed together, such as one Spansh line or one EDDN message. A record in a system we
+ * don't store, such as a fleet carrier in an unpopulated system, is skipped, as is a market of a
+ * station we don't store and a hotspot in a ring we don't store.
  */
 export interface Observations {
 	systems?: readonly SystemObservation[];
 	stations?: readonly StationObservation[];
-	/** Each for a station that is stored or in `stations`. */
 	markets?: readonly MarketObservation[];
 	rings?: readonly RingObservation[];
-	/** Each in a ring that is stored or in `rings`. */
 	hotspots?: readonly HotspotObservation[];
+	signals?: readonly SignalObservation[];
+	strongholdCarriers?: readonly StrongholdCarrierObservation[];
 }
 
 /**
@@ -72,15 +88,30 @@ export async function writeObservations(db: Database, observations: Observations
 				'conflictProgress'
 			]
 		);
+		const storedSystems = await storedSystemIds(tx, [
+			...(observations.stations ?? []).map((s) => s.systemId64),
+			...(observations.rings ?? []).map((r) => r.systemId64),
+			...(observations.signals ?? []).map((s) => s.systemId64)
+		]);
 		await upsertNewer(
 			tx,
 			stations,
 			stations.id,
-			newestByKey(observations.stations ?? [], (s) => s.id),
+			newestByKey(
+				(observations.stations ?? []).filter((s) => storedSystems.has(s.systemId64)),
+				(s) => s.id
+			),
 			['systemId64', 'name', 'type', 'landingPad', 'services', 'distanceToArrivalLs']
 		);
 
-		const marketRows = newestByKey(observations.markets ?? [], (m) => m.stationId);
+		const storedStations = await storedStationIds(
+			tx,
+			(observations.markets ?? []).map((m) => m.stationId)
+		);
+		const marketRows = newestByKey(
+			(observations.markets ?? []).filter((m) => storedStations.has(m.stationId)),
+			(m) => m.stationId
+		);
 		for (const markets of chunks(marketRows, ROWS_PER_INSERT)) {
 			const replaced = await tx
 				.insert(marketSnapshots)
@@ -109,23 +140,119 @@ export async function writeObservations(db: Database, observations: Observations
 			tx,
 			rings,
 			[rings.systemId64, rings.name],
-			newestByKey(observations.rings ?? [], (r) => `${r.systemId64}/${r.name}`),
+			newestByKey(
+				(observations.rings ?? []).filter((r) => storedSystems.has(r.systemId64)),
+				(r) => `${r.systemId64}/${r.name}`
+			),
 			['type', 'distanceToArrivalLs']
 		);
+		const storedRings = await storedRingKeys(tx, observations.hotspots ?? []);
 		await upsertNewer(
 			tx,
 			hotspots,
 			[hotspots.systemId64, hotspots.ringName, hotspots.commodity],
 			newestByKey(
-				observations.hotspots ?? [],
+				(observations.hotspots ?? []).filter((h) =>
+					storedRings.has(ringKey(h.systemId64, h.ringName))
+				),
 				(h) => `${h.systemId64}/${h.ringName}/${h.commodity}`
 			),
 			['count']
 		);
+		await upsertNewer(
+			tx,
+			signals,
+			[signals.systemId64, signals.kind, signals.name],
+			newestByKey(
+				(observations.signals ?? []).filter((s) => storedSystems.has(s.systemId64)),
+				(s) => `${s.systemId64}/${s.kind}/${s.name}`
+			),
+			[]
+		);
+		for (const carrier of newestCarrierObservations(observations.strongholdCarriers ?? [])) {
+			await tx
+				.update(systems)
+				.set({
+					strongholdCarrier: carrier.present,
+					strongholdCarrierObservedAt: carrier.observedAt
+				})
+				.where(
+					and(
+						eq(systems.id64, carrier.systemId64),
+						or(
+							isNull(systems.strongholdCarrierObservedAt),
+							lt(systems.strongholdCarrierObservedAt, carrier.observedAt),
+							// Presence wins a tie: the game can split one arrival's signals over several
+							// messages, so a list without the carrier may be only part of what was seen.
+							carrier.present
+								? eq(systems.strongholdCarrierObservedAt, carrier.observedAt)
+								: undefined
+						)
+					)
+				);
+		}
 	});
 }
 
+/** The latest observation per system, presence winning a tie, as presence wins it in the database. */
+function newestCarrierObservations(
+	rows: readonly StrongholdCarrierObservation[]
+): StrongholdCarrierObservation[] {
+	const newest = new Map<bigint, StrongholdCarrierObservation>();
+	for (const row of rows) {
+		const current = newest.get(row.systemId64);
+		if (
+			current === undefined ||
+			row.observedAt > current.observedAt ||
+			(row.observedAt.getTime() === current.observedAt.getTime() && row.present)
+		) {
+			newest.set(row.systemId64, row);
+		}
+	}
+	return [...newest.values()];
+}
+
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+/** Which of `ids` are stored systems, so records in systems we don't store are skipped. */
+async function storedSystemIds(tx: Transaction, ids: readonly bigint[]): Promise<Set<bigint>> {
+	const unique = [...new Set(ids)];
+	if (unique.length === 0) return new Set();
+	const rows = await tx
+		.select({ id64: systems.id64 })
+		.from(systems)
+		.where(inArray(systems.id64, unique));
+	return new Set(rows.map((r) => r.id64));
+}
+
+/** Which of `ids` are stored stations, so a market of a station we don't store is skipped. */
+async function storedStationIds(tx: Transaction, ids: readonly number[]): Promise<Set<number>> {
+	const unique = [...new Set(ids)];
+	if (unique.length === 0) return new Set();
+	const rows = await tx
+		.select({ id: stations.id })
+		.from(stations)
+		.where(inArray(stations.id, unique));
+	return new Set(rows.map((r) => r.id));
+}
+
+/** The stored rings that `hotspots` lie in, by `ringKey`. */
+async function storedRingKeys(
+	tx: Transaction,
+	hotspotRows: readonly HotspotObservation[]
+): Promise<Set<string>> {
+	const systemIds = [...new Set(hotspotRows.map((h) => h.systemId64))];
+	if (systemIds.length === 0) return new Set();
+	const rows = await tx
+		.select({ systemId64: rings.systemId64, name: rings.name })
+		.from(rings)
+		.where(inArray(rings.systemId64, systemIds));
+	return new Set(rows.map((r) => ringKey(r.systemId64, r.name)));
+}
+
+function ringKey(systemId64: bigint, name: string): string {
+	return `${systemId64}/${name}`;
+}
 
 /** Inserts `rows`, replacing `columns` and `observedAt` of stored rows observed earlier. */
 async function upsertNewer<T extends PgTable & { observedAt: PgColumn }>(
@@ -174,4 +301,24 @@ function fromExcluded(columns: readonly string[]): Record<string, SQL> {
 
 function isNewer(observedAt: PgColumn): SQL {
 	return sql`excluded.observed_at > ${observedAt}`;
+}
+
+/** Records that a Cycle had started by `startedAt`; a start already recorded is kept. */
+export async function recordCycleStart(db: Database, startedAt: Date): Promise<void> {
+	await db.insert(cycles).values({ startedAt, observedAt: startedAt }).onConflictDoNothing();
+}
+
+/**
+ * Records that an EDDN message was received at `receivedAt`. Writes at most every few seconds, as
+ * messages arrive several a second and the silence alert counts in minutes.
+ */
+export async function recordEddnMessage(db: Database, receivedAt: Date): Promise<void> {
+	await db
+		.insert(eddnStatus)
+		.values({ lastMessageAt: receivedAt })
+		.onConflictDoUpdate({
+			target: eddnStatus.id,
+			set: fromExcluded(['lastMessageAt']),
+			setWhere: sql`${eddnStatus.lastMessageAt} < excluded.last_message_at - interval '5 seconds'`
+		});
 }
