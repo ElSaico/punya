@@ -48,13 +48,21 @@ const SUPPORTING_RANGE_LY: Partial<Record<PowerplayState, number>> = {
 	Stronghold: 30
 };
 
+/** How far a system in `state` supports Acquisition: `undefined` when it is no Supporting System. */
+export function supportingRangeLy(state: PowerplayState): number | undefined {
+	return SUPPORTING_RANGE_LY[state];
+}
+
+/** The furthest a Supporting System's range reaches, from a Stronghold. */
+export const MAX_SUPPORTING_RANGE_LY = Math.max(...Object.values(SUPPORTING_RANGE_LY));
+
 /** Whether `candidate` is a Supporting System of `pledgedPower` for a system `distanceLy` away. */
 export function isSupportingSystem(
 	candidate: PowerplaySystem,
 	distanceLy: number,
 	pledgedPower: Power
 ): boolean {
-	const range = SUPPORTING_RANGE_LY[candidate.state];
+	const range = supportingRangeLy(candidate.state);
 	return range !== undefined && candidate.controllingPower === pledgedPower && distanceLy <= range;
 }
 

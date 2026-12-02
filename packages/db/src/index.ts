@@ -11,6 +11,15 @@ export {
 	type SystemRow
 } from './queries.ts';
 export {
+	sitesWithin,
+	type PossibleSupportingSystem,
+	type SitePageEnd,
+	type SignalKind,
+	type SiteKind,
+	type SiteRow,
+	type SitesWithinOptions
+} from './sites.ts';
+export {
 	cachedReferenceSystem,
 	cacheReferenceSystem,
 	recordUnknownSystemName,
