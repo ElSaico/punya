@@ -7,4 +7,6 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  # Ships prebuilt binaries; its install script only builds from source when none fits.
+  zeromq: false
 engineStrict: true

@@ -16,3 +16,4 @@ packages/web/static/
 
 # Recorded data kept in its source layout
 packages/listener/src/spansh/fixtures/
+packages/listener/src/eddn/fixtures/
