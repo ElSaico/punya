@@ -78,6 +78,18 @@ export const systems = pgTable(
 	(t) => [index('systems_position_idx').using('gist', t.position.op('gist_geometry_ops_nd'))]
 );
 
+/**
+ * Our station type for a Stronghold Carrier. The journal has none and types it as a planetary
+ * port; see docs/adr/0003-stronghold-carrier-presence-from-eddn.md.
+ */
+export const STRONGHOLD_CARRIER_STATION_TYPE = 'StrongholdCarrier';
+
+/**
+ * A station's type: the journal's `StationType`, such as "Coriolis" or "FleetCarrier", or ours for
+ * a Stronghold Carrier.
+ */
+export type StationType = typeof STRONGHOLD_CARRIER_STATION_TYPE | (string & Record<never, never>);
+
 export const stations = pgTable(
 	'stations',
 	{
@@ -86,8 +98,7 @@ export const stations = pgTable(
 			.notNull()
 			.references(() => systems.id64, { onDelete: 'cascade' }),
 		name: text().notNull(),
-		/** As the journal names it, such as "Coriolis" or "FleetCarrier". */
-		type: text().notNull(),
+		type: text().$type<StationType>().notNull(),
 		/** The largest landing pad; absent when unknown. */
 		landingPad: landingPad(),
 		services: text().array().notNull().default([]),

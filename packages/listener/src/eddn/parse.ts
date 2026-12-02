@@ -1,4 +1,5 @@
 import type {
+	ArrivalListObservation,
 	HotspotObservation,
 	MarketObservation,
 	Observations,
@@ -7,15 +8,24 @@ import type {
 	StrongholdCarrierObservation,
 	SystemObservation
 } from '@punya/db';
+import { STRONGHOLD_CARRIER_STATION_TYPE } from '@punya/db';
+import type { ConflictProgress } from '@punya/domain';
+import { largestPad, powerOf, powerplayStateOf } from '../fields.ts';
 import {
-	normalisePower,
-	type ConflictProgress,
-	type Power,
-	type PowerplayState
-} from '@punya/domain';
-import { arrayOf, isDefined, isInteger, isRecord, numberOrNull, parseDate } from '../json.ts';
+	arrayOf,
+	isDefined,
+	isInteger,
+	isRecord,
+	numberOrNull,
+	parseDate,
+	parseJson
+} from '../json.ts';
 import { serviceFromJournal } from '../station-services.ts';
-import { isStrongholdCarrierName, STRONGHOLD_CARRIER_STATION_TYPE } from '../stronghold-carrier.ts';
+import {
+	isArrivalList,
+	isStrongholdCarrierName,
+	strongholdCarrierAmong
+} from '../stronghold-carrier.ts';
 
 /** The schemas we read; messages on others, including the `/test` variants, are ignored. */
 const SCHEMAS = {
@@ -23,13 +33,6 @@ const SCHEMAS = {
 	commodity: 'https://eddn.edcd.io/schemas/commodity/3',
 	fssSignalDiscovered: 'https://eddn.edcd.io/schemas/fsssignaldiscovered/1'
 } as const;
-
-const POWERPLAY_STATES: ReadonlySet<string> = new Set<PowerplayState>([
-	'Unoccupied',
-	'Exploited',
-	'Fortified',
-	'Stronghold'
-]);
 
 /** Journal events that report the system the commander is in, with its Powerplay standing. */
 const SYSTEM_EVENTS: ReadonlySet<string> = new Set(['FSDJump', 'Location', 'CarrierJump']);
@@ -39,7 +42,7 @@ const SYSTEM_EVENTS: ReadonlySet<string> = new Set(['FSDJump', 'Location', 'Carr
  * schema or event we don't read, from a Legacy client, or malformed.
  */
 export function parseEddnMessage(json: string): Observations | undefined {
-	const envelope = parseJson(json);
+	const envelope = parseJson(json, 'SystemAddress');
 	if (!isRecord(envelope) || !isRecord(envelope.header) || !isRecord(envelope.message)) {
 		return undefined;
 	}
@@ -82,38 +85,11 @@ function parseSignals(message: Record<string, unknown>): Observations | undefine
 		}
 		return [{ systemId64, kind, name: withoutInstanceIndex(name), observedAt: signalObservedAt }];
 	});
-	const carrier = strongholdCarrierAmong(systemId64, observedAt, rawSignals);
-	return { signals, strongholdCarriers: carrier === undefined ? [] : [carrier] };
-}
-
-/**
- * What a batch of signals tells of a Stronghold Carrier: present when one is among them, absent
- * when they are the list of stations the game gives on arrival and it isn't, and nothing otherwise.
- * An arrival list holds the system's nav beacon and its permanent stations; a signal scanned on its
- * own, or a fleet carrier jumping in, comes alone.
- */
-function strongholdCarrierAmong(
-	systemId64: bigint,
-	observedAt: Date,
-	signals: readonly Record<string, unknown>[]
-): StrongholdCarrierObservation | undefined {
-	const present = signals.some(
-		(s) => typeof s.SignalName === 'string' && isStrongholdCarrierName(s.SignalName)
-	);
-	if (present) return { systemId64, present, observedAt };
-	const types = signals.map((s) => s.SignalType);
-	const isArrivalList =
-		types.includes('NavBeacon') &&
-		types.some((t) => typeof t === 'string' && isPermanentStation(t));
-	return isArrivalList ? { systemId64, present, observedAt } : undefined;
-}
-
-/** Signal types of stations that stay put: starports and outposts, not carriers or megaships. */
-function isPermanentStation(signalType: string): boolean {
-	return (
-		signalType === 'Outpost' ||
-		(signalType.startsWith('Station') && signalType !== 'StationMegaShip')
-	);
+	const arrivalLists: ArrivalListObservation[] = isArrivalList(rawSignals)
+		? [{ systemId64, observedAt }]
+		: [];
+	const strongholdCarriers = [strongholdCarrierAmong(systemId64, observedAt, rawSignals)];
+	return { signals, arrivalLists, strongholdCarriers: strongholdCarriers.filter(isDefined) };
 }
 
 /**
@@ -128,14 +104,14 @@ function parseJournal(message: Record<string, unknown>): Observations | undefine
 	if (typeof message.event === 'string' && SYSTEM_EVENTS.has(message.event)) {
 		const system = parseSystem(message);
 		if (system === undefined) return undefined;
-		const carrier = dockedAtStrongholdCarrier(message) ?? notAStronghold(system);
-		return { systems: [system], strongholdCarriers: carrier === undefined ? [] : [carrier] };
+		const carriers = [dockedAtStrongholdCarrier(message) ?? notAStronghold(system)];
+		return { systems: [system], strongholdCarriers: carriers.filter(isDefined) };
 	}
 	if (message.event === 'Docked') {
 		const station = parseStation(message);
 		if (station === undefined) return undefined;
-		const carrier = dockedAtStrongholdCarrier(message);
-		return { stations: [station], strongholdCarriers: carrier === undefined ? [] : [carrier] };
+		const carriers = [dockedAtStrongholdCarrier(message)];
+		return { stations: [station], strongholdCarriers: carriers.filter(isDefined) };
 	}
 	if (message.event === 'SAASignalsFound') {
 		const hotspots = parseHotspots(message);
@@ -228,18 +204,6 @@ function parseStation(raw: Record<string, unknown>): StationObservation | undefi
 	};
 }
 
-function largestPad(raw: unknown): StationObservation['landingPad'] {
-	if (!isRecord(raw)) return null;
-	if (isPositive(raw.Large)) return 'L';
-	if (isPositive(raw.Medium)) return 'M';
-	if (isPositive(raw.Small)) return 'S';
-	return null;
-}
-
-function isPositive(raw: unknown): boolean {
-	return typeof raw === 'number' && raw > 0;
-}
-
 /** How far a message's time may run ahead of the relay's, for clocks a little fast. */
 const CLOCK_TOLERANCE_MS = 5 * 60 * 1000;
 
@@ -274,8 +238,8 @@ function parseSystem(raw: Record<string, unknown>): SystemObservation | undefine
 	const [x, y, z] = arrayOf(position);
 	if (typeof x !== 'number' || typeof y !== 'number' || typeof z !== 'number') return undefined;
 
-	const state = raw.PowerplayState ?? 'Unoccupied';
-	if (typeof state !== 'string' || !POWERPLAY_STATES.has(state)) return undefined;
+	const state = powerplayStateOf(raw.PowerplayState ?? 'Unoccupied');
+	if (state === undefined) return undefined;
 	const controllingPower = powerOf(raw.ControllingPower);
 	if (state !== 'Unoccupied' && controllingPower === undefined) return undefined;
 
@@ -288,7 +252,7 @@ function parseSystem(raw: Record<string, unknown>): SystemObservation | undefine
 		x,
 		y,
 		z,
-		powerplayState: state as PowerplayState,
+		powerplayState: state,
 		controllingPower: controllingPower ?? null,
 		powers: arrayOf(raw.Powers).map(powerOf).filter(isDefined),
 		stateProgress: numberOrNull(raw.PowerplayStateControlProgress),
@@ -305,24 +269,4 @@ function conflictProgressOf(raw: unknown): ConflictProgress | undefined {
 	if (!isRecord(raw) || typeof raw.ConflictProgress !== 'number') return undefined;
 	const power = powerOf(raw.Power);
 	return power === undefined ? undefined : { power, progress: raw.ConflictProgress };
-}
-
-function powerOf(raw: unknown): Power | undefined {
-	return typeof raw === 'string' ? normalisePower(raw) : undefined;
-}
-
-/**
- * Parses a message, reading `SystemAddress` as a bigint from its source text: system addresses can
- * exceed 2^53, which a plain `JSON.parse` would round.
- */
-function parseJson(text: string): unknown {
-	try {
-		return JSON.parse(text, (key, value: unknown, context?: { source?: string }) =>
-			key === 'SystemAddress' && typeof value === 'number' && context?.source !== undefined
-				? BigInt(context.source)
-				: value
-		);
-	} catch {
-		return undefined;
-	}
 }

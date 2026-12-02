@@ -16,11 +16,14 @@ export {
 	rings,
 	signals,
 	stations,
-	systems
+	STRONGHOLD_CARRIER_STATION_TYPE,
+	systems,
+	type StationType
 } from './schema.ts';
 export {
 	recordCycleStartOnReset,
 	recordEddnMessage,
+	type ArrivalListObservation,
 	writeObservations,
 	type HotspotObservation,
 	type MarketObservation,

@@ -1,4 +1,4 @@
-import { and, eq, gt, gte, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNull, lt, or, SQL, sql } from 'drizzle-orm';
 import { toSnakeCase } from 'drizzle-orm/casing';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Database } from './client.ts';
@@ -45,6 +45,15 @@ export interface MarketObservation {
 	commodities: readonly Omit<typeof marketCommodities.$inferInsert, 'stationId'>[];
 }
 
+/**
+ * A system's arrival list: the FSS signals the game lists on arrival, which name every signal in
+ * the system at `observedAt`. Stored signals observed earlier that it leaves out have gone.
+ */
+export interface ArrivalListObservation {
+	systemId64: bigint;
+	observedAt: Date;
+}
+
 /** Rows per insert, so the widest table (systems) stays under Postgres's 65,535 bind parameters. */
 const ROWS_PER_INSERT = 4000;
 
@@ -59,7 +68,9 @@ export interface Observations {
 	markets?: readonly MarketObservation[];
 	rings?: readonly RingObservation[];
 	hotspots?: readonly HotspotObservation[];
+	/** Written after `arrivalLists`, so the signals of an arrival list are kept. */
 	signals?: readonly SignalObservation[];
+	arrivalLists?: readonly ArrivalListObservation[];
 	strongholdCarriers?: readonly StrongholdCarrierObservation[];
 }
 
@@ -88,88 +99,68 @@ export async function writeObservations(db: Database, observations: Observations
 				'conflictProgress'
 			]
 		);
-		const storedSystems = await storedSystemIds(tx, [
+		const storedSystems = await storedKeys(tx, systems, systems.id64, [
 			...(observations.stations ?? []).map((s) => s.systemId64),
 			...(observations.rings ?? []).map((r) => r.systemId64),
 			...(observations.signals ?? []).map((s) => s.systemId64)
 		]);
+		const inStoredSystem = <T extends { systemId64: bigint }>(rows: readonly T[] = []) =>
+			rows.filter((row) => storedSystems.has(row.systemId64));
+
 		await upsertNewer(
 			tx,
 			stations,
 			stations.id,
-			newestByKey(
-				(observations.stations ?? []).filter((s) => storedSystems.has(s.systemId64)),
-				(s) => s.id
-			),
+			newestByKey(inStoredSystem(observations.stations), (s) => s.id),
 			['systemId64', 'name', 'type', 'landingPad', 'services', 'distanceToArrivalLs']
 		);
-
-		const storedStations = await storedStationIds(
-			tx,
-			(observations.markets ?? []).map((m) => m.stationId)
-		);
-		const marketRows = newestByKey(
-			(observations.markets ?? []).filter((m) => storedStations.has(m.stationId)),
-			(m) => m.stationId
-		);
-		for (const markets of chunks(marketRows, ROWS_PER_INSERT)) {
-			const replaced = await tx
-				.insert(marketSnapshots)
-				.values(markets.map(({ stationId, observedAt }) => ({ stationId, observedAt })))
-				.onConflictDoUpdate({
-					target: marketSnapshots.stationId,
-					set: fromExcluded(['observedAt']),
-					setWhere: isNewer(marketSnapshots.observedAt)
-				})
-				.returning({ stationId: marketSnapshots.stationId });
-			const replacedIds = new Set(replaced.map((r) => r.stationId));
-			if (replacedIds.size > 0) {
-				await tx
-					.delete(marketCommodities)
-					.where(inArray(marketCommodities.stationId, [...replacedIds]));
-				const lines = markets
-					.filter((m) => replacedIds.has(m.stationId))
-					.flatMap((m) => m.commodities.map((line) => ({ ...line, stationId: m.stationId })));
-				for (const chunk of chunks(lines, ROWS_PER_INSERT)) {
-					await tx.insert(marketCommodities).values(chunk);
-				}
-			}
-		}
+		await writeMarkets(tx, observations.markets ?? []);
 
 		await upsertNewer(
 			tx,
 			rings,
 			[rings.systemId64, rings.name],
-			newestByKey(
-				(observations.rings ?? []).filter((r) => storedSystems.has(r.systemId64)),
-				(r) => `${r.systemId64}/${r.name}`
-			),
+			newestByKey(inStoredSystem(observations.rings), (r) => ringKey(r.systemId64, r.name)),
 			['type', 'distanceToArrivalLs']
 		);
-		const storedRings = await storedRingKeys(tx, observations.hotspots ?? []);
+		const hotspotRows = observations.hotspots ?? [];
+		const storedRings = await storedKeys(
+			tx,
+			rings,
+			RING_KEY,
+			hotspotRows.map((h) => ringKey(h.systemId64, h.ringName))
+		);
 		await upsertNewer(
 			tx,
 			hotspots,
 			[hotspots.systemId64, hotspots.ringName, hotspots.commodity],
 			newestByKey(
-				(observations.hotspots ?? []).filter((h) =>
-					storedRings.has(ringKey(h.systemId64, h.ringName))
-				),
+				hotspotRows.filter((h) => storedRings.has(ringKey(h.systemId64, h.ringName))),
 				(h) => `${h.systemId64}/${h.ringName}/${h.commodity}`
 			),
 			['count']
 		);
+
+		for (const list of observations.arrivalLists ?? []) {
+			await tx
+				.delete(signals)
+				.where(
+					and(eq(signals.systemId64, list.systemId64), lt(signals.observedAt, list.observedAt))
+				);
+		}
 		await upsertNewer(
 			tx,
 			signals,
 			[signals.systemId64, signals.kind, signals.name],
 			newestByKey(
-				(observations.signals ?? []).filter((s) => storedSystems.has(s.systemId64)),
+				inStoredSystem(observations.signals),
 				(s) => `${s.systemId64}/${s.kind}/${s.name}`
 			),
 			[]
 		);
-		for (const carrier of newestCarrierObservations(observations.strongholdCarriers ?? [])) {
+
+		// One at a time, in order, so the rule below also settles observations in the same batch.
+		for (const carrier of observations.strongholdCarriers ?? []) {
 			await tx
 				.update(systems)
 				.set({
@@ -194,65 +185,67 @@ export async function writeObservations(db: Database, observations: Observations
 	});
 }
 
-/** The latest observation per system, presence winning a tie, as presence wins it in the database. */
-function newestCarrierObservations(
-	rows: readonly StrongholdCarrierObservation[]
-): StrongholdCarrierObservation[] {
-	const newest = new Map<bigint, StrongholdCarrierObservation>();
-	for (const row of rows) {
-		const current = newest.get(row.systemId64);
-		if (
-			current === undefined ||
-			row.observedAt > current.observedAt ||
-			(row.observedAt.getTime() === current.observedAt.getTime() && row.present)
-		) {
-			newest.set(row.systemId64, row);
-		}
-	}
-	return [...newest.values()];
-}
-
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
-/** Which of `ids` are stored systems, so records in systems we don't store are skipped. */
-async function storedSystemIds(tx: Transaction, ids: readonly bigint[]): Promise<Set<bigint>> {
-	const unique = [...new Set(ids)];
-	if (unique.length === 0) return new Set();
-	const rows = await tx
-		.select({ id64: systems.id64 })
-		.from(systems)
-		.where(inArray(systems.id64, unique));
-	return new Set(rows.map((r) => r.id64));
-}
-
-/** Which of `ids` are stored stations, so a market of a station we don't store is skipped. */
-async function storedStationIds(tx: Transaction, ids: readonly number[]): Promise<Set<number>> {
-	const unique = [...new Set(ids)];
-	if (unique.length === 0) return new Set();
-	const rows = await tx
-		.select({ id: stations.id })
-		.from(stations)
-		.where(inArray(stations.id, unique));
-	return new Set(rows.map((r) => r.id));
-}
-
-/** The stored rings that `hotspots` lie in, by `ringKey`. */
-async function storedRingKeys(
+/** Replaces each stored station's market with a newer one; markets of stations not stored are skipped. */
+async function writeMarkets(
 	tx: Transaction,
-	hotspotRows: readonly HotspotObservation[]
-): Promise<Set<string>> {
-	const systemIds = [...new Set(hotspotRows.map((h) => h.systemId64))];
-	if (systemIds.length === 0) return new Set();
-	const rows = await tx
-		.select({ systemId64: rings.systemId64, name: rings.name })
-		.from(rings)
-		.where(inArray(rings.systemId64, systemIds));
-	return new Set(rows.map((r) => ringKey(r.systemId64, r.name)));
+	observed: readonly MarketObservation[]
+): Promise<void> {
+	const storedStations = await storedKeys(
+		tx,
+		stations,
+		stations.id,
+		observed.map((m) => m.stationId)
+	);
+	const marketRows = newestByKey(
+		observed.filter((m) => storedStations.has(m.stationId)),
+		(m) => m.stationId
+	);
+	for (const markets of chunks(marketRows, ROWS_PER_INSERT)) {
+		const replaced = await tx
+			.insert(marketSnapshots)
+			.values(markets.map(({ stationId, observedAt }) => ({ stationId, observedAt })))
+			.onConflictDoUpdate({
+				target: marketSnapshots.stationId,
+				set: fromExcluded(['observedAt']),
+				setWhere: isNewer(marketSnapshots.observedAt)
+			})
+			.returning({ stationId: marketSnapshots.stationId });
+		const replacedIds = new Set(replaced.map((r) => r.stationId));
+		if (replacedIds.size === 0) continue;
+		await tx
+			.delete(marketCommodities)
+			.where(inArray(marketCommodities.stationId, [...replacedIds]));
+		const lines = markets
+			.filter((m) => replacedIds.has(m.stationId))
+			.flatMap((m) => m.commodities.map((line) => ({ ...line, stationId: m.stationId })));
+		for (const chunk of chunks(lines, ROWS_PER_INSERT)) {
+			await tx.insert(marketCommodities).values(chunk);
+		}
+	}
 }
 
+/** Which of `keys` are stored in `table`, as `key` reads them, so records in rows we don't store are skipped. */
+async function storedKeys<K>(
+	tx: Transaction,
+	table: PgTable,
+	key: PgColumn | SQL<K>,
+	keys: readonly K[]
+): Promise<Set<K>> {
+	const unique = [...new Set(keys)];
+	if (unique.length === 0) return new Set();
+	const among = key instanceof SQL ? inArray(key, unique) : inArray(key, unique);
+	const rows = await tx.selectDistinct({ key }).from(table).where(among);
+	return new Set(rows.map((r) => r.key as K));
+}
+
+/** A ring's key: its system and name, as `RING_KEY` reads it in SQL. */
 function ringKey(systemId64: bigint, name: string): string {
 	return `${systemId64}/${name}`;
 }
+
+const RING_KEY = sql<string>`${rings.systemId64}::text || '/' || ${rings.name}`;
 
 /** Inserts `rows`, replacing `columns` and `observedAt` of stored rows observed earlier. */
 async function upsertNewer<T extends PgTable & { observedAt: PgColumn }>(

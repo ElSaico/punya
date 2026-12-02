@@ -22,4 +22,4 @@ We store a Stronghold Carrier as the station type `StrongholdCarrier`, from EDDN
 
 ## Consequences
 
-The names and the arrival-list rule live in one place in the listener, so a new localisation or a new journal type is a one-line change. The weakest part is absence from arrival lists: a list split so that its stations arrive without the carrier, with the carrier's part never sent, would mark the carrier absent until the next visitor arrives.
+The names and the arrival-list rule live in one place in the listener (`stronghold-carrier.ts`), so a new localisation or a new journal type is a one-line change. The tie rule lives in the database write alone. The arrival-list rule also drops stored megaships, Resource Extraction Sites and conflict zones that a newer arrival list leaves out, as the store keeps current state only. The weakest part is absence from arrival lists: a list split so that its stations arrive without the carrier, with the carrier's part never sent, would mark the carrier absent until the next visitor arrives. A split list would drop the left-out signals the same way.

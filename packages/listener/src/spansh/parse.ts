@@ -1,27 +1,25 @@
-import type {
-	HotspotObservation,
-	MarketObservation,
-	Observations,
-	RingObservation,
-	StationObservation,
-	SystemObservation
-} from '@punya/db';
 import {
-	normalisePower,
-	type ConflictProgress,
-	type Power,
-	type PowerplayState
-} from '@punya/domain';
-import { arrayOf, isDefined, isInteger, isRecord, numberOrNull, parseDate } from '../json.ts';
+	STRONGHOLD_CARRIER_STATION_TYPE,
+	type HotspotObservation,
+	type MarketObservation,
+	type Observations,
+	type RingObservation,
+	type StationObservation,
+	type SystemObservation
+} from '@punya/db';
+import type { ConflictProgress } from '@punya/domain';
+import { largestPad, powerOf, powerplayStateOf } from '../fields.ts';
+import {
+	arrayOf,
+	isDefined,
+	isInteger,
+	isRecord,
+	numberOrNull,
+	parseDate,
+	parseJson
+} from '../json.ts';
 import { serviceFromSpansh } from '../station-services.ts';
-import { isStrongholdCarrierName, STRONGHOLD_CARRIER_STATION_TYPE } from '../stronghold-carrier.ts';
-
-const POWERPLAY_STATES: ReadonlySet<string> = new Set<PowerplayState>([
-	'Unoccupied',
-	'Exploited',
-	'Fortified',
-	'Stronghold'
-]);
+import { isStrongholdCarrierName } from '../stronghold-carrier.ts';
 
 /**
  * Spansh's station types under the names the journal's `StationType` uses, so stations read the
@@ -62,6 +60,7 @@ export function parseSpanshLine(line: string): Observations | undefined {
 	const trimmed = line.trim().replace(/,$/, '');
 	const id64 = SYSTEM_ID64.exec(trimmed)?.[1];
 	if (id64 === undefined) return undefined;
+	// One malformed line shouldn't abort a multi-gigabyte import, so it's skipped like any other.
 	const raw = parseJson(trimmed);
 	if (!isRecord(raw)) return undefined;
 
@@ -104,8 +103,8 @@ function parseSystem(id64: bigint, raw: Record<string, unknown>): SystemObservat
 	if (typeof x !== 'number' || typeof y !== 'number' || typeof z !== 'number') return undefined;
 
 	// A populated system Spansh reports no Powerplay State for has no Power present.
-	const state = raw.powerState ?? 'Unoccupied';
-	if (typeof state !== 'string' || !POWERPLAY_STATES.has(state)) return undefined;
+	const state = powerplayStateOf(raw.powerState ?? 'Unoccupied');
+	if (state === undefined) return undefined;
 	// A controlled system needs its controller; a Power spelling we don't know would lose it.
 	const controllingPower = powerOf(raw.controllingPower);
 	if (state !== 'Unoccupied' && controllingPower === undefined) return undefined;
@@ -121,7 +120,7 @@ function parseSystem(id64: bigint, raw: Record<string, unknown>): SystemObservat
 		x,
 		y,
 		z,
-		powerplayState: state as PowerplayState,
+		powerplayState: state,
 		controllingPower: controllingPower ?? null,
 		powers: Array.isArray(raw.powers) ? raw.powers.map(powerOf).filter(isDefined) : [],
 		stateProgress: numberOrNull(raw.powerStateControlProgress),
@@ -211,33 +210,8 @@ function parseRing(
 	return { ring, hotspots };
 }
 
-function largestPad(raw: unknown): StationObservation['landingPad'] {
-	if (!isRecord(raw)) return null;
-	if (isPositive(raw.large)) return 'L';
-	if (isPositive(raw.medium)) return 'M';
-	if (isPositive(raw.small)) return 'S';
-	return null;
-}
-
-function isPositive(raw: unknown): boolean {
-	return typeof raw === 'number' && raw > 0;
-}
-
 function conflictProgressOf(raw: unknown): ConflictProgress | undefined {
 	if (!isRecord(raw) || typeof raw.progress !== 'number') return undefined;
 	const power = powerOf(raw.power);
 	return power === undefined ? undefined : { power, progress: raw.progress };
-}
-
-function powerOf(raw: unknown): Power | undefined {
-	return typeof raw === 'string' ? normalisePower(raw) : undefined;
-}
-
-/** One malformed line shouldn't abort a multi-gigabyte import, so it's skipped like any other. */
-function parseJson(text: string): unknown {
-	try {
-		return JSON.parse(text);
-	} catch {
-		return undefined;
-	}
 }

@@ -276,6 +276,50 @@ describe('ingestEddnMessage', () => {
 			{ kind: 'conflict-zone', name: '$Warzone_PointRace_Med;', observedAt }
 		]);
 	});
+
+	it('removes signals that a later arrival list leaves out', async () => {
+		const timestamp = '2026-12-02T18:00:00Z';
+		const later = edited(recorded('fsssignaldiscovered/1', '"StarSystem":"LHS 1228"'), (e) => {
+			e.message.timestamp = timestamp;
+			e.message.signals = (e.message.signals as Record<string, unknown>[])
+				.filter((s) => s.SignalType !== 'Combat' && s.SignalName !== 'GHI-772 Thomas-class Hauler')
+				.map((s) => ({ ...s, timestamp }));
+		});
+
+		await ingestEddnMessage(db, later);
+
+		const stored = await db
+			.select({ kind: signals.kind, name: signals.name })
+			.from(signals)
+			.where(eq(signals.systemId64, 7267755566497n))
+			.orderBy(signals.kind, signals.name);
+		expect(stored).toEqual([
+			{ kind: 'megaship', name: '19 PHI-2 CETI II  Samson-class Hauler' },
+			{ kind: 'megaship', name: 'LHS 1228 Henry-class Hauler' },
+			{ kind: 'resource-extraction-site', name: '$MULTIPLAYER_SCENARIO77_TITLE;' },
+			{ kind: 'resource-extraction-site', name: '$MULTIPLAYER_SCENARIO78_TITLE;' },
+			{ kind: 'resource-extraction-site', name: '$MULTIPLAYER_SCENARIO79_TITLE;' }
+		]);
+	});
+
+	it('removes no signals for signals that are not the arrival list', async () => {
+		const scannedOne = edited(recorded('fsssignaldiscovered/1', '"StarSystem":"LHS 1228"'), (e) => {
+			e.message.timestamp = '2026-12-02T18:30:00Z';
+			e.message.signals = [
+				{
+					timestamp: '2026-12-02T18:30:00Z',
+					SignalName: '$USS_HighGradeEmissions;',
+					SignalType: 'USS'
+				}
+			];
+		});
+
+		await ingestEddnMessage(db, scannedOne);
+
+		expect(
+			await db.select().from(signals).where(eq(signals.systemId64, 7267755566497n))
+		).toHaveLength(5);
+	});
 });
 
 describe('eddnMessageHandler for the silence alert', () => {
