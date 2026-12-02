@@ -28,4 +28,5 @@ Thumbs.db
 vite.config.*.timestamp-*
 
 # Design documents
-.scratch/
+.scratch/*/issues/
+.scratch/*/sources/
