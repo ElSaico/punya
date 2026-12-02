@@ -1,5 +1,6 @@
 import { desc, getTableColumns, sql } from 'drizzle-orm';
 import type { Database } from './client.ts';
+import { namedInAnyCase, namedPositionOf, type NamedPosition } from './named-position.ts';
 import type { Position } from './position.ts';
 import { cycles, eddnStatus, systems } from './schema.ts';
 
@@ -48,30 +49,25 @@ export async function lastEddnMessageAt(db: Database): Promise<Date | undefined>
 	return row?.at;
 }
 
-/** A system's name and position: all a Reference System needs. */
-export interface NamedPosition extends Position {
-	name: string;
-}
-
 /** The stored system named `name` in any case, if any. */
 export async function systemNamed(db: Database, name: string): Promise<NamedPosition | undefined> {
 	const [found] = await db
-		.select({ name: systems.name, x: systems.x, y: systems.y, z: systems.z })
+		.select(namedPositionOf(systems))
 		.from(systems)
-		.where(sql`lower(${systems.name}) = ${name.toLowerCase()}`)
+		.where(namedInAnyCase(systems.name, name))
 		.limit(1);
 	return found;
 }
 
 /** Stored systems whose name starts with `prefix` in any case, shortest name first. */
-export async function systemsNamedFrom(
+export async function systemsStartingWith(
 	db: Database,
 	prefix: string,
 	limit: number
 ): Promise<NamedPosition[]> {
 	const pattern = `${prefix.toLowerCase().replace(/[\\%_]/g, '\\$&')}%`;
 	return db
-		.select({ name: systems.name, x: systems.x, y: systems.y, z: systems.z })
+		.select(namedPositionOf(systems))
 		.from(systems)
 		.where(sql`lower(${systems.name}) LIKE ${pattern}`)
 		.orderBy(sql`length(${systems.name})`, systems.name)

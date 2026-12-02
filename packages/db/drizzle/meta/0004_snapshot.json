@@ -1,0 +1,743 @@
+{
+	"id": "00645db2-ad2e-44f1-a8da-7ee9765af6b1",
+	"prevId": "264e3979-074b-4d53-a4fe-a66a9584b69b",
+	"version": "7",
+	"dialect": "postgresql",
+	"tables": {
+		"public.cycles": {
+			"name": "cycles",
+			"schema": "",
+			"columns": {
+				"started_at": {
+					"name": "started_at",
+					"type": "timestamp with time zone",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"observed_at": {
+					"name": "observed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.eddn_status": {
+			"name": "eddn_status",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"default": 1
+				},
+				"last_message_at": {
+					"name": "last_message_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"eddn_status_single_row": {
+					"name": "eddn_status_single_row",
+					"value": "\"eddn_status\".\"id\" = 1"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.hotspots": {
+			"name": "hotspots",
+			"schema": "",
+			"columns": {
+				"system_id64": {
+					"name": "system_id64",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"ring_name": {
+					"name": "ring_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"commodity": {
+					"name": "commodity",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"count": {
+					"name": "count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"observed_at": {
+					"name": "observed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"hotspots_commodity_index": {
+					"name": "hotspots_commodity_index",
+					"columns": [
+						{
+							"expression": "commodity",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"hotspots_system_id64_ring_name_rings_system_id64_name_fk": {
+					"name": "hotspots_system_id64_ring_name_rings_system_id64_name_fk",
+					"tableFrom": "hotspots",
+					"tableTo": "rings",
+					"columnsFrom": ["system_id64", "ring_name"],
+					"columnsTo": ["system_id64", "name"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"hotspots_system_id64_ring_name_commodity_pk": {
+					"name": "hotspots_system_id64_ring_name_commodity_pk",
+					"columns": ["system_id64", "ring_name", "commodity"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.market_commodities": {
+			"name": "market_commodities",
+			"schema": "",
+			"columns": {
+				"station_id": {
+					"name": "station_id",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"commodity": {
+					"name": "commodity",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"buy_price": {
+					"name": "buy_price",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"sell_price": {
+					"name": "sell_price",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"stock": {
+					"name": "stock",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"demand": {
+					"name": "demand",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"market_commodities_commodity_index": {
+					"name": "market_commodities_commodity_index",
+					"columns": [
+						{
+							"expression": "commodity",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"market_commodities_station_id_market_snapshots_station_id_fk": {
+					"name": "market_commodities_station_id_market_snapshots_station_id_fk",
+					"tableFrom": "market_commodities",
+					"tableTo": "market_snapshots",
+					"columnsFrom": ["station_id"],
+					"columnsTo": ["station_id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"market_commodities_station_id_commodity_pk": {
+					"name": "market_commodities_station_id_commodity_pk",
+					"columns": ["station_id", "commodity"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.market_snapshots": {
+			"name": "market_snapshots",
+			"schema": "",
+			"columns": {
+				"station_id": {
+					"name": "station_id",
+					"type": "bigint",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"observed_at": {
+					"name": "observed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"market_snapshots_station_id_stations_id_fk": {
+					"name": "market_snapshots_station_id_stations_id_fk",
+					"tableFrom": "market_snapshots",
+					"tableTo": "stations",
+					"columnsFrom": ["station_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.reference_systems": {
+			"name": "reference_systems",
+			"schema": "",
+			"columns": {
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"x": {
+					"name": "x",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"y": {
+					"name": "y",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"z": {
+					"name": "z",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source": {
+					"name": "source",
+					"type": "reference_system_source",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"resolved_at": {
+					"name": "resolved_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"reference_systems_lower_name_idx": {
+					"name": "reference_systems_lower_name_idx",
+					"columns": [
+						{
+							"expression": "lower(\"name\")",
+							"asc": true,
+							"isExpression": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.rings": {
+			"name": "rings",
+			"schema": "",
+			"columns": {
+				"system_id64": {
+					"name": "system_id64",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"type": {
+					"name": "type",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"distance_to_arrival_ls": {
+					"name": "distance_to_arrival_ls",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"observed_at": {
+					"name": "observed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"rings_system_id64_systems_id64_fk": {
+					"name": "rings_system_id64_systems_id64_fk",
+					"tableFrom": "rings",
+					"tableTo": "systems",
+					"columnsFrom": ["system_id64"],
+					"columnsTo": ["id64"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"rings_system_id64_name_pk": {
+					"name": "rings_system_id64_name_pk",
+					"columns": ["system_id64", "name"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.signals": {
+			"name": "signals",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "signals_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"system_id64": {
+					"name": "system_id64",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kind": {
+					"name": "kind",
+					"type": "signal_kind",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"observed_at": {
+					"name": "observed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"signals_system_id64_systems_id64_fk": {
+					"name": "signals_system_id64_systems_id64_fk",
+					"tableFrom": "signals",
+					"tableTo": "systems",
+					"columnsFrom": ["system_id64"],
+					"columnsTo": ["id64"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"signals_systemId64_kind_name_unique": {
+					"name": "signals_systemId64_kind_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["system_id64", "kind", "name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.stations": {
+			"name": "stations",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "bigint",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"system_id64": {
+					"name": "system_id64",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"type": {
+					"name": "type",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"landing_pad": {
+					"name": "landing_pad",
+					"type": "landing_pad",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"services": {
+					"name": "services",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'"
+				},
+				"distance_to_arrival_ls": {
+					"name": "distance_to_arrival_ls",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"observed_at": {
+					"name": "observed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"stations_system_id64_index": {
+					"name": "stations_system_id64_index",
+					"columns": [
+						{
+							"expression": "system_id64",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"stations_system_id64_systems_id64_fk": {
+					"name": "stations_system_id64_systems_id64_fk",
+					"tableFrom": "stations",
+					"tableTo": "systems",
+					"columnsFrom": ["system_id64"],
+					"columnsTo": ["id64"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.systems": {
+			"name": "systems",
+			"schema": "",
+			"columns": {
+				"id64": {
+					"name": "id64",
+					"type": "bigint",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"x": {
+					"name": "x",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"y": {
+					"name": "y",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"z": {
+					"name": "z",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"position": {
+					"name": "position",
+					"type": "geometry(PointZ, 0)",
+					"primaryKey": false,
+					"notNull": false,
+					"generated": {
+						"as": "ST_MakePoint(x, y, z)",
+						"type": "stored"
+					}
+				},
+				"powerplay_state": {
+					"name": "powerplay_state",
+					"type": "powerplay_state",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"controlling_power": {
+					"name": "controlling_power",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"powers": {
+					"name": "powers",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'"
+				},
+				"state_progress": {
+					"name": "state_progress",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"reinforcement": {
+					"name": "reinforcement",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"undermining": {
+					"name": "undermining",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"conflict_progress": {
+					"name": "conflict_progress",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'[]'::jsonb"
+				},
+				"stronghold_carrier": {
+					"name": "stronghold_carrier",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"stronghold_carrier_observed_at": {
+					"name": "stronghold_carrier_observed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"observed_at": {
+					"name": "observed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"systems_position_idx": {
+					"name": "systems_position_idx",
+					"columns": [
+						{
+							"expression": "position",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last",
+							"opclass": "gist_geometry_ops_nd"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "gist",
+					"with": {}
+				},
+				"systems_name_prefix_idx": {
+					"name": "systems_name_prefix_idx",
+					"columns": [
+						{
+							"expression": "lower(\"name\") text_pattern_ops",
+							"asc": true,
+							"isExpression": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.unknown_system_names": {
+			"name": "unknown_system_names",
+			"schema": "",
+			"columns": {
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"checked_at": {
+					"name": "checked_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		}
+	},
+	"enums": {
+		"public.landing_pad": {
+			"name": "landing_pad",
+			"schema": "public",
+			"values": ["S", "M", "L"]
+		},
+		"public.powerplay_state": {
+			"name": "powerplay_state",
+			"schema": "public",
+			"values": ["Unoccupied", "Exploited", "Fortified", "Stronghold"]
+		},
+		"public.reference_system_source": {
+			"name": "reference_system_source",
+			"schema": "public",
+			"values": ["edsm", "spansh"]
+		},
+		"public.signal_kind": {
+			"name": "signal_kind",
+			"schema": "public",
+			"values": ["megaship", "resource-extraction-site", "conflict-zone"]
+		}
+	},
+	"schemas": {},
+	"sequences": {},
+	"roles": {},
+	"policies": {},
+	"views": {},
+	"_meta": {
+		"columns": {},
+		"schemas": {},
+		"tables": {}
+	}
+}

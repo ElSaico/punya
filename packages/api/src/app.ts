@@ -1,9 +1,12 @@
-import { lastEddnMessageAt, systemsNamedFrom, type Database } from '@punya/db';
+import { lastEddnMessageAt, systemsStartingWith, type Database } from '@punya/db';
 import { Hono } from 'hono';
 import { resolveReferenceSystem } from './reference-system.ts';
 
-/** Lets Cloudflare, which keys on the full query string, serve a response for about 2 minutes. */
-const CACHED = 'public, max-age=120';
+/**
+ * Lets Cloudflare, which keys on the full query string, serve a response for about 2 minutes, while
+ * browsers check back each time rather than hold their own copy that long.
+ */
+const CACHED = 'public, max-age=0, s-maxage=120';
 
 /** How many systems autocomplete suggests at most. */
 const SUGGESTION_LIMIT = 10;
@@ -37,7 +40,7 @@ export function createApp({
 	app.get('/systems', async (c) => {
 		const query = c.req.query('q')?.trim() ?? '';
 		if (query === '') return c.json({ error: 'q must name the start of a system' }, 400);
-		const suggestions = await systemsNamedFrom(db, query, SUGGESTION_LIMIT);
+		const suggestions = await systemsStartingWith(db, query, SUGGESTION_LIMIT);
 		c.header('Cache-Control', CACHED);
 		return c.json(suggestions);
 	});

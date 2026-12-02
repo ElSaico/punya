@@ -31,26 +31,40 @@ type Answer = Response | 'unreachable';
 class OutsideServices {
 	readonly requests: string[] = [];
 
-	private readonly answers: { edsm?: Record<string, Answer>; spansh?: Record<string, Answer> };
+	private readonly answers: {
+		edsm?: Record<string, Answer>;
+		/** Spansh's exact system search, by the name searched for. */
+		spanshSearch?: Record<string, Answer>;
+		/** Spansh's loose system name search, by the query. */
+		spanshNames?: Record<string, Answer>;
+	};
 
 	constructor(answers: OutsideServices['answers'] = {}) {
 		this.answers = answers;
 	}
 
-	readonly fetch = (input: string | URL | Request): Promise<Response> =>
-		new Promise((resolve) => resolve(this.respond(input)));
+	readonly fetch = (input: string | URL | Request, init?: RequestInit): Promise<Response> =>
+		new Promise((resolve) => resolve(this.respond(input, init)));
 
-	private respond(input: string | URL | Request): Response {
+	private respond(input: string | URL | Request, init?: RequestInit): Response {
 		const url = new URL(input instanceof Request ? input.url : input);
 		this.requests.push(url.toString());
 		if (url.origin === 'https://www.edsm.net' && url.pathname === '/api-v1/system') {
 			return this.answer(this.answers.edsm?.[url.searchParams.get('systemName') ?? ''], []);
 		}
+		if (url.origin === 'https://spansh.co.uk' && url.pathname === '/api/systems/search') {
+			if (typeof init?.body !== 'string') throw new Error('Expected a JSON search body');
+			const search = JSON.parse(init.body) as {
+				filters: { name: { value: string[] } };
+			};
+			const [name = ''] = search.filters.name.value;
+			return this.answer(this.answers.spanshSearch?.[name], { count: 0, results: [] });
+		}
 		if (
 			url.origin === 'https://spansh.co.uk' &&
 			url.pathname === '/api/systems/field_values/system_names'
 		) {
-			const answer = this.answers.spansh?.[url.searchParams.get('q') ?? ''];
+			const answer = this.answers.spanshNames?.[url.searchParams.get('q') ?? ''];
 			return this.answer(answer, { min_max: [], values: [] });
 		}
 		throw new Error(`Unexpected request to ${url.toString()}`);
@@ -67,13 +81,23 @@ function edsmSystem(name: string, [x, y, z]: [number, number, number]): Response
 	return Response.json({ name, coords: { x, y, z }, coordsLocked: true });
 }
 
-/** Spansh's answer to a name search: every system it matched, which can be loose matches. */
+/** Spansh's answer to an exact system search that found the system. */
+function spanshSearchResult(name: string, [x, y, z]: [number, number, number]): Response {
+	return Response.json({ count: 1, results: [{ id64: 1000, name, x, y, z }] });
+}
+
+/** Spansh's answer to a loose name search: every system it matched, which can be loose matches. */
 function spanshSystems(...found: [string, [number, number, number]][]): Response {
 	return Response.json({
 		min_max: found.map(([name, [x, y, z]], i) => ({ id64: 1000 + i, name, x, y, z })),
 		values: found.map(([name]) => name)
 	});
 }
+
+/** Cloudflare may serve a response for 2 minutes; browsers check back every time. */
+const CACHED = 'public, max-age=0, s-maxage=120';
+
+const HOUR_MS = 60 * 60 * 1000;
 
 describe('the API', () => {
 	let testDb: TestDatabase;
@@ -85,8 +109,8 @@ describe('the API', () => {
 	afterAll(() => testDb?.stop());
 
 	/** The API, with EDSM and Spansh answered by `services` instead of the real ones. */
-	function app(services: OutsideServices = new OutsideServices()) {
-		return createApp({ db: testDb.db, now: () => NOW, fetch: services.fetch });
+	function app(services: OutsideServices = new OutsideServices(), now = NOW) {
+		return createApp({ db: testDb.db, now: () => now, fetch: services.fetch });
 	}
 
 	describe('GET /health', () => {
@@ -142,7 +166,7 @@ describe('the API', () => {
 		it('lets Cloudflare cache suggestions for about 2 minutes', async () => {
 			const response = await app().request('/systems?q=la');
 
-			expect(response.headers.get('cache-control')).toBe('public, max-age=120');
+			expect(response.headers.get('cache-control')).toBe(CACHED);
 			expect(await response.json()).toEqual([{ name: 'Lave', x: 75.75, y: 48.75, z: 70.75 }]);
 		});
 
@@ -165,7 +189,7 @@ describe('the API', () => {
 			const response = await app(services).request('/systems/lhs%201228');
 
 			expect(response.status).toBe(200);
-			expect(response.headers.get('cache-control')).toBe('public, max-age=120');
+			expect(response.headers.get('cache-control')).toBe(CACHED);
 			expect(await response.json()).toEqual({
 				name: 'LHS 1228',
 				x: -10.0625,
@@ -184,7 +208,7 @@ describe('the API', () => {
 			const first = await app(edsm).request('/systems/colonia');
 
 			expect(first.status).toBe(200);
-			expect(first.headers.get('cache-control')).toBe('public, max-age=120');
+			expect(first.headers.get('cache-control')).toBe(CACHED);
 			expect(await first.json()).toEqual(colonia);
 
 			const offline = new OutsideServices({ edsm: { COLONIA: 'unreachable' } });
@@ -194,9 +218,9 @@ describe('the API', () => {
 			expect(offline.requests).toEqual([]);
 		});
 
-		it('resolves through Spansh, by its exact match among loose ones, a system EDSM does not know', async () => {
+		it('resolves through Spansh, by its match in any case among loose ones, a system EDSM does not know', async () => {
 			const services = new OutsideServices({
-				spansh: {
+				spanshNames: {
 					'col 97 sector bc-l c8-3': spanshSystems(
 						['Col 97 Sector XE-P c6-3', [1058.71875, -19.59375, -1819.1875]],
 						['Col 97 Sector BC-L c8-3', [687.375, -140.4375, -1725.25]]
@@ -220,9 +244,30 @@ describe('the API', () => {
 			expect(offline.requests).toEqual([]);
 		});
 
+		it("resolves through Spansh's exact search a system EDSM does not know, even when many names start with it", async () => {
+			const services = new OutsideServices({
+				spanshSearch: {
+					'Col 285 Sector AH-Z a57-1': spanshSearchResult(
+						'Col 285 Sector AH-Z a57-1',
+						[-43.75, -26.03125, 268.59375]
+					)
+				}
+			});
+
+			const response = await app(services).request('/systems/Col%20285%20Sector%20AH-Z%20a57-1');
+
+			expect(response.status).toBe(200);
+			expect(await response.json()).toEqual({
+				name: 'Col 285 Sector AH-Z a57-1',
+				x: -43.75,
+				y: -26.03125,
+				z: 268.59375
+			});
+		});
+
 		it('answers 404 for a name neither EDSM nor Spansh knows exactly', async () => {
 			const services = new OutsideServices({
-				spansh: {
+				spanshNames: {
 					'Col 97': spanshSystems(['Col 97 Sector XE-P c6-3', [1058.71875, -19.59375, -1819.1875]])
 				}
 			});
@@ -230,15 +275,40 @@ describe('the API', () => {
 			const response = await app(services).request('/systems/Col%2097');
 
 			expect(response.status).toBe(404);
-			expect(response.headers.get('cache-control')).toBe('public, max-age=120');
-			expect(services.requests).toHaveLength(2);
+			expect(response.headers.get('cache-control')).toBe(CACHED);
+		});
+
+		it('remembers for a day that no source knows a name, then asks again', async () => {
+			const services = new OutsideServices();
+
+			const first = await app(services).request('/systems/Nowhere%20Prime');
+			const asked = services.requests.length;
+			const later = await app(services, new Date(NOW.getTime() + 23 * HOUR_MS)).request(
+				'/systems/NOWHERE%20PRIME'
+			);
+
+			expect(first.status).toBe(404);
+			expect(asked).toBeGreaterThan(0);
+			expect(later.status).toBe(404);
+			expect(later.headers.get('cache-control')).toBe(CACHED);
+			expect(services.requests).toHaveLength(asked);
+
+			const discovered = new OutsideServices({
+				edsm: { 'Nowhere Prime': edsmSystem('Nowhere Prime', [1, 2, 3]) }
+			});
+			const nextDay = await app(discovered, new Date(NOW.getTime() + 25 * HOUR_MS)).request(
+				'/systems/Nowhere%20Prime'
+			);
+
+			expect(nextDay.status).toBe(200);
+			expect(await nextDay.json()).toEqual({ name: 'Nowhere Prime', x: 1, y: 2, z: 3 });
 		});
 
 		it('falls back on Spansh when EDSM fails', async () => {
 			const services = new OutsideServices({
 				edsm: { 'Sagittarius A*': new Response('Bad gateway', { status: 502 }) },
-				spansh: {
-					'Sagittarius A*': spanshSystems(['Sagittarius A*', [25.21875, -20.90625, 25899.96875]])
+				spanshSearch: {
+					'Sagittarius A*': spanshSearchResult('Sagittarius A*', [25.21875, -20.90625, 25899.96875])
 				}
 			});
 
@@ -253,16 +323,24 @@ describe('the API', () => {
 			});
 		});
 
-		it('answers 502, uncached, when a source fails and none knows the name', async () => {
-			const services = new OutsideServices({
-				edsm: { Beagle: 'unreachable' },
-				spansh: { Beagle: new Response('{"error":', { status: 200 }) }
+		it('answers 502, uncached, when a source fails and none knows the name, then asks again', async () => {
+			const failing = new OutsideServices({
+				edsm: { 'Beagle Point': 'unreachable' },
+				spanshSearch: { 'Beagle Point': new Response('{"error":', { status: 200 }) }
 			});
 
-			const response = await app(services).request('/systems/Beagle');
+			const response = await app(failing).request('/systems/Beagle%20Point');
 
 			expect(response.status).toBe(502);
 			expect(response.headers.get('cache-control')).toBe('no-store');
+
+			const recovered = new OutsideServices({
+				edsm: { 'Beagle Point': edsmSystem('Beagle Point', [-1111.5625, -134.21875, 65269.75]) }
+			});
+			const again = await app(recovered).request('/systems/Beagle%20Point');
+
+			expect(again.status).toBe(200);
+			expect(recovered.requests).toHaveLength(1);
 		});
 	});
 });

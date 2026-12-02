@@ -1,18 +1,20 @@
 export { connect, migrate, type Connection, type Database } from './client.ts';
+export type { NamedPosition } from './named-position.ts';
 export type { Position } from './position.ts';
 export {
 	hasSystems,
 	lastEddnMessageAt,
 	latestCycleStart,
 	systemNamed,
-	systemsNamedFrom,
+	systemsStartingWith,
 	systemsWithin,
-	type NamedPosition,
 	type SystemRow
 } from './queries.ts';
 export {
 	cachedReferenceSystem,
 	cacheReferenceSystem,
+	recordUnknownSystemName,
+	wasUnknownSince,
 	type ResolvedReferenceSystem
 } from './reference-systems.ts';
 export {
@@ -27,6 +29,7 @@ export {
 	stations,
 	STRONGHOLD_CARRIER_STATION_TYPE,
 	systems,
+	unknownSystemNames,
 	type StationType
 } from './schema.ts';
 export {

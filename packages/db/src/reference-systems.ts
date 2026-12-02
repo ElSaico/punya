@@ -1,7 +1,7 @@
-import { sql } from 'drizzle-orm';
+import { and, eq, gte } from 'drizzle-orm';
 import type { Database } from './client.ts';
-import type { NamedPosition } from './queries.ts';
-import { referenceSystems } from './schema.ts';
+import { namedInAnyCase, namedPositionOf, type NamedPosition } from './named-position.ts';
+import { referenceSystems, unknownSystemNames } from './schema.ts';
 
 /** A system we don't store, as EDSM or Spansh resolved it. */
 export type ResolvedReferenceSystem = typeof referenceSystems.$inferInsert;
@@ -12,14 +12,9 @@ export async function cachedReferenceSystem(
 	name: string
 ): Promise<NamedPosition | undefined> {
 	const [found] = await db
-		.select({
-			name: referenceSystems.name,
-			x: referenceSystems.x,
-			y: referenceSystems.y,
-			z: referenceSystems.z
-		})
+		.select(namedPositionOf(referenceSystems))
 		.from(referenceSystems)
-		.where(sql`lower(${referenceSystems.name}) = ${name.toLowerCase()}`);
+		.where(namedInAnyCase(referenceSystems.name, name));
 	return found;
 }
 
@@ -29,4 +24,27 @@ export async function cacheReferenceSystem(
 	system: ResolvedReferenceSystem
 ): Promise<void> {
 	await db.insert(referenceSystems).values(system).onConflictDoNothing();
+}
+
+/** Records that no outside source knew `name`, in any case, when asked at `checkedAt`. */
+export async function recordUnknownSystemName(
+	db: Database,
+	name: string,
+	checkedAt: Date
+): Promise<void> {
+	await db
+		.insert(unknownSystemNames)
+		.values({ name: name.toLowerCase(), checkedAt })
+		.onConflictDoUpdate({ target: unknownSystemNames.name, set: { checkedAt } });
+}
+
+/** Whether no outside source knew `name`, in any case, when asked at or after `since`. */
+export async function wasUnknownSince(db: Database, name: string, since: Date): Promise<boolean> {
+	const [found] = await db
+		.select({ name: unknownSystemNames.name })
+		.from(unknownSystemNames)
+		.where(
+			and(eq(unknownSystemNames.name, name.toLowerCase()), gte(unknownSystemNames.checkedAt, since))
+		);
+	return found !== undefined;
 }

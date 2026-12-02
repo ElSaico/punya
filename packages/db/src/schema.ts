@@ -229,3 +229,13 @@ export const referenceSystems = pgTable(
 	},
 	(t) => [uniqueIndex('reference_systems_lower_name_idx').on(sql`lower(${t.name})`)]
 );
+
+/**
+ * Names no outside source knew when last asked, so a Reference System lookup can answer "unknown"
+ * without asking again until the miss is old enough that the system may have been discovered.
+ */
+export const unknownSystemNames = pgTable('unknown_system_names', {
+	/** The name as asked for, lowercased, as names are unique in any case. */
+	name: text().primaryKey(),
+	checkedAt: timestamp({ withTimezone: true }).notNull()
+});
