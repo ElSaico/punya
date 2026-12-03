@@ -55,7 +55,7 @@ describe('rankOpportunities for Site Activities', () => {
 		]);
 	});
 
-	it('gives each Opportunity its Merit Rate per scan, and a Merit Projection for a quantity', () => {
+	it('gives each Opportunity its Merit Rate per scan, projecting one visit whatever the quantity', () => {
 		const [best, undermined] = rankOpportunities('megaship-scanning', megaships, {
 			...context,
 			quantity: 2
@@ -63,18 +63,38 @@ describe('rankOpportunities for Site Activities', () => {
 		expect(best).toMatchObject({
 			meritRate: { min: 228, max: 228 },
 			rateUnit: 'scan',
-			meritProjection: { min: 456, max: 456 },
+			meritProjection: { min: 228, max: 228 },
 			confidence: 'high'
 		});
 		// Undermining spans the unknown system penalties; Patreus prefers it.
 		expect(undermined).toMatchObject({
-			meritProjection: { min: 240, max: 470 },
+			meritProjection: { min: 120, max: 235 },
 			confidence: 'low'
 		});
 	});
 
+	it('projects one visit to a megaship, scanning each of its Uplinks once', () => {
+		const lowell = site('LTT 12345 Lowell-class Researcher', { supportedBy: ['Denton Patreus'] });
+		const [opportunity] = rankOpportunities('megaship-scanning', [lowell], context);
+		expect(opportunity?.meritProjection).toEqual({ min: 456, max: 456 });
+	});
+
+	it('ranks a Lowell-class above a nearer megaship with one Uplink', () => {
+		const lowell = site(
+			'LTT 12345 Lowell-class Researcher',
+			{ supportedBy: ['Denton Patreus'] },
+			40
+		);
+		const ranked = rankOpportunities('megaship-scanning', [acquisition, lowell], context);
+		expect(ranked.map(({ candidate }) => candidate.name)).toEqual([
+			'LTT 12345 Lowell-class Researcher',
+			'Acquisition megaship'
+		]);
+	});
+
 	it('has no Merit Projection without a quantity, since a Site has no cargo to prefill from', () => {
-		const [best] = rankOpportunities('megaship-scanning', megaships, context);
+		const [best] = rankOpportunities('holoscreen-hacking', [acquisition], context);
+		expect(best).toBeDefined();
 		expect(best?.meritProjection).toBeUndefined();
 	});
 
@@ -139,9 +159,13 @@ describe('rankOpportunities for Site Activities', () => {
 		expect(opportunity?.dataAge.previousCycle).toBe(true);
 	});
 
-	it('reminds a megaship scanner that each megaship scans once per fortnight', () => {
-		const [opportunity] = rankOpportunities('megaship-scanning', [acquisition], context);
-		expect(opportunity?.notes).toEqual([{ kind: 'megaship-once-per-fortnight' }]);
+	it('reminds a megaship scanner how many Uplinks it has, each paying once per Cycle', () => {
+		const lowell = site('LTT 12345 Lowell-class Researcher', { supportedBy: ['Denton Patreus'] });
+		const ranked = rankOpportunities('megaship-scanning', [acquisition, lowell], context);
+		expect(ranked.map(({ notes }) => notes)).toEqual([
+			[{ kind: 'uplink-once-per-cycle', uplinks: 2 }],
+			[{ kind: 'uplink-once-per-cycle', uplinks: 1 }]
+		]);
 	});
 
 	it.each<[string, SiteOpportunityCandidate, 'hack' | 'restore']>([

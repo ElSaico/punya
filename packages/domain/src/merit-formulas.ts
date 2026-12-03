@@ -132,7 +132,7 @@ export const MERIT_FORMULAS = {
 		formula('holoscreen-hacking', 'Acquisition', 5.25, 'hack', WIKI, 'high', WIKI_DERIVED),
 		formula('holoscreen-hacking', 'Reinforcement', 8, 'hack', WIKI, 'high', WIKI_DERIVED),
 		formula('holoscreen-hacking', 'Undermining', 3, 'hack', WIKI, 'low', WIKI_DERIVED),
-		// Megaship Scanning: 225 Merits per datalink scan acquiring, 157 undermining.
+		// Megaship Scanning: 225 Merits per Uplink scan acquiring, 157 undermining.
 		formula('megaship-scanning', 'Acquisition', 56.25, 'scan', WIKI, 'high', WIKI_DERIVED),
 		formula('megaship-scanning', 'Reinforcement', 56.25, 'scan', WIKI, 'low', SAME_AS_ACQUISITION),
 		formula('megaship-scanning', 'Undermining', 34, 'scan', WIKI, 'low', WIKI_DERIVED),

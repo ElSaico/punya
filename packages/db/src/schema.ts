@@ -39,7 +39,7 @@ export const powerplayState = pgEnum('powerplay_state', [
 export const landingPad = pgEnum('landing_pad', ['S', 'M', 'L']);
 
 export const signalKind = pgEnum('signal_kind', [
-	/** Non-dockable megaships only: those whose datalinks can be scanned. */
+	/** Non-dockable megaships only: those whose Uplinks can be scanned. */
 	'megaship',
 	'resource-extraction-site',
 	'conflict-zone'

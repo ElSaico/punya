@@ -92,6 +92,10 @@ _Avoid_: Result, target, hit
 An Opportunity at a single place, such as a station for holoscreen hacking, a megaship or a Resource Extraction Site.
 _Avoid_: Location, spot
 
+**Uplink**:
+The Ship Log Uplink a commander scans on a non-dockable megaship for Megaship Scanning; each one pays a commander Merits once per Cycle. Lowell-class megaships carry two, every other class one.
+_Avoid_: Datalink (any scannable link, not just these), data point
+
 **Route**:
 An Opportunity between two places: an origin where the commander picks up, buys or mines, and a destination where they deliver or sell.
 _Avoid_: Trip, run, loop
@@ -105,7 +109,7 @@ The estimated Merits an Opportunity yields per unit of effort (per ton, per hack
 _Avoid_: Yield, ratio
 
 **Merit Projection**:
-The estimated total Merits for an Opportunity given a quantity the commander enters or their Ship Profile implies.
+The estimated total Merits for an Opportunity given a quantity the commander enters or their Ship Profile implies; for a megaship, one visit that scans each of its Uplinks once.
 _Avoid_: Total, forecast
 
 **Confidence**:

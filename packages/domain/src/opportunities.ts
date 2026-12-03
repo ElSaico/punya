@@ -10,6 +10,7 @@ import {
 import { cycleStart } from './cycle.ts';
 import { routeEligibility, siteEligibility, type Eligibility } from './eligibility.ts';
 import type { MeritUnit } from './merit-formulas.ts';
+import { uplinks } from './megaships.ts';
 import { estimateMerits, type MeritRange } from './merits.ts';
 import type { Power } from './powers.ts';
 import type { Operation, PowerplaySystem } from './system.ts';
@@ -88,7 +89,8 @@ export type OpportunityNote =
 	| { kind: 'holoscreen-action'; action: 'hack' | 'restore' }
 	| { kind: 'needs-recon-limpet' }
 	| { kind: 'hacking-hurts-reputation' }
-	| { kind: 'megaship-once-per-fortnight' };
+	/** Each of the megaship's Uplinks pays once per Cycle; scans reset at the weekly tick. */
+	| { kind: 'uplink-once-per-cycle'; uplinks: number };
 
 export interface Opportunity<Candidate> {
 	candidate: Candidate;
@@ -98,7 +100,10 @@ export interface Opportunity<Candidate> {
 	meritRate: MeritRange;
 	/** Routes count Merits per ton; Sites per the formula's unit. */
 	rateUnit: MeritUnit;
-	/** Set when a quantity was entered or, for Routes, prefilled from the Ship Profile. */
+	/**
+	 * Set when a quantity was entered or, for Routes, prefilled from the Ship Profile. Megaships
+	 * always have one: a visit that scans each of their Uplinks once.
+	 */
 	meritProjection?: MeritRange;
 	confidence: Confidence;
 	sources: string[];
@@ -155,13 +160,15 @@ function siteOpportunity(
 ): SiteOpportunity | undefined {
 	const eligibility = siteEligibility(activity, candidate.system, context.pledgedPower);
 	if (!wanted(eligibility, context)) return undefined;
+	// A megaship is scanned once per visit, Uplink by Uplink, whatever quantity was entered.
+	const megashipUplinks = activity === 'megaship-scanning' ? uplinks(candidate.name) : undefined;
 	const estimate = estimateMerits({
 		activity,
 		operation: eligibility.operation,
 		pledgedPower: context.pledgedPower,
 		system: candidate.system,
 		...optional('rank', context.rank),
-		...optional('quantity', context.quantity)
+		...optional('quantity', megashipUplinks ?? context.quantity)
 	});
 	if (estimate === undefined) return undefined;
 	return {
@@ -175,7 +182,7 @@ function siteOpportunity(
 		sources: estimate.sources,
 		jumps: jumps(candidate.distanceLy, context.shipProfile),
 		dataAge: dataAge(candidate.observedAt, context),
-		notes: siteNotes(activity, eligibility.operation)
+		notes: siteNotes(activity, eligibility.operation, megashipUplinks)
 	};
 }
 
@@ -236,7 +243,11 @@ function wanted(
 	return context.operation === undefined || context.operation === eligibility.operation;
 }
 
-function siteNotes(activity: SiteActivity, operation: Operation): OpportunityNote[] {
+function siteNotes(
+	activity: SiteActivity,
+	operation: Operation,
+	megashipUplinks: number | undefined
+): OpportunityNote[] {
 	switch (activity) {
 		case 'holoscreen-hacking':
 			return [
@@ -245,7 +256,9 @@ function siteNotes(activity: SiteActivity, operation: Operation): OpportunityNot
 				{ kind: 'hacking-hurts-reputation' }
 			];
 		case 'megaship-scanning':
-			return [{ kind: 'megaship-once-per-fortnight' }];
+			return megashipUplinks === undefined
+				? []
+				: [{ kind: 'uplink-once-per-cycle', uplinks: megashipUplinks }];
 		case 'bounty-hunting':
 			return [];
 	}

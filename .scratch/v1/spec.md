@@ -20,7 +20,7 @@ Merit values are undocumented by Frontier and spread across forum posts, a wiki 
 Punya is a website styled like the game's own interface. A commander picks their Pledged Power, sets a Reference System and a Ship Profile, then opens the page for one Activity. The page lists Opportunities (Sites or Routes) within a maximum distance and Data Age, each with:
 
 - its Operation;
-- its estimated Merit Rate, and a Merit Projection for the quantity they plan to carry, hand in or hack;
+- its estimated Merit Rate, and a Merit Projection for the quantity they plan to carry, hand in or hack, or for one visit to a megaship;
 - the confidence of that estimate;
 - how old the underlying data is.
 
@@ -74,8 +74,8 @@ Data is kept current by listening to the Elite Dangerous Data Network, with a ni
 36. As a bounty hunter, I want Undermining Opportunities only where the target Power is vulnerable to Bounty Hunting, so that I don't waste kills.
 37. As a holoscreen hacker, I want orbital ports in qualifying systems, told whether to hack (Acquisition, Undermining) or restore (Reinforcement), so that I do the right action.
 38. As a holoscreen hacker, I want to be reminded that I need a Recon Limpet and that hacking hurts reputation with the station owner, so that I come prepared.
-39. As a commander scanning megaships, I want non-dockable megaships in qualifying systems, so that I can scan their datalinks.
-40. As a commander scanning megaships, I want to be reminded that each megaship can only be scanned once per fortnight, so that I don't revisit for nothing.
+39. As a commander scanning megaships, I want non-dockable megaships in qualifying systems, so that I can scan their Uplinks.
+40. As a commander scanning megaships, I want each megaship's Merit Projection to count all its Uplinks (two on a Lowell-class, one on any other) and to be reminded that each Uplink pays once per Cycle, so that I pick the richest megaships and don't revisit for nothing.
 41. As a commander, I want Activities that a Stronghold Carrier blocks to be excluded in systems where one is present, so that I don't undermine for nothing.
 42. As a commander, I want Capitals never offered for Reinforcement or Undermining, so that I don't target an immune system.
 43. As a commander in a Contested System, I want rival Powers' Vulnerabilities offered as low-confidence Acquisition Opportunities, so that I can try them knowingly.
@@ -83,8 +83,8 @@ Data is kept current by listening to the Elite Dangerous Data Network, with a ni
 ### Merit estimates
 
 44. As a commander, I want each Opportunity to show a Merit Rate (per ton, per hack, per million credits of bounties), so that I can compare like with like.
-45. As a commander, I want a calculator panel where I enter a quantity, prefilled from my active Ship Profile, so that I see a Merit Projection for my actual run.
-46. As a commander, I want sorting to use the Merit Projection when I've entered a quantity and the Merit Rate otherwise, so that the ordering matches my plan.
+45. As a commander, I want a calculator panel where I enter a quantity, prefilled from my active Ship Profile, so that I see a Merit Projection for my actual run. Megaship Scanning hides the quantity, since it always projects one visit.
+46. As a commander, I want sorting to use the Merit Projection when there is one (when I've entered a quantity, and always for megaships) and the Merit Rate otherwise, so that the ordering matches my plan.
 47. As a commander, I want my Power's Preferred Activity bonus applied when it applies to that Activity in that Operation, so that estimates reflect my Power's ethos.
 48. As a commander reinforcing, I want the Reinforcement modifiers (general penalty, resistance, overkill, emergency defence) applied from the system's data, so that I can see where reinforcing pays best.
 49. As a commander undermining, I want Undermining estimates shown as a range covering the unknown system penalties, so that I'm not promised Merits that may be halved.
@@ -166,7 +166,7 @@ Data is kept current by listening to the Elite Dangerous Data Network, with a ni
 | Mining | Route (ring/hotspot → station) | mine in a Supporting System, sell in target | mine and sell in the same Friendly System | mine and sell in the same Unfriendly System |
 | Bounty Hunting | Site (Resource Extraction Site / conflict zone) | in target | in a Friendly System | only against Archon Delaine, for whom it is a Vulnerability |
 | Holoscreen Hacking | Site (orbital port) | hack in target | restore in a Friendly System | hack in an Unfriendly System |
-| Megaship Scanning | Site (non-dockable megaship) | scan datalinks in target | in a Friendly System | in an Unfriendly System |
+| Megaship Scanning | Site (non-dockable megaship) | scan Uplinks in target | in a Friendly System | in an Unfriendly System |
 
 - **Power Contacts and commodities:**
   - Every station except fleet carriers has a Power Contact.
@@ -212,6 +212,7 @@ Data is kept current by listening to the Elite Dangerous Data Network, with a ni
 - **Merit Projection:**
   - Quantities are prefilled from the active Ship Profile, such as cargo capacity.
   - Power Commodities are also capped by the rank allowance of 15 to 250 per 30 minutes.
+  - Megaship Scanning always projects one visit: the megaship's Uplinks (two on a Lowell-class, one otherwise), whatever quantity is entered. Known gap: the three Lowell-class wrecks attacked by Thargoids still count two Uplinks; whether they pay is untested and their names don't set them apart (see `sources/thargoid-attacked-lowell-class.md`).
 - **Data Age** is the oldest input. Per-Cycle totals from before the current Cycle start count as unknown.
 
 ### Frontend
