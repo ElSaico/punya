@@ -27,6 +27,5 @@ coverage/
 Thumbs.db
 vite.config.*.timestamp-*
 
-# Design documents
-.scratch/*/issues/
+# Research artifacts
 .scratch/*/sources/
