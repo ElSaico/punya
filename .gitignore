@@ -26,6 +26,3 @@ coverage/
 .DS_Store
 Thumbs.db
 vite.config.*.timestamp-*
-
-# Research artifacts
-.scratch/*/sources/
