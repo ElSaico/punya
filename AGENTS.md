@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Specs and implementation issues are markdown files under `.scratch/<feature>/`; all other issues come from GitHub Issues. See `docs/agents/issue-tracker.md`.
+Read [the adoption handoff](openspec/adoption/handoff.md) before starting work. Accepted specifications live in `openspec/specs/`. Each change owns implementation work in its `tasks.md`. Wayfinder owns discovery, and GitHub Issues holds external intake. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

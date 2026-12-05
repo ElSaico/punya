@@ -1,22 +1,6 @@
-# Issue tracker: Local Markdown, plus GitHub Issues
+# Work tracking
 
-Specs and implementation issues live as markdown files in `.scratch/`. All other issues (bug reports, merit-value corrections from the "report a correction" link, community requests) come from **GitHub Issues** on the repo; use the `gh` CLI for those.
-
-## Conventions
-
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
-
-## When a skill says "publish to the issue tracker"
-
-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
-
-## When a skill says "fetch the relevant ticket"
-
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+Use GitHub Issues for bugs, community requests and merit corrections. Keep accepted behavior in OpenSpec. Create or update the owning change’s `tasks.md` when planning implementation. Review its dependencies, claims and the project hold before starting. Original v1 tickets under `.scratch/v1/issues/` retain their IDs, criteria and comments as historical evidence.
 
 ## Wayfinding operations
 
@@ -28,3 +12,5 @@ Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
 - **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
 - **Claim**: set `Status: claimed` and save before any work.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+
+A Wayfinder child can own discovery. When its result creates implementation work, link to the owning OpenSpec change and keep execution checkboxes there.

@@ -1,0 +1,6 @@
+schema: spec-driven
+context: |
+  The developer owns product intent. Punya application development is on hold.
+  Adopted behavior is in openspec/specs. Each change owns its execution state in tasks.md.
+  Use the project glossary and ADRs. Preserve uncertainty in game observations.
+  Written developer confirmation in the working conversation is sufficient for material decisions.
