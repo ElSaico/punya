@@ -80,3 +80,7 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
 - No backend change.
 
 Source [ticket 10](../../../.scratch/v1/issues/10-design-system-storybook.md). Original status `ready-for-agent`. Original dependencies 01. Stories 27 and 56.
+
+## Approval · 10 December 2026
+
+The developer approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `eb29651`. The approval accepts the three residual risks in the design's Security section and covers the assumptions listed above.

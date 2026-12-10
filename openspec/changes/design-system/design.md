@@ -65,7 +65,7 @@ No runtime trust boundary changes: the site requests no third-party fonts or ima
   - Nothing reaches inward.
 - **Each hop:** HTTPS to the Playwright CDN. The `playwright` package version pins the browser build it fetches.
 - **Pinned defaults, observed on —:** none yet. T-01 records the pinned versions and the Chromium build it observes.
-- **Residual risks, to be accepted by the developer:**
+- **Residual risks, accepted by the developer on 10 December 2026:**
   - **Supply chain:** a compromised dev dependency or browser download could run code in CI. Exact pins and the lockfile's supply-chain check limit this.
   - **Asset copyright:** the supplied assets carry third-party rights. ADR 0002 limits use to non-commercial, and the v1 spec accepted Euro Caps without an explicit licence.
   - **Derivative look:** following the game and DW3 closely risks a look too close to someone else's. Copying no files or exact values limits this, and so does the developer's review of the Identity page.
