@@ -20,7 +20,7 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
     - the origin rules for each Operation;
     - the cap by shortest origin-to-destination distance.
   - **Check:** integration tests for the V1-09-03 Power Contact scenario, the V1-09-02 Acquisition scenario, and a Reinforcement pairing from a friendly Stronghold, using Power Commodities data.
-- [ ] 1.3 T-03 Mining Routes. Owner: agent. Blockers: T-01.
+- [x] 1.3 T-03 Mining Routes. Owner: agent. Blockers: T-01.
   - **Scope:**
     - pairs from a hotspot ring to a market with demand;
     - the same system for Reinforcement and Undermining;
@@ -50,6 +50,24 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
     - Dropping the origin's Power Contact requirement failed 3 tests.
     - Dropping the SQL same-system condition at first failed nothing, because the domain rejects such pairings anyway. The same-Stronghold test now gives a destination three nearer same-system contacts, and fails under that mutation.
   - **Limit:** Mining still answers 404 until T-03.
+- T-03, 10 December 2026: every gate in `openspec/casd.toml` ran on `429f946` (same environment). Result: passed.
+  - **Tests:** 4 new Mining integration tests:
+    - Reinforcement from a same-system ring sold as the best-paid commodity, with the `hotspot` and `destinationMarket` keys;
+    - Undermining from a same-system ring;
+    - Acquisition from a Supporting System's ring;
+    - the Contested System fallback, which applies for Zemina Torval and not for Yuri Grom.
+
+    The api suite has 67 tests.
+  - **Mutation checks:**
+    - Dropping the contested fallback failed its test.
+    - Allowing other-system rings for Reinforcement failed once three better-paid rings in a neighbouring system were added. The domain rejects such rings anyway, so only cap pressure shows the SQL condition.
+  - **Open question answered:** Spansh hotspot symbols match market symbols.
+    - Ticket 05 recorded, against Spansh's daily dump, that ring hotspots are keyed by journal symbol (`LowTemperatureDiamond`, `Opal`).
+    - Spansh market lines carry the journal symbol in `symbol`.
+    - The listener lowercases both (`packages/listener/src/spansh/parse.ts`).
+    - The recorded excerpt (`galaxy-excerpt.json`) holds only single-word hotspot keys, which cannot tell a symbol from a display name.
+    - A current dump was not downloaded to re-check this.
+  - **Limit:** rings without a hotspot are out of scope, as approved.
 
 ## Story coverage
 
