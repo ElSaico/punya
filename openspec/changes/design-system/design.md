@@ -4,9 +4,18 @@
 
 ## Decisions
 
+### References before components
+
+The visual identity comes from references, not from the v1 spec's description alone.
+
+- **Elite Dangerous screens:** the developer supplies screenshots of the Powerplay screen, the galaxy map, station services and the side panels. They are kept in `.scratch/design/references/`, which is git-ignored.
+- **DW3 site:** Claude fetches its pages, studying layout, proportions and how it adapts the game's look. Copying anything from it is out of scope.
+- **Analysis:** `docs/design/visual-identity.md` records what each reference shows (palette behaviour, type, panel anatomy, states, density) and the choice Punya makes for each. Every source is cited with the date it was consulted.
+- **Identity page:** `src/lib/theme/Identity.stories.svelte` shows the palette, type scale, Panel, Button, Tile, one Opportunity row and card, the twelve proposed Power accents with their contrast ratios, and the Kaine placeholder. The developer approves it, and later components are built and reviewed against it.
+
 ### Theme as CSS custom properties from one hue
 
-`src/lib/theme/tokens.css` declares `--hue` and derives every surface, border, text, glow and active colour from it in OKLCH, varying only lightness and chroma. Power accents are separate tokens, `--power-<slug>`, filled in after the developer approves them (T-07).
+`src/lib/theme/tokens.css` declares `--hue` and derives every surface, border, text, glow and active colour from it in OKLCH, varying only lightness and chroma. Power accents are separate tokens, `--power-<slug>`, filled in from the accents the developer approves on the Identity page (T-04).
 
 **Alternative:** generate the CSS from a TypeScript token table. That adds a build step to prove what the browser computes anyway. The contrast check instead reads computed colours in a browser story test.
 
@@ -15,7 +24,7 @@
 - **Fonts:** live in `src/lib/assets/fonts/`. `@font-face` rules with `font-display: swap` and system fallbacks load them.
 - **Insignia:** live in `src/lib/assets/insignia/<power-slug>.svg` and are imported through Vite, so they ship hashed from Punya's own origin.
 - **Licences:** the OFL text for Sintony sits beside its files, and the EDAssets credit is left to ticket 13's footer.
-- **Fallbacks:** until the developer supplies the files (T-05), components use the fallback fonts and an empty insignia frame.
+- **Fallbacks:** until the developer supplies the files (T-02), components use the fallback fonts and an empty insignia frame.
 
 ### Components
 
@@ -50,12 +59,16 @@ Add these as `devDependencies` of `packages/web`, pinned to exact versions match
 No runtime trust boundary changes: the site requests no third-party fonts or images, so it makes fewer outside requests than a hosted-font setup would. The change adds one outbound path, in CI and on developer machines.
 
 - **What is protected:** the integrity of the CI runner and of developer machines.
-- **What can reach each new component:** Playwright's browser download contacts the Playwright CDN from CI and developer machines. Nothing reaches inward.
+- **What can reach each new component:**
+  - Playwright's browser download contacts the Playwright CDN from CI and developer machines.
+  - Claude fetches the DW3 site once for the reference study, reading pages as text.
+  - Nothing reaches inward.
 - **Each hop:** HTTPS to the Playwright CDN. The `playwright` package version pins the browser build it fetches.
 - **Pinned defaults, observed on —:** none yet. T-01 records the pinned versions and the Chromium build it observes.
 - **Residual risks, to be accepted by the developer:**
   - **Supply chain:** a compromised dev dependency or browser download could run code in CI. Exact pins and the lockfile's supply-chain check limit this.
   - **Asset copyright:** the supplied assets carry third-party rights. ADR 0002 limits use to non-commercial, and the v1 spec accepted Euro Caps without an explicit licence.
+  - **Derivative look:** following the game and DW3 closely risks a look too close to someone else's. Copying no files or exact values limits this, and so does the developer's review of the Identity page.
 
 ## Prerequisites
 

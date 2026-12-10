@@ -8,6 +8,7 @@ Every page in tickets 11, 12 and 13 needs the same visual language and the same 
 
 ## What Changes
 
+- **Visual identity:** a study of the Elite Dangerous screens the DW3 pages are modelled on, and of the DW3 site itself, written up and turned into a Storybook Identity page. The developer approves it before any component is built.
 - **Theme:** colour tokens derived from one hue variable, Power accent tokens, and Sintony and Euro Caps served from Punya's own origin.
 - **Primitives:** panels, tiles, dividers, buttons, inputs and badges.
 - **Value displays:** estimates shown as approximate (`~`) values or ranges, and the Data Age with a tooltip listing every input.
@@ -31,12 +32,17 @@ At the candidate revision, `pnpm test` runs a story interaction test for every c
 
 A story test, reading the rendered colours, shows that every text and accent token pair meets WCAG 2.2 AA contrast against the background.
 
-Affected requirements: V1-10-01 to V1-10-08, all new in `design-system`. The imported V1-10-01 to V1-10-04 restated the ticket's bullets. The new requirements replace them with observable behavior. The stories-and-tests clause became the task checks.
+Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imported V1-10-01 to V1-10-04 restated the ticket's bullets. The new requirements replace them with observable behavior. The stories-and-tests clause became the task checks.
 
 ### Decisions confirmed by the developer on 10 December 2026
 
-- **Assets:** the developer supplies the font files and the EDAssets insignia (task T-05). Until then, components use fallback fonts and an empty insignia frame.
-- **Power colours:** Claude proposes one accent per Power, sampled from the supplied insignia and adjusted to meet contrast. The developer approves the table (task T-07) before it is applied.
+- **The v1 style description is too vague to build an identity from.** The Elite Dangerous screens are the root reference, and DW3 shows how a site has already translated them to the web.
+- **Gathering references:**
+  - Claude fetches the DW3 site, at the URL the developer gives, as reference only;
+  - the developer supplies in-game screenshots (task T-02).
+- **Identity checkpoint:** the developer approves the Identity page (task T-04), and the components are then built and reviewed against it. That page also carries the proposed Power accents and the Kaine placeholder, so they are approved together.
+- **Assets:** the developer supplies the font files and the EDAssets insignia with the references (task T-02).
+- **Power colours:** Claude proposes one accent per Power on the Identity page, sampled from the supplied insignia and adjusted to meet contrast. The developer approves them in T-04.
 - **Story tests in the gates:** add `@storybook/addon-vitest`, Vitest browser mode and Playwright Chromium as dev dependencies pinned to exact versions. CI installs Chromium.
 - **Accessibility bar:** WCAG 2.2 AA, meaning:
   - 4.5:1 contrast for text;
@@ -46,14 +52,17 @@ Affected requirements: V1-10-01 to V1-10-08, all new in `design-system`. The imp
 
 ### Assumptions and alternative readings
 
-- **What "inspired by DW3" means:** the v1 spec's description of Distant Worlds 3, quoted under Why. No DW3 file, colour value or asset is copied or consulted beyond that description.
+- **No copying:** DW3 is consulted for structure, proportion and how it adapts the in-game look. No DW3 file, stylesheet, image or exact colour value is copied. Punya's CSS and SVG stay its own.
+- **Screenshots stay local:** the screenshots live in a git-ignored folder, `.scratch/design/references/`. Only the written analysis and the Identity page are committed.
+- **Single hue:** the identity starts from the ticket's single-hue rule (V1-10-01). If the references show the in-game look needs a second hue, such as a cool secondary, that is a scope change brought back for approval, not decided inside a task.
 - **Data shapes:** components take the domain's `Opportunity`, `DataAge` and `MeritRange` types with fixture data. Fetching and ranking real results stays in ticket 12.
 - **Header:** the header strip from story 56 belongs to ticket 11. This change delivers the badge and insignia that the header will use.
 - **Euro Caps licence:** it has no explicit web-font licence. The v1 spec accepted it because other community sites have used it for years. This change keeps that decision.
 
 ### Open questions
 
-- **Kaine placeholder design:** a plain geometric mark in Kaine's accent, shown for approval with the colour table in T-07.
+- **DW3 site address:** the developer gives it with the screenshots in T-02.
+- **Kaine placeholder design:** a plain geometric mark in Kaine's accent, shown on the Identity page for approval in T-04.
 
 ## Capabilities
 
@@ -63,6 +72,8 @@ Affected requirements: V1-10-01 to V1-10-08, all new in `design-system`. The imp
 
 ## Impact
 
+- `docs/design/visual-identity.md` records the reference study.
+- `.gitignore` gains the local references folder.
 - `packages/web` gains the theme, components and stories.
 - `packages/web` gains pinned dev dependencies for story tests.
 - `.github/workflows/ci.yml` gains a Chromium install step.

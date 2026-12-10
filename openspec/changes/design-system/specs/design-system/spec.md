@@ -110,3 +110,12 @@ Each Power SHALL have one accent colour, approved by the developer. A badge or i
 
 - **WHEN** a badge for Denton Patreus renders
 - **THEN** its accent is Patreus's approved colour, and its text meets 4.5:1 contrast
+
+### Requirement: V1-10-09
+
+Punya's components SHALL follow the Identity page the developer approved. That page sets out the palette, type scale, panel, button, tile, table row and card, derived from the Elite Dangerous screens and the DW3 site.
+
+#### Scenario: A component is reviewed
+
+- **WHEN** the developer reviews a component's stories against the approved Identity page at acceptance
+- **THEN** its colours, type, edges and states match the page, or the difference is recorded and approved
