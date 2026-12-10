@@ -146,7 +146,7 @@ Original implementation notes, corrections, provenance and open items: [ticket c
 
 Source [ticket 09](../../.scratch/v1/issues/09-route-opportunities-api.md). Original status `ready-for-agent`. Original dependencies 07, 02.
 
-Execution owner: [active task list](../changes/route-opportunities/tasks.md). Agent-eligible only after hold and blockers clear.
+Execution owner: [active task list](../changes/archive/2026-12-10-route-opportunities/tasks.md). Agent-eligible only after hold and blockers clear.
 
 ### Source criteria
 

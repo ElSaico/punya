@@ -1,6 +1,6 @@
 ## Context
 
-The Site endpoint ([site-opportunities.ts](../../../packages/api/src/site-opportunities.ts), [sites.ts](../../../packages/db/src/sites.ts)) is the pattern to follow:
+The Site endpoint ([site-opportunities.ts](../../../../packages/api/src/site-opportunities.ts), [sites.ts](../../../../packages/db/src/sites.ts)) is the pattern to follow:
 
 - the database returns rows within range that were observed since `maxAge`, a page at a time;
 - the API builds a `PowerplaySystem` for each row and asks the domain whether it is eligible;
@@ -75,4 +75,4 @@ The change adds a public, unauthenticated read endpoint on the existing API, beh
 
 The hold is lifted, and dependencies 07 and 02 are resolved.
 
-Source [ticket 09](../../../.scratch/v1/issues/09-route-opportunities-api.md).
+Source [ticket 09](../../../../.scratch/v1/issues/09-route-opportunities-api.md).

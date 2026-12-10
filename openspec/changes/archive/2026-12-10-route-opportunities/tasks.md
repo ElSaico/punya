@@ -1,6 +1,6 @@
 ## 1. Route endpoint
 
-Source [ticket 09](../../../.scratch/v1/issues/09-route-opportunities-api.md). Original status `ready-for-agent`. Original dependencies 07, 02. Both are resolved. Owner: agent. Claim: none.
+Source [ticket 09](../../../../.scratch/v1/issues/09-route-opportunities-api.md). Original status `ready-for-agent`. Original dependencies 07, 02. Both are resolved. Owner: agent. Claim: none.
 
 Every check runs in the PostGIS integration suite (`packages/api`, which needs a container runtime) on the task's candidate commit.
 
@@ -88,4 +88,4 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
 
 ## Story coverage
 
-Original story IDs: 18, 21, 23, 28, 29, 32, 34. [Story wording and remaining scope](../../adoption/stories.md). This change covers the API part of each story. The presentation parts belong to activity-search-interface (ticket 12).
+Original story IDs: 18, 21, 23, 28, 29, 32, 34. [Story wording and remaining scope](../../../adoption/stories.md). This change covers the API part of each story. The presentation parts belong to activity-search-interface (ticket 12).
