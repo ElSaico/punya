@@ -28,7 +28,7 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
   - **Check:**
     - integration tests for the V1-09-03 Mining scenario and the `hotspot` and `destinationMarket` keys;
     - a recorded check of whether Spansh-imported hotspot symbols match market symbols, with its result.
-- [ ] 1.4 T-04 Candidate evidence. Owner: agent. Blockers: T-01, T-02, T-03.
+- [x] 1.4 T-04 Candidate evidence. Owner: agent. Blockers: T-01, T-02, T-03.
   - **Check:** every gate in `openspec/casd.toml` run on the candidate commit, with each result recorded here.
 
 ## Evidence
@@ -69,6 +69,8 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
     - The recorded excerpt (`galaxy-excerpt.json`) holds only single-word hotspot keys, which cannot tell a symbol from a display name.
     - A current dump was not downloaded to re-check this.
   - **Limit:** rings without a hotspot are out of scope, as approved.
+- T-04, 10 December 2026: every gate in `openspec/casd.toml` ran on `eac7e95` (same environment). Result: failed. `pnpm lint` failed because Prettier rejected the formatting of the T-03 evidence in this file. Frozen install, typecheck, `pnpm test` (api 67, domain 175, listener 49, db 2, web 1) and `openspec validate --all --strict` passed.
+- T-04, 10 December 2026: every gate in `openspec/casd.toml` ran again on `d572e56`, which only reformats this file (same environment). Result: passed, with the same test counts. `d572e56` is the candidate revision for acceptance. This entry is a documentation-only commit after it.
 
 ## Story coverage
 
