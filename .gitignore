@@ -26,3 +26,6 @@ coverage/
 .DS_Store
 Thumbs.db
 vite.config.*.timestamp-*
+
+# Design reference screenshots: third-party copyright, kept local (design-system T-02)
+.scratch/design/references/
