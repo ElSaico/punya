@@ -27,4 +27,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      # Story interaction tests run in headless Chromium; the pinned playwright version fixes its build.
+      - run: pnpm --filter @punya/web exec playwright install --with-deps chromium
       - run: pnpm test
