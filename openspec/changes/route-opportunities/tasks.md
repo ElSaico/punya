@@ -58,6 +58,7 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
     - the Contested System fallback, which applies for Zemina Torval and not for Yuri Grom.
 
     The api suite has 67 tests.
+
   - **Mutation checks:**
     - Dropping the contested fallback failed its test.
     - Allowing other-system rings for Reinforcement failed once three better-paid rings in a neighbouring system were added. The domain rejects such rings anyway, so only cap pressure shows the SQL condition.
