@@ -54,3 +54,7 @@ Affected requirements: V1-09-01 to V1-09-08, all new in `route-opportunities`. T
 `packages/db` gains Route queries, and `packages/api` gains the Route branch of the opportunities endpoint. There is no schema change and no listener change.
 
 Source [ticket 09](../../../.scratch/v1/issues/09-route-opportunities-api.md). Original status `ready-for-agent`. Original dependencies 07, 02, both resolved. Stories 18, 21, 23, 28, 29, 32, 34.
+
+## Approval · 10 December 2026
+
+The developer approved requirements V1-09-01 to V1-09-08, the design and tasks T-01 to T-04 in the working conversation, after reviewing revision `97a6981`. The approval accepts the residual risk in the design's Security section, that `maxDistance` has no ceiling, and covers the assumptions listed above.

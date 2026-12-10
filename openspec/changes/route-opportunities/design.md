@@ -66,7 +66,7 @@ The change adds a public, unauthenticated read endpoint on the existing API, beh
 - **What can reach each new component:** anyone, through Cloudflare, as for the Site endpoint.
 - **Each hop:** unchanged from the existing API deployment.
 - **Pinned defaults, observed on —:** no new pinned component.
-- **Residual risks, to be accepted by the developer:** Route queries join two ends, so they cost more than Site queries. Like the Site endpoint, `maxDistance` has no upper bound, so a very large radius makes a slow query.
+- **Residual risks, accepted by the developer on 10 December 2026:** Route queries join two ends, so they cost more than Site queries. Like the Site endpoint, `maxDistance` has no upper bound, so a very large radius makes a slow query.
   - What limits it: paging, the three-origin `LATERAL` limit, the 500-candidate limit and Cloudflare's 2-minute cache of identical queries.
   - Not limited: distinct uncached queries.
   - Options if the risk is not accepted: a `maxDistance` ceiling or a statement timeout, each a separate decision.
