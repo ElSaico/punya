@@ -85,6 +85,7 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
   No step was moved elsewhere.
 
 - Inputs confirmed, 10 December 2026: in the working conversation, the developer confirmed the reviewed inputs as of `1aa8720`. Since the approved revision `97a6981`, that commit changed only the approval record in `proposal.md` and marked the residual risk accepted in `design.md`. The archive runs with `--reviewed 1aa8720`. Recording an approval in `proposal.md`, as `casd-specify` directs, makes the archive helper see a changed input; this is noted as a kit gap in the adoption handoff.
+- Archive accepted, 10 December 2026: in the working conversation, the developer reviewed the uncommitted archive result and accepted it, committed as `bb7a48a`. They saw the new baseline, the moved change, the repaired links and the Prettier re-alignment of `openspec/adoption/stories.md`.
 
 ## Story coverage
 
