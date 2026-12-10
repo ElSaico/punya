@@ -1,0 +1,16 @@
+# CASD template for openspec/casd.toml.
+kit_version = "0.3.0"
+
+# IDs retired before the project adopted CASD. IDs removed by archived changes
+# are found automatically.
+retired_ids = []
+
+[archive]
+# Commands run from the project root before an archive; any failure blocks it.
+gates = [
+  "pnpm install --frozen-lockfile",
+  "pnpm lint",
+  "pnpm typecheck",
+  "pnpm test",
+  "openspec validate --all --strict",
+]
