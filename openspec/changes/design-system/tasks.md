@@ -4,7 +4,7 @@ Source [ticket 10](../../../.scratch/v1/issues/10-design-system-storybook.md). O
 
 Story checks run as Storybook interaction tests in headless Chromium through `pnpm test`, on the task's candidate commit.
 
-- [ ] 1.1 T-01 Story tests in the gates. Owner: agent. Blockers: none.
+- [x] 1.1 T-01 Story tests in the gates. Owner: agent. Blockers: none.
   - **Scope:** pinned `@storybook/addon-vitest`, `@vitest/browser-playwright` and `playwright`; a `storybook` Vitest project; the CI Chromium install step.
   - **Check:**
     - a `play` function on the existing `Wordmark` story passes in `pnpm test`;
@@ -47,6 +47,17 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - the stories listed for the developer's V1-10-09 review against the Identity page.
 
 ## Evidence
+
+- T-01, 10 December 2026: every gate in `openspec/casd.toml` ran on `e436318` (Linux, CachyOS, Node 26.13.0, pnpm 12.23.0, Docker 29.10.1). Result: passed.
+  - **Story tests:** the web suite now holds 3 tests: the existing server test and both `Wordmark` stories with `play` functions, run in headless Chromium.
+  - **Deliberate failure:** on the uncommitted tree, before `e436318`, a deliberately wrong `getByText` made the root `pnpm test` exit 1 (`× WithTagline`, 1 failed of 3 in the web suite). It was then removed.
+  - **Pinned versions:** `@storybook/addon-vitest` 10.6.9, `@vitest/browser` 5.1.2, `@vitest/browser-playwright` 5.1.2, `playwright` 1.65.2. pnpm installed them under its minimum-release-age policy.
+    - `playwright` 1.66.0 came out today, inside that cutoff. `pnpm add` added a `minimumReleaseAgeExclude` for it to `pnpm-workspace.yaml` on its own. That exclusion was reverted rather than relaxing the policy, and 1.65.2 is used instead.
+  - **Chromium build observed:** Chrome for Testing 159.0.8154.6 (Playwright's chromium-1255), downloaded to the local Playwright cache. Playwright reports this OS as unsupported and used its fallback build for ubuntu24.04-x64.
+  - **CI:** `.github/workflows/ci.yml` installs Chromium before `pnpm test`. That step has not run in CI yet; the first push will exercise it.
+  - **Limits:**
+    - A local `pnpm test` needs `pnpm --filter @punya/web exec playwright install chromium` once per machine.
+    - The addon logs harmless "Failed to resolve dependency: react…" lines from its default pre-bundling list.
 
 ## Story coverage
 
