@@ -1,6 +1,6 @@
 # Punya adoption handoff
 
-**Project hold: active.** Current eligible application work: none. The developer approved the CASD adoption pilot on 5 December 2026. Product decisions can be confirmed in writing.
+**Project hold: lifted by the developer on 10 December 2026.** The current hold state and eligible work live in `openspec/config.yaml`. At adoption the hold was active and no application work was eligible. The developer approved the CASD adoption pilot on 5 December 2026. Product decisions can be confirmed in writing.
 
 After the hold is lifted, tickets 09 and 10 have resolved predecessors. Ticket 14 also has resolved predecessors and belongs to the human operator. Ticket 11 still depends on 10, ticket 12 on 09 and 11, and ticket 13 on 10. No imported open ticket has a recorded claim. Each change’s tasks file carries its original edges, including resolved predecessors. [Ticket and criterion inventory](tickets.md) · [All 62 story dispositions](stories.md)
 

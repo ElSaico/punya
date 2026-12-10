@@ -1,8 +1,9 @@
 schema: spec-driven
 context: |
   This project follows CASD: read the CASD section of AGENTS.md before any work.
-  Hold state: Punya application development is on hold, decided by the developer (Bruno Marques) on 5 December 2026.
-  Next eligible work: none until the developer decides.
+  Hold state: No hold. The developer (Bruno Marques) lifted the application hold on 10 December 2026.
+  Next eligible work: tickets 09 (route-opportunities), 10 (design-system) and 14 (production-infrastructure,
+  human operator); each needs the developer's written scope approval before implementation.
   The developer owns product intent. Written confirmation in the working conversation
   is enough for material decisions; record a summary with the reviewed Git revision.
   Each change keeps its implementation work in its own tasks.md.
