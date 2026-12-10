@@ -72,6 +72,20 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
 - T-04, 10 December 2026: every gate in `openspec/casd.toml` ran on `eac7e95` (same environment). Result: failed. `pnpm lint` failed because Prettier rejected the formatting of the T-03 evidence in this file. Frozen install, typecheck, `pnpm test` (api 67, domain 175, listener 49, db 2, web 1) and `openspec validate --all --strict` passed.
 - T-04, 10 December 2026: every gate in `openspec/casd.toml` ran again on `d572e56`, which only reformats this file (same environment). Result: passed, with the same test counts. `d572e56` is the candidate revision for acceptance. This entry is a documentation-only commit after it.
 
+## Acceptance
+
+- Accepted, 10 December 2026: in the working conversation, the developer accepted route-opportunities at `d572e56`. They saw:
+  - the success condition and the T-01 to T-04 evidence;
+  - the failed lint gate on `eac7e95` and the pass on `d572e56`;
+  - the design deviation on where validation lives;
+  - the Spansh symbol finding and its limit (no current dump re-checked);
+  - the unmeasured query performance under the accepted `maxDistance` risk;
+  - the expected `verify.py` failure.
+
+  No step was moved elsewhere.
+
+- Inputs confirmed, 10 December 2026: in the working conversation, the developer confirmed the reviewed inputs as of `1aa8720`. Since the approved revision `97a6981`, that commit changed only the approval record in `proposal.md` and marked the residual risk accepted in `design.md`. The archive runs with `--reviewed 1aa8720`. Recording an approval in `proposal.md`, as `casd-specify` directs, makes the archive helper see a changed input; this is noted as a kit gap in the adoption handoff.
+
 ## Story coverage
 
 Original story IDs: 18, 21, 23, 28, 29, 32, 34. [Story wording and remaining scope](../../adoption/stories.md). This change covers the API part of each story. The presentation parts belong to activity-search-interface (ticket 12).

@@ -22,3 +22,7 @@ OpenSpec 2.3.0 validated all nine baselines and six proposed changes in strict m
 The frozen-lockfile install, lint and typecheck passed on Node 26 and pnpm 12.23.0. The local domain and web suites passed (175 and 1 tests respectively). The local workspace had no container runtime for the PostGIS suite. Consult the repository's CI check for the full suite at the candidate revision.
 
 The inventory verifier checks the adoption snapshot. Run it at the adoption revision to reproduce this evidence. Later feature work can legitimately change task completion, claims and the glossary.
+
+## Kit gaps
+
+- **Kit 0.3.0, 10 December 2026:** `casd-specify` records the approval in `proposal.md`, but `casd-archive` blocks when `proposal.md` or `design.md` differ from the reviewed revision. So recording an approval blocks its own archive. route-opportunities worked around this: the developer confirmed the inputs at the revision holding the record, and that confirmation lives in its `tasks.md`.
