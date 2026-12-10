@@ -4,7 +4,7 @@ Source [ticket 09](../../../.scratch/v1/issues/09-route-opportunities-api.md). O
 
 Every check runs in the PostGIS integration suite (`packages/api`, which needs a container runtime) on the task's candidate commit.
 
-- [ ] 1.1 T-01 Trade Routes end to end, with the shared machinery. Owner: agent. Blockers: none.
+- [x] 1.1 T-01 Trade Routes end to end, with the shared machinery. Owner: agent. Blockers: none.
   - **Scope:**
     - shared query validation;
     - `routesWithin` paging;
@@ -30,6 +30,20 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
     - a recorded check of whether Spansh-imported hotspot symbols match market symbols, with its result.
 - [ ] 1.4 T-04 Candidate evidence. Owner: agent. Blockers: T-01, T-02, T-03.
   - **Check:** every gate in `openspec/casd.toml` run on the candidate commit, with each result recorded here.
+
+## Evidence
+
+- T-01, 10 December 2026: every gate in `openspec/casd.toml` ran on `a978097`: frozen install, lint, typecheck, `pnpm test` and `openspec validate --all --strict` (Linux, Node 26.13.0, pnpm 12.23.0, Docker 29.10.1 running `postgis/postgis:18-3.6`). Result: passed.
+  - **Tests:** `packages/api/src/route-opportunities.test.ts` has 20 PostGIS integration tests covering every T-01 scenario. The api suite has 57 tests, including the unchanged Site tests; domain 175, listener 49, db 2, web 1.
+  - **Mutation checks:** these were run by hand on the uncommitted code, which `a978097` committed unchanged. Each of three mutations of the query failed its own test, so those tests are not vacuous:
+    - letting fleet carriers be ends;
+    - dropping the Supporting System prefilter, which also showed the cap counts only eligible origins;
+    - letting unknown pads through.
+  - **Limits:**
+    - Only Trade is served. Power Commodities and Mining answer 404 until T-02 and T-03.
+    - Validation stays in the endpoint handler that both branches share, rather than in a separate function as `design.md` describes. The behavior is identical.
+    - Ties in the per-commodity choice go to the commodity name, which the spec does not order.
+    - The query's performance on a production-sized database is not measured.
 
 ## Story coverage
 
