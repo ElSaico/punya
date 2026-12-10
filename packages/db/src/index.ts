@@ -20,6 +20,8 @@ export {
 } from './sites.ts';
 export {
 	ORIGINS_PER_DESTINATION,
+	powerCommoditiesRoutesWithin,
+	type PowerCommoditiesRouteRow,
 	tradeRoutesWithin,
 	type RoutePage,
 	type RoutePageEnd,

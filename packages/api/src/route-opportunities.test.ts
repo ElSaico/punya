@@ -387,3 +387,175 @@ describe('GET /activities/trade/opportunities', () => {
 		expect(response.headers.get('cache-control')).toBe('no-store');
 	});
 });
+
+describe('GET /activities/power-commodities/opportunities', () => {
+	let testDb: TestDatabase;
+
+	/** A station in `where`, with a Power Contact unless `contact` is false. */
+	function contact(
+		where: SystemObservation,
+		name: string,
+		{ contact = true }: { contact?: boolean } = {}
+	): StationObservation {
+		return {
+			id: nextStationId++,
+			systemId64: where.id64,
+			name,
+			type: 'Orbis',
+			landingPad: 'L',
+			services: contact ? ['dock', 'powerplay'] : ['dock'],
+			observedAt: OBSERVED
+		};
+	}
+
+	const SOL = system('Sol', [0, 0, 0]);
+	/** Strongholds of Denton Patreus: origins for Reinforcement and Undermining. */
+	const STRONG = system('Patreus Stronghold', [0, 0, 20], ['Stronghold', 'Denton Patreus']);
+	const STRONG_TWO = system('Patreus Keep', [0, 0, -25], ['Stronghold', 'Denton Patreus']);
+	/** A third Stronghold, 25 ly from Patreus Stronghold, with three Power Contacts of its own. */
+	const CITADEL = system('Patreus Citadel', [0, 0, 45], ['Stronghold', 'Denton Patreus']);
+	/** Fortified, 15 ly from Frontier: its Supporting System. */
+	const FORT = system('Patreus Fort', [10, 0, 0], ['Fortified', 'Denton Patreus']);
+	/** Unoccupied, supported only by Patreus Fort: both Strongholds are over 30 ly away. */
+	const FRONTIER = system('Frontier', [25, 0, 0]);
+	const HOME = system('Patreus Home', [0, 10, 0], ['Exploited', 'Denton Patreus']);
+	const GROM = system('Grom Hold', [0, -10, 0], ['Exploited', 'Yuri Grom']);
+	/** A Stronghold of Yuri Grom with a Stronghold Carrier, which blocks Power Commodities. */
+	const GROM_GUARDED = system('Grom Bastion', [0, -20, 0], ['Stronghold', 'Yuri Grom']);
+	/** A Stronghold of Yuri Grom seen without a Stronghold Carrier. */
+	const GROM_OPEN = system('Grom Open', [0, -15, 5], ['Stronghold', 'Yuri Grom']);
+
+	const STATIONS = [
+		contact(STRONG, 'Strong Contact'),
+		contact(STRONG, 'Strong Annex'),
+		contact(STRONG, 'Strong Port', { contact: false }),
+		contact(STRONG_TWO, 'Keep Contact'),
+		contact(FORT, 'Fort Contact'),
+		contact(FRONTIER, 'Frontier Contact'),
+		contact(HOME, 'Home Contact'),
+		contact(HOME, 'Home Port', { contact: false }),
+		contact(GROM, 'Grom Contact'),
+		contact(GROM_GUARDED, 'Bastion Contact'),
+		contact(GROM_OPEN, 'Open Contact'),
+		contact(CITADEL, 'Citadel Gate'),
+		...['North', 'South', 'East'].map((wing) => contact(CITADEL, `Citadel ${wing}`))
+	];
+	const CARRIER_CHECKED = new Date('2026-12-01T12:00:00Z');
+
+	beforeAll(async () => {
+		testDb = await startTestDatabase();
+		await writeObservations(testDb.db, {
+			systems: [
+				SOL,
+				STRONG,
+				STRONG_TWO,
+				CITADEL,
+				FORT,
+				FRONTIER,
+				HOME,
+				GROM,
+				GROM_GUARDED,
+				GROM_OPEN
+			],
+			stations: STATIONS
+		});
+		await writeObservations(testDb.db, {
+			strongholdCarriers: [
+				{ systemId64: GROM_GUARDED.id64, present: true, observedAt: CARRIER_CHECKED },
+				{ systemId64: GROM_OPEN.id64, present: false, observedAt: CARRIER_CHECKED }
+			]
+		});
+	});
+
+	afterAll(() => testDb?.stop());
+
+	interface Candidate {
+		origin: { kind: string; name: string };
+		destination: { name: string };
+		observedAt: Record<string, string>;
+	}
+
+	async function candidates(): Promise<Candidate[]> {
+		const app = createApp({
+			db: testDb.db,
+			now: () => NOW,
+			fetch: () => Promise.reject(new Error('offline'))
+		});
+		const query = new URLSearchParams({ ref: 'Sol', power: 'Denton Patreus', maxDistance: '50' });
+		const response = await app.request(
+			`/activities/power-commodities/opportunities?${query.toString()}`
+		);
+		expect(response.status).toBe(200);
+		return ((await response.json()) as { candidates: Candidate[] }).candidates;
+	}
+
+	async function originsOf(destination: string): Promise<string[]> {
+		return (await candidates())
+			.filter((candidate) => candidate.destination.name === destination)
+			.map(({ origin }) => origin.name);
+	}
+
+	it('returns Acquisition Routes only from a Supporting System, with when it was observed', async () => {
+		const found = (await candidates()).filter(
+			({ destination }) => destination.name === 'Frontier Contact'
+		);
+
+		expect(found.map(({ origin }) => origin.name)).toEqual(['Fort Contact']);
+		expect(found[0]).toMatchObject({ origin: { kind: 'station' } });
+		expect(Object.keys(found[0] ?? {}).sort()).toEqual([
+			'destination',
+			'distanceLy',
+			'observedAt',
+			'origin'
+		]);
+		expect(found[0]?.observedAt).toEqual({
+			originSystem: OBSERVED.toISOString(),
+			destinationSystem: OBSERVED.toISOString(),
+			origin: OBSERVED.toISOString(),
+			destination: OBSERVED.toISOString(),
+			supportingSystem: OBSERVED.toISOString()
+		});
+	});
+
+	it('returns Reinforcement Routes from the Pledged Power’s Strongholds, nearest first', async () => {
+		expect(await originsOf('Home Contact')).toEqual([
+			'Strong Contact',
+			'Strong Annex',
+			'Keep Contact'
+		]);
+	});
+
+	it('never returns a Reinforcement Route within one Stronghold, even when its own contacts are nearest', async () => {
+		expect(await originsOf('Citadel Gate')).toEqual([
+			'Strong Contact',
+			'Strong Annex',
+			'Keep Contact'
+		]);
+	});
+
+	it('returns Undermining Routes from the Pledged Power’s Strongholds', async () => {
+		expect(await originsOf('Grom Contact')).toEqual([
+			'Strong Contact',
+			'Strong Annex',
+			'Keep Contact'
+		]);
+	});
+
+	it('never uses a station without a Power Contact as either end', async () => {
+		const found = await candidates();
+		const names = found.flatMap(({ origin, destination }) => [origin.name, destination.name]);
+
+		expect(names).not.toContain('Strong Port');
+		expect(names).not.toContain('Home Port');
+	});
+
+	it('returns no Undermining Route into a Stronghold Carrier’s system, and dates the absence of one', async () => {
+		expect(await originsOf('Bastion Contact')).toEqual([]);
+
+		const open = (await candidates()).find(
+			({ destination }) => destination.name === 'Open Contact'
+		);
+
+		expect(open?.observedAt.strongholdCarrier).toBe(CARRIER_CHECKED.toISOString());
+	});
+});

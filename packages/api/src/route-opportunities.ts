@@ -1,10 +1,12 @@
 import {
+	powerCommoditiesRoutesWithin,
 	tradeRoutesWithin,
 	type Database,
 	type Position,
+	type RoutePage,
 	type RoutePageEnd,
-	type RouteStationRow,
-	type TradeRouteRow
+	type RoutesWithinOptions,
+	type RouteStationRow
 } from '@punya/db';
 import {
 	routeEligibility,
@@ -27,11 +29,35 @@ const CANDIDATE_LIMIT = 500;
 /** Destinations read from the database at a time while gathering eligible candidates. */
 const PAGE_SIZE = 200;
 
-/** The Route Activities this endpoint finds Routes for so far. */
-const SERVED_ROUTE_ACTIVITIES: readonly RouteActivity[] = ['trade'];
+/** A pairing the database returned, in the shape every Route Activity shares. */
+interface Pairing {
+	origin: RouteStationRow;
+	destination: RouteStationRow;
+	distanceLy: number;
+	commodity?: string;
+	creditsPerTon?: number;
+	profitRatio?: number;
+}
+
+type PageReader = (db: Database, options: RoutesWithinOptions) => Promise<RoutePage<Pairing>>;
+
+/** How each Route Activity served so far reads a page of pairings. */
+const PAGE_READERS: Partial<Record<RouteActivity, PageReader>> = {
+	trade: async (db, options) => {
+		const page = await tradeRoutesWithin(db, options);
+		return {
+			...page,
+			routes: page.routes.map(({ profitPerTon, ...route }) => ({
+				...route,
+				creditsPerTon: profitPerTon
+			}))
+		};
+	},
+	'power-commodities': powerCommoditiesRoutesWithin
+};
 
 export function isServedRouteActivity(activity: string): activity is RouteActivity {
-	return (SERVED_ROUTE_ACTIVITIES as readonly string[]).includes(activity);
+	return Object.hasOwn(PAGE_READERS, activity);
 }
 
 /** A Route the API returns: what the domain ranks, plus what kind of place its origin is and what to carry. */
@@ -53,19 +79,19 @@ export interface RouteSearch {
 /**
  * Routes with both ends within range where `activity` earns the Pledged Power Merits, with every
  * input observed since `observedSince`: at most three origins for each destination, nearest
- * destination first, at most `CANDIDATE_LIMIT` of them.
+ * destination first, at most `CANDIDATE_LIMIT` of them. None for an Activity not served yet.
  */
 export async function routeCandidates(
 	db: Database,
 	search: RouteSearch
 ): Promise<RouteCandidate[]> {
 	const { activity, pledgedPower, from, maxDistanceLy, observedSince, pad } = search;
-	// Only Trade is served so far; see SERVED_ROUTE_ACTIVITIES.
-	if (activity !== 'trade') return [];
+	const readPage = PAGE_READERS[activity];
+	if (readPage === undefined) return [];
 	const candidates: RouteCandidate[] = [];
 	let after: RoutePageEnd | undefined;
 	for (;;) {
-		const page = await tradeRoutesWithin(db, {
+		const page = await readPage(db, {
 			pledgedPower,
 			from,
 			maxDistanceLy,
@@ -74,8 +100,8 @@ export async function routeCandidates(
 			...(pad === undefined ? {} : { pad }),
 			...(after === undefined ? {} : { after })
 		});
-		for (const route of page.routes) {
-			const candidate = tradeCandidate(route, search);
+		for (const pairing of page.routes) {
+			const candidate = routeCandidate(pairing, search);
 			if (candidate === undefined) continue;
 			candidates.push(candidate);
 			if (candidates.length === CANDIDATE_LIMIT) return candidates;
@@ -85,24 +111,21 @@ export async function routeCandidates(
 	}
 }
 
-/** The candidate a Trade pairing makes, or `undefined` when it earns the Pledged Power nothing. */
-function tradeCandidate(route: TradeRouteRow, search: RouteSearch): RouteCandidate | undefined {
-	const origin = judgedEnd(route.origin);
-	const destination = judgedEnd(route.destination);
-	const inputs = routeInputs(search, route, origin, destination);
+/** The candidate a pairing makes, or `undefined` when it earns the Pledged Power nothing. */
+function routeCandidate(pairing: Pairing, search: RouteSearch): RouteCandidate | undefined {
+	const origin = judgedEnd(pairing.origin);
+	const destination = judgedEnd(pairing.destination);
+	const inputs = routeInputs(search, pairing, origin, destination);
 	if (inputs === undefined) return undefined;
+	const { commodity, creditsPerTon, profitRatio } = pairing;
 	return {
-		origin: { kind: 'station', ...routeEnd(route.origin, origin) },
-		destination: routeEnd(route.destination, destination),
-		distanceLy: route.distanceLy,
-		commodity: route.commodity,
-		creditsPerTon: route.profitPerTon,
-		profitRatio: route.profitRatio,
-		observedAt: isoTimes({
-			...inputs,
-			originMarket: route.origin.marketObservedAt,
-			destinationMarket: route.destination.marketObservedAt
-		})
+		origin: { kind: 'station', ...routeEnd(pairing.origin, origin) },
+		destination: routeEnd(pairing.destination, destination),
+		distanceLy: pairing.distanceLy,
+		...(commodity === undefined ? {} : { commodity }),
+		...(creditsPerTon === undefined ? {} : { creditsPerTon }),
+		...(profitRatio === undefined ? {} : { profitRatio }),
+		observedAt: isoTimes(inputs)
 	};
 }
 
@@ -115,7 +138,7 @@ function routeEnd(station: RouteStationRow, judged: JudgedSystem): RouteEnd {
 }
 
 /**
- * When each input every Route has was observed, or `undefined` when the Route earns the Pledged
+ * When each input of the Route was observed, or `undefined` when the Route earns the Pledged
  * Power nothing or an input that decides so is older than `observedSince`.
  */
 function routeInputs(
@@ -147,6 +170,12 @@ function routeInputs(
 		origin: route.origin.observedAt,
 		destination: route.destination.observedAt
 	};
+	if (route.origin.marketObservedAt !== undefined) {
+		inputs.originMarket = route.origin.marketObservedAt;
+	}
+	if (route.destination.marketObservedAt !== undefined) {
+		inputs.destinationMarket = route.destination.marketObservedAt;
+	}
 	const carrier = strongholdCarrierInput(
 		activity,
 		route.destination.system,
