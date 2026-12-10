@@ -1,37 +1,112 @@
+## Purpose
+
+Specify Punya's visual tokens, self-hosted fonts and the shared components every page is built from, with the accessibility bar they meet.
+
 ## ADDED Requirements
 
 ### Requirement: V1-10-01
 
-The delivered change SHALL meet this acceptance criterion: Implement original DW3-inspired CSS with single-hue tokens, Power accents and self-hosted Sintony and Euro Caps.
+Every colour in the theme SHALL derive from a single hue variable, except the Power accents. Changing that variable SHALL recolour every component. Text tokens SHALL meet 4.5:1 contrast against the background they are used on, and border and other non-text tokens SHALL meet 3:1.
 
-#### Scenario: Verify ticket 10 criterion 1
+#### Scenario: The hue changes
 
-- **WHEN** the proposed scope is verified
-- **THEN** Implement original DW3-inspired CSS with single-hue tokens, Power accents and self-hosted Sintony and Euro Caps.
+- **WHEN** a story renders a panel, a button and a badge, then sets the hue variable to another value
+- **THEN** their border, text and background colours all change, and none keeps its previous value
+
+#### Scenario: A token pair is checked for contrast
+
+- **WHEN** the contrast of each text token and each non-text token is computed against its background token
+- **THEN** every text pair reaches 4.5:1 and every non-text pair reaches 3:1
 
 ### Requirement: V1-10-02
 
-The delivered change SHALL meet this acceptance criterion: Build the panels, tiles, dividers, controls, badges, Data Age tooltip, approximate/range displays and Opportunity table.
+Body text SHALL use Sintony and all other text Euro Caps. Both SHALL be served from Punya's own origin, so rendering any page or story SHALL request no font from another origin.
 
-#### Scenario: Verify ticket 10 criterion 2
+#### Scenario: A story renders text
 
-- **WHEN** the proposed scope is verified
-- **THEN** Build the panels, tiles, dividers, controls, badges, Data Age tooltip, approximate/range displays and Opportunity table.
+- **WHEN** a story renders body text and a heading
+- **THEN** the body text's computed font family starts with Sintony, the heading's with Euro Caps, and every font request goes to Punya's own origin
 
 ### Requirement: V1-10-03
 
-The delivered change SHALL meet this acceptance criterion: Use stacked cards below about 600 px and verify usability down to 360 px.
+Panels, tiles, dividers, buttons, inputs and badges SHALL use hard rectangular edges with 1 to 2 pixel borders. Interactive ones SHALL glow on hover, turn white when active or selected, show a visible focus indicator, and work from the keyboard alone.
 
-#### Scenario: Verify ticket 10 criterion 3
+#### Scenario: A button is used from the keyboard
 
-- **WHEN** the proposed scope is verified
-- **THEN** Use stacked cards below about 600 px and verify usability down to 360 px.
+- **WHEN** a commander tabs to a button and presses Enter or Space
+- **THEN** the button shows a visible focus indicator and its action runs once for each press
+
+#### Scenario: A tile is selected
+
+- **WHEN** a commander selects a tile
+- **THEN** it takes the white active state and reports itself as selected to assistive technology
 
 ### Requirement: V1-10-04
 
-The delivered change SHALL meet this acceptance criterion: Add EDAssets insignia, the Archer substitution and Kaine placeholder, fixture stories and interaction tests for each component.
+Every Merit estimate SHALL be shown as approximate. A single value SHALL show as `~` followed by the value. A range SHALL show as `~` followed by its minimum and maximum. No estimate SHALL ever show without the `~`.
 
-#### Scenario: Verify ticket 10 criterion 4
+#### Scenario: An estimate has equal bounds
 
-- **WHEN** the proposed scope is verified
-- **THEN** Add EDAssets insignia, the Archer substitution and Kaine placeholder, fixture stories and interaction tests for each component.
+- **WHEN** a Merit Range has the same minimum and maximum, such as 120
+- **THEN** it shows as `~120`
+
+#### Scenario: An estimate is a range
+
+- **WHEN** a Merit Range runs from 80 to 120
+- **THEN** it shows as `~80–120`
+
+### Requirement: V1-10-05
+
+The Data Age display SHALL show the age of the oldest input. It SHALL mark previous-Cycle data. It SHALL open a tooltip listing every input with its age on hover and on keyboard focus, and Escape SHALL close that tooltip.
+
+#### Scenario: The tooltip opens from the keyboard
+
+- **WHEN** a commander tabs to a Data Age with three inputs
+- **THEN** a tooltip opens listing all three inputs with their ages, and it closes when they press Escape
+
+#### Scenario: An input predates the current Cycle
+
+- **WHEN** an input was observed before the current Cycle began
+- **THEN** the Data Age and that input's line in the tooltip carry the previous-Cycle mark
+
+### Requirement: V1-10-06
+
+The Opportunity table SHALL show, for each Opportunity:
+
+- its Site, or its Route's origin and destination;
+- its system;
+- its Operation, with Contested Systems flagged;
+- its distance and jumps;
+- its Merit Rate and any Merit Projection;
+- its Confidence;
+- its Data Age.
+
+It SHALL lay these out as a table at 600 pixels wide and above, and as stacked cards below that, with no horizontal scrolling down to 360 pixels.
+
+#### Scenario: The table is narrow
+
+- **WHEN** the table with Site and Route Opportunities renders 360 pixels wide
+- **THEN** each Opportunity is a card showing every field above, a Route card names both ends, and the page does not scroll horizontally
+
+#### Scenario: The table is wide
+
+- **WHEN** the same Opportunities render 1024 pixels wide
+- **THEN** they form a table with one row per Opportunity and a column header for each field
+
+### Requirement: V1-10-07
+
+The Power insignia SHALL show the EDAssets artwork for each Power it covers. It SHALL show Zachary Hudson's insignia for Jerome Archer, and Punya's own placeholder for Nakato Kaine. Each insignia SHALL be named by its Power for assistive technology.
+
+#### Scenario: Every Power is rendered
+
+- **WHEN** a story renders the insignia of all twelve Powers
+- **THEN** each shows an image served from Punya's own origin, accessibly named after its Power; Jerome Archer's is Zachary Hudson's artwork and Nakato Kaine's is the placeholder
+
+### Requirement: V1-10-08
+
+Each Power SHALL have one accent colour, approved by the developer. A badge or insignia frame for a Power SHALL use only that Power's accent. Each accent SHALL meet 3:1 contrast against the background, and 4.5:1 wherever it colours text.
+
+#### Scenario: A Power badge renders
+
+- **WHEN** a badge for Denton Patreus renders
+- **THEN** its accent is Patreus's approved colour, and its text meets 4.5:1 contrast
