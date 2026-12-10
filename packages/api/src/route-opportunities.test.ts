@@ -559,3 +559,154 @@ describe('GET /activities/power-commodities/opportunities', () => {
 		expect(open?.observedAt.strongholdCarrier).toBe(CARRIER_CHECKED.toISOString());
 	});
 });
+
+describe('GET /activities/mining/opportunities', () => {
+	let testDb: TestDatabase;
+
+	const SOL = system('Sol', [0, 0, 0]);
+	/** Fortified by Patreus: a Supporting System of Frontier, 15 ly away. */
+	const FORT = system('Patreus Fort', [10, 0, 0], ['Fortified', 'Denton Patreus']);
+	const FRONTIER = system('Frontier', [25, 0, 0]);
+	const HOME = system('Patreus Home', [0, 10, 0], ['Exploited', 'Denton Patreus']);
+	/** Another Patreus system, 10 ly from Home, with a ring of its own. */
+	const NEIGHBOUR = system('Patreus Neighbour', [0, 20, 0], ['Exploited', 'Denton Patreus']);
+	const GROM = system('Grom Hold', [0, -10, 0], ['Exploited', 'Yuri Grom']);
+	/** Unoccupied, contested by Patreus and Zemina Torval, supported by West Fort, which has no ring. */
+	const TORVAL_CONTESTED = system('Torval Contest', [-40, 0, 0]);
+	const WEST_FORT = system('Patreus West Fort', [-30, 0, 0], ['Fortified', 'Denton Patreus']);
+	/** Unoccupied, contested by Patreus and Yuri Grom, who is not vulnerable to Mining. */
+	const GROM_CONTESTED = system('Grom Contest', [0, 0, -40]);
+	const SOUTH_FORT = system('Patreus South Fort', [0, 0, -30], ['Fortified', 'Denton Patreus']);
+
+	/** A ring in `where` with a hotspot for each commodity. */
+	function ring(where: SystemObservation, name: string, commodities: string[]) {
+		return {
+			ring: { systemId64: where.id64, name, type: 'Metal Rich', observedAt: OBSERVED },
+			hotspots: commodities.map((commodity) => ({
+				systemId64: where.id64,
+				ringName: name,
+				commodity,
+				count: 1,
+				observedAt: OBSERVED
+			}))
+		};
+	}
+
+	const RINGS = [
+		ring(HOME, 'Patreus Home A Ring', ['platinum', 'painite']),
+		// Musgravite pays most at Home Refinery, but these rings are in another system.
+		...['A', 'B', 'C'].map((letter) =>
+			ring(NEIGHBOUR, `Patreus Neighbour ${letter} Ring`, ['musgravite'])
+		),
+		ring(FORT, 'Patreus Fort A Ring', ['platinum']),
+		ring(FRONTIER, 'Frontier A Ring', ['platinum']),
+		ring(GROM, 'Grom Hold A Ring', ['painite']),
+		ring(TORVAL_CONTESTED, 'Torval Contest A Ring', ['platinum']),
+		ring(GROM_CONTESTED, 'Grom Contest A Ring', ['platinum'])
+	];
+	const MARKETS = [
+		// Pays more for painite than platinum, so the Home ring is sold as painite here.
+		market(HOME, 'Home Refinery', {
+			buys: [
+				['platinum', 200000],
+				['painite', 300000],
+				['musgravite', 500000]
+			]
+		}),
+		market(FRONTIER, 'Frontier Refinery', { buys: [['platinum', 200000]] }),
+		market(GROM, 'Grom Refinery', { buys: [['painite', 300000]] }),
+		market(TORVAL_CONTESTED, 'Torval Refinery', { buys: [['platinum', 200000]] }),
+		market(GROM_CONTESTED, 'Grom Contest Refinery', { buys: [['platinum', 200000]] })
+	];
+
+	beforeAll(async () => {
+		testDb = await startTestDatabase();
+		const contested = (rival: Power): Pick<SystemObservation, 'powers' | 'conflictProgress'> => ({
+			powers: ['Denton Patreus', rival],
+			conflictProgress: [
+				{ power: 'Denton Patreus', progress: 0.5 },
+				{ power: rival, progress: 0.4 }
+			]
+		});
+		await writeObservations(testDb.db, {
+			systems: [
+				SOL,
+				FORT,
+				FRONTIER,
+				HOME,
+				NEIGHBOUR,
+				GROM,
+				WEST_FORT,
+				SOUTH_FORT,
+				{ ...TORVAL_CONTESTED, ...contested('Zemina Torval') },
+				{ ...GROM_CONTESTED, ...contested('Yuri Grom') }
+			],
+			stations: MARKETS.map(({ station }) => station),
+			markets: MARKETS.map(({ market }) => market),
+			rings: RINGS.map(({ ring }) => ring),
+			hotspots: RINGS.flatMap(({ hotspots }) => hotspots)
+		});
+	});
+
+	afterAll(() => testDb?.stop());
+
+	interface Candidate {
+		origin: { kind: string; name: string; system: { name: string } };
+		destination: { name: string };
+		commodity: string;
+		creditsPerTon: number;
+		observedAt: Record<string, string>;
+	}
+
+	async function candidates(): Promise<Candidate[]> {
+		const app = createApp({
+			db: testDb.db,
+			now: () => NOW,
+			fetch: () => Promise.reject(new Error('offline'))
+		});
+		const query = new URLSearchParams({ ref: 'Sol', power: 'Denton Patreus', maxDistance: '50' });
+		const response = await app.request(`/activities/mining/opportunities?${query.toString()}`);
+		expect(response.status).toBe(200);
+		return ((await response.json()) as { candidates: Candidate[] }).candidates;
+	}
+
+	async function ringsFor(destination: string): Promise<string[]> {
+		return (await candidates())
+			.filter((candidate) => candidate.destination.name === destination)
+			.map(({ origin }) => origin.name);
+	}
+
+	it('returns Reinforcement Routes only from a ring in the same system, however well other rings’ commodities pay, as the commodity the market pays most for', async () => {
+		const found = (await candidates()).filter(
+			({ destination }) => destination.name === 'Home Refinery'
+		);
+
+		expect(found).toHaveLength(1);
+		expect(found[0]).toMatchObject({
+			origin: { kind: 'ring', name: 'Patreus Home A Ring', system: { name: 'Patreus Home' } },
+			commodity: 'painite',
+			creditsPerTon: 300000
+		});
+		expect(found[0]?.observedAt).toEqual({
+			originSystem: OBSERVED.toISOString(),
+			destinationSystem: OBSERVED.toISOString(),
+			origin: OBSERVED.toISOString(),
+			destination: OBSERVED.toISOString(),
+			hotspot: OBSERVED.toISOString(),
+			destinationMarket: OBSERVED.toISOString()
+		});
+	});
+
+	it('returns Undermining Routes from a ring in the same system', async () => {
+		expect(await ringsFor('Grom Refinery')).toEqual(['Grom Hold A Ring']);
+	});
+
+	it('returns Acquisition Routes from a ring in a Supporting System, not one in the destination’s own system', async () => {
+		expect(await ringsFor('Frontier Refinery')).toEqual(['Patreus Fort A Ring']);
+	});
+
+	it('returns a ring in a Contested System’s own system when a rival there is vulnerable to Mining', async () => {
+		expect(await ringsFor('Torval Refinery')).toEqual(['Torval Contest A Ring']);
+		expect(await ringsFor('Grom Contest Refinery')).toEqual([]);
+	});
+});

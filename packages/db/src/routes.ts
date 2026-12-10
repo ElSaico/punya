@@ -1,6 +1,10 @@
 import {
+	CONFLICT_THRESHOLD,
+	isVulnerableTo,
 	MIN_TRADE_PROFIT,
+	POWERS,
 	supportingRangeLy,
+	type Activity,
 	type ConflictProgress,
 	type Power,
 	type PowerplayState
@@ -10,8 +14,10 @@ import { alias } from 'drizzle-orm/pg-core';
 import type { Database } from './client.ts';
 import type { Position } from './position.ts';
 import {
+	hotspots,
 	marketCommodities,
 	marketSnapshots,
+	rings,
 	STRONGHOLD_CARRIER_STATION_TYPE,
 	stations,
 	systems
@@ -55,6 +61,7 @@ export interface RouteSystemRow {
 
 /** A station at one end of a Route, with its distance from the point searched from. */
 export interface RouteStationRow {
+	kind: 'station';
 	id: number;
 	name: string;
 	observedAt: Date;
@@ -62,6 +69,28 @@ export interface RouteStationRow {
 	marketObservedAt?: Date;
 	system: RouteSystemRow;
 	distanceLy: number;
+}
+
+/** A ring a Mining Route starts from, with its distance from the point searched from. */
+export interface RouteRingRow {
+	kind: 'ring';
+	name: string;
+	observedAt: Date;
+	/** When the ring's hotspot for the Route's commodity was observed. */
+	hotspotObservedAt: Date;
+	system: RouteSystemRow;
+	distanceLy: number;
+}
+
+/** A Mining pairing: a ring's hotspot commodity, sold at a market that buys it. */
+export interface MiningRouteRow {
+	origin: RouteRingRow;
+	destination: RouteStationRow;
+	/** Distance between the ring's system and the destination's. */
+	distanceLy: number;
+	commodity: string;
+	/** What the destination pays per ton of the commodity. */
+	sellPrice: number;
 }
 
 /** A Trade pairing: the most profitable commodity of at least the minimum profit between two markets. */
@@ -134,6 +163,8 @@ const ost = alias(stations, 'ost');
 const osys = alias(systems, 'osys');
 const omarket = alias(marketSnapshots, 'omarket');
 const oline = alias(marketCommodities, 'oline');
+const oring = alias(rings, 'oring');
+const ohotspot = alias(hotspots, 'ohotspot');
 
 /** The parts of a Route query that differ between Route Activities. */
 interface RouteQuery {
@@ -144,8 +175,9 @@ interface RouteQuery {
 	/** When the destination's market was observed, or SQL `NULL` when the Route uses none. */
 	destinationMarketObservedAt: SQL;
 	/**
-	 * A `LATERAL` subquery giving the destination's best origins: their `originColumns`, a
-	 * `"pairDistanceLy"`, an `"originRank"` from 1 (best), and the Activity's own columns.
+	 * A `LATERAL` subquery giving the destination's best origins: their columns as `endColumns`
+	 * names them for side `o`, a `"pairDistanceLy"`, an `"originRank"` from 1 (best), and the
+	 * Activity's own columns.
 	 */
 	origins: SQL;
 }
@@ -257,6 +289,99 @@ export async function powerCommoditiesRoutesWithin(
 	return { ...page, routes: page.rows.map(pairing) };
 }
 
+/**
+ * Mining pairings for `pledgedPower`, paged as `tradeRoutesWithin` pages them: a ring's hotspot
+ * commodity to a market that buys it, each ring with the commodity the destination pays most for,
+ * each destination keeping the `ORIGINS_PER_DESTINATION` rings whose commodity it pays most for.
+ *
+ * Only pairings whose shape can earn Merits are read: to an Unoccupied destination from a ring in a
+ * Supporting System of the Pledged Power, or in the destination's own system where a rival
+ * vulnerable to Mining contests it; otherwise from a ring in the destination's own system. The
+ * domain still decides eligibility.
+ */
+export async function miningRoutesWithin(
+	db: Database,
+	options: RoutesWithinOptions
+): Promise<RoutePage<MiningRouteRow>> {
+	const context = routeContext(options);
+	const { pledgedPower, maxDistanceLy } = options;
+	const { ref } = context;
+	const pairDistance = sql`ST_3DDistance(${osys.position}, ${dsys.position})`;
+	const sameSystem = sql`${osys.id64} = ${dsys.id64}`;
+	const page = await routePage(db, context, {
+		destinationJoins: sql`JOIN ${marketSnapshots} AS dmarket ON ${dmarket.stationId} = ${dst.id}`,
+		destinationWhere: fresh(dmarket.observedAt, options),
+		destinationMarketObservedAt: sql`${dmarket.observedAt}`,
+		origins: sql`
+			SELECT *, row_number() OVER (ORDER BY "sellPrice" DESC, "pairDistanceLy", "oName") AS "originRank"
+			FROM (
+				SELECT DISTINCT ON (${oring.systemId64}, ${oring.name})
+					${oring.name} AS "oName",
+					${oring.observedAt} AS "oObservedAt",
+					${ohotspot.observedAt} AS "oHotspotObservedAt",
+					ST_3DDistance(${osys.position}, ${ref}) AS "oDistanceLy",
+					${systemColumns(osys, context, 'o')},
+					${pairDistance} AS "pairDistanceLy",
+					${ohotspot.commodity} AS "commodity",
+					${dline.sellPrice} AS "sellPrice"
+				FROM ${hotspots} AS ohotspot
+				JOIN ${rings} AS oring
+					ON ${oring.systemId64} = ${ohotspot.systemId64} AND ${oring.name} = ${ohotspot.ringName}
+				JOIN ${systems} AS osys ON ${osys.id64} = ${oring.systemId64}
+				JOIN ${marketCommodities} AS dline
+					ON ${dline.stationId} = ${dst.id} AND ${dline.commodity} = ${ohotspot.commodity}
+				WHERE ${dline.demand} > 0
+					AND ${dline.sellPrice} > 0
+					AND ST_3DDWithin(${osys.position}, ${ref}, ${maxDistanceLy}::float8)
+					AND ${fresh(osys.observedAt, options)}
+					AND ${fresh(oring.observedAt, options)}
+					AND ${fresh(ohotspot.observedAt, options)}
+					AND CASE
+						WHEN ${dsys.powerplayState} = 'Unoccupied'
+							THEN ${supportsAcquisition(pledgedPower)}
+								OR (${sameSystem} AND ${contestedByRivalVulnerableTo('mining', pledgedPower)})
+						ELSE ${sameSystem}
+					END
+				ORDER BY ${oring.systemId64}, ${oring.name}, "sellPrice" DESC, "commodity"
+			) AS origins
+			ORDER BY "originRank"
+			LIMIT ${ORIGINS_PER_DESTINATION}`
+	});
+	return {
+		...page,
+		routes: page.rows.map((row) => ({
+			origin: ringRow(row),
+			destination: stationRow(row, 'd'),
+			distanceLy: Number(row.pairDistanceLy),
+			commodity: row.commodity as string,
+			sellPrice: Number(row.sellPrice)
+		}))
+	};
+}
+
+/**
+ * Whether the destination system `dsys` is a Contested System that a rival of `pledgedPower`
+ * vulnerable to `activity` contends for: where the domain lets the Activity's Undermining origin
+ * rule serve Acquisition.
+ */
+function contestedByRivalVulnerableTo(activity: Activity, pledgedPower: Power): SQL {
+	const rivals = POWERS.filter(
+		(power) => power !== pledgedPower && isVulnerableTo(power, activity)
+	);
+	if (rivals.length === 0) return sql`false`;
+	const contender = sql`(c->>'progress')::float8 >= ${CONFLICT_THRESHOLD}::float8`;
+	return sql`(
+		(SELECT count(*) FROM jsonb_array_elements(${dsys.conflictProgress}) AS c WHERE ${contender}) >= 2
+		AND EXISTS (
+			SELECT 1 FROM jsonb_array_elements(${dsys.conflictProgress}) AS c
+			WHERE ${contender} AND c->>'power' IN (${sql.join(
+				rivals.map((power) => sql`${power}`),
+				sql`, `
+			)})
+		)
+	)`;
+}
+
 function routeContext(options: RoutesWithinOptions): RouteContext {
 	const { from } = options;
 	return {
@@ -305,7 +430,7 @@ async function routePage(
 	const last = rows.at(-1);
 	const full = destinations.size === limit && last !== undefined;
 	return {
-		rows: rows.filter((row) => row.oId !== null),
+		rows: rows.filter((row) => row.originRank !== null),
 		...(full ? { end: { distanceLy: Number(last.dDistanceLy), id: Number(last.dId) } } : {})
 	};
 }
@@ -378,7 +503,7 @@ function endColumns(
 	station: StationColumns,
 	system: SystemColumns,
 	marketObservedAt: SQL,
-	{ ref, options }: RouteContext,
+	context: RouteContext,
 	side: Side
 ): SQL {
 	const name = (column: string) => sql.identifier(`${side}${column}`);
@@ -388,7 +513,18 @@ function endColumns(
 			sql`${station.name} AS ${name('Name')}`,
 			sql`${station.observedAt} AS ${name('ObservedAt')}`,
 			sql`${marketObservedAt} AS ${name('MarketObservedAt')}`,
-			sql`ST_3DDistance(${system.position}, ${ref}) AS ${name('DistanceLy')}`,
+			sql`ST_3DDistance(${system.position}, ${context.ref}) AS ${name('DistanceLy')}`,
+			systemColumns(system, context, side)
+		],
+		sql`, `
+	);
+}
+
+/** The columns describing the system at one end of a Route, prefixed with `side`. */
+function systemColumns(system: SystemColumns, { options }: RouteContext, side: Side): SQL {
+	const name = (column: string) => sql.identifier(`${side}${column}`);
+	return sql.join(
+		[
 			sql`jsonb_build_object(
 				'name', ${system.name},
 				'powerplayState', ${system.powerplayState},
@@ -420,27 +556,45 @@ type RawRoute = Record<string, unknown>;
 /** A timestamp as the driver returns it from a raw query: text, or a `Date` if parsed. */
 const toDate = (value: unknown) => new Date(value as string | Date);
 
-/** One end of the Route in `row`, from the columns `endColumns` named for `side`. */
+/** The station at one end of the Route in `row`, from the columns `endColumns` named for `side`. */
 function stationRow(row: RawRoute, side: Side): RouteStationRow {
 	const at = (column: string) => row[`${side}${column}`];
-	const system = at('System') as RawRouteSystem;
 	const marketObservedAt = at('MarketObservedAt');
 	return {
+		kind: 'station',
 		id: Number(at('Id')),
 		name: at('Name') as string,
 		observedAt: toDate(at('ObservedAt')),
 		...(marketObservedAt === null ? {} : { marketObservedAt: toDate(marketObservedAt) }),
 		distanceLy: Number(at('DistanceLy')),
-		system: {
-			...system,
-			observedAt: toDate(system.observedAt),
-			strongholdCarrierObservedAt:
-				system.strongholdCarrierObservedAt === null
-					? null
-					: toDate(system.strongholdCarrierObservedAt),
-			possibleSupportingSystems: parsePossibleSupportingSystems(
-				at('PossibleSupportingSystems') as RawPossibleSupportingSystem[]
-			)
-		}
+		system: systemRow(row, side)
+	};
+}
+
+/** The ring a Mining Route in `row` starts from. */
+function ringRow(row: RawRoute): RouteRingRow {
+	return {
+		kind: 'ring',
+		name: row.oName as string,
+		observedAt: toDate(row.oObservedAt),
+		hotspotObservedAt: toDate(row.oHotspotObservedAt),
+		distanceLy: Number(row.oDistanceLy),
+		system: systemRow(row, 'o')
+	};
+}
+
+/** The system at one end of the Route in `row`, from the columns `systemColumns` named for `side`. */
+function systemRow(row: RawRoute, side: Side): RouteSystemRow {
+	const system = row[`${side}System`] as RawRouteSystem;
+	return {
+		...system,
+		observedAt: toDate(system.observedAt),
+		strongholdCarrierObservedAt:
+			system.strongholdCarrierObservedAt === null
+				? null
+				: toDate(system.strongholdCarrierObservedAt),
+		possibleSupportingSystems: parsePossibleSupportingSystems(
+			row[`${side}PossibleSupportingSystems`] as RawPossibleSupportingSystem[]
+		)
 	};
 }

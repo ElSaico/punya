@@ -19,12 +19,15 @@ export {
 	type SitesWithinOptions
 } from './sites.ts';
 export {
+	miningRoutesWithin,
 	ORIGINS_PER_DESTINATION,
 	powerCommoditiesRoutesWithin,
+	type MiningRouteRow,
 	type PowerCommoditiesRouteRow,
 	tradeRoutesWithin,
 	type RoutePage,
 	type RoutePageEnd,
+	type RouteRingRow,
 	type RouteStationRow,
 	type RouteSystemRow,
 	type RoutesWithinOptions,

@@ -1,10 +1,12 @@
 import {
+	miningRoutesWithin,
 	powerCommoditiesRoutesWithin,
 	tradeRoutesWithin,
 	type Database,
 	type Position,
 	type RoutePage,
 	type RoutePageEnd,
+	type RouteRingRow,
 	type RoutesWithinOptions,
 	type RouteStationRow
 } from '@punya/db';
@@ -31,7 +33,7 @@ const PAGE_SIZE = 200;
 
 /** A pairing the database returned, in the shape every Route Activity shares. */
 interface Pairing {
-	origin: RouteStationRow;
+	origin: RouteStationRow | RouteRingRow;
 	destination: RouteStationRow;
 	distanceLy: number;
 	commodity?: string;
@@ -53,7 +55,17 @@ const PAGE_READERS: Partial<Record<RouteActivity, PageReader>> = {
 			}))
 		};
 	},
-	'power-commodities': powerCommoditiesRoutesWithin
+	'power-commodities': powerCommoditiesRoutesWithin,
+	mining: async (db, options) => {
+		const page = await miningRoutesWithin(db, options);
+		return {
+			...page,
+			routes: page.routes.map(({ sellPrice, ...route }) => ({
+				...route,
+				creditsPerTon: sellPrice
+			}))
+		};
+	}
 };
 
 export function isServedRouteActivity(activity: string): activity is RouteActivity {
@@ -119,7 +131,7 @@ function routeCandidate(pairing: Pairing, search: RouteSearch): RouteCandidate |
 	if (inputs === undefined) return undefined;
 	const { commodity, creditsPerTon, profitRatio } = pairing;
 	return {
-		origin: { kind: 'station', ...routeEnd(pairing.origin, origin) },
+		origin: { kind: pairing.origin.kind, ...routeEnd(pairing.origin, origin) },
 		destination: routeEnd(pairing.destination, destination),
 		distanceLy: pairing.distanceLy,
 		...(commodity === undefined ? {} : { commodity }),
@@ -129,12 +141,12 @@ function routeCandidate(pairing: Pairing, search: RouteSearch): RouteCandidate |
 	};
 }
 
-function judgedEnd(station: RouteStationRow): JudgedSystem {
-	return judgedSystem(station.system, station.system.possibleSupportingSystems);
+function judgedEnd(end: RouteStationRow | RouteRingRow): JudgedSystem {
+	return judgedSystem(end.system, end.system.possibleSupportingSystems);
 }
 
-function routeEnd(station: RouteStationRow, judged: JudgedSystem): RouteEnd {
-	return { name: station.name, system: judged.system, distanceLy: station.distanceLy };
+function routeEnd(end: RouteStationRow | RouteRingRow, judged: JudgedSystem): RouteEnd {
+	return { name: end.name, system: judged.system, distanceLy: end.distanceLy };
 }
 
 /**
@@ -143,12 +155,7 @@ function routeEnd(station: RouteStationRow, judged: JudgedSystem): RouteEnd {
  */
 function routeInputs(
 	{ activity, pledgedPower, observedSince }: RouteSearch,
-	route: {
-		origin: RouteStationRow;
-		destination: RouteStationRow;
-		distanceLy: number;
-		profitRatio?: number;
-	},
+	route: Pairing,
 	origin: JudgedSystem,
 	destination: JudgedSystem
 ): Record<string, Date> | undefined {
@@ -170,7 +177,8 @@ function routeInputs(
 		origin: route.origin.observedAt,
 		destination: route.destination.observedAt
 	};
-	if (route.origin.marketObservedAt !== undefined) {
+	if (route.origin.kind === 'ring') inputs.hotspot = route.origin.hotspotObservedAt;
+	if (route.origin.kind === 'station' && route.origin.marketObservedAt !== undefined) {
 		inputs.originMarket = route.origin.marketObservedAt;
 	}
 	if (route.destination.marketObservedAt !== undefined) {
