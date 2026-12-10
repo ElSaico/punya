@@ -14,7 +14,7 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
     - the three-origin cap, the 500 limit and destination ordering;
     - freshness and the observed-time keys.
   - **Check:** integration tests for every scenario of V1-09-01, V1-09-02, V1-09-04 to V1-09-08 using Trade data, the V1-09-03 Trade-threshold scenario, and a test that the cap counts only eligible origins. The Site endpoint's existing tests still pass.
-- [ ] 1.2 T-02 Power Commodities Routes. Owner: agent. Blockers: T-01.
+- [x] 1.2 T-02 Power Commodities Routes. Owner: agent. Blockers: T-01.
   - **Scope:**
     - station-to-station pairs where both stations have a Power Contact;
     - the origin rules for each Operation;
@@ -44,6 +44,12 @@ Every check runs in the PostGIS integration suite (`packages/api`, which needs a
     - Validation stays in the endpoint handler that both branches share, rather than in a separate function as `design.md` describes. The behavior is identical.
     - Ties in the per-commodity choice go to the commodity name, which the spec does not order.
     - The query's performance on a production-sized database is not measured.
+- T-02, 10 December 2026: every gate in `openspec/casd.toml` ran on `eb50241` (same environment as T-01). Result: passed.
+  - **Tests:** 6 new Power Commodities integration tests: the Acquisition Supporting System scenario with its keys, Reinforcement and Undermining from friendly Strongholds, the same-Stronghold exclusion, the Power Contact scenario, and the Stronghold Carrier input. The api suite has 63 tests, and the Trade tests still pass on the shared paging query.
+  - **Mutation checks:**
+    - Dropping the origin's Power Contact requirement failed 3 tests.
+    - Dropping the SQL same-system condition at first failed nothing, because the domain rejects such pairings anyway. The same-Stronghold test now gives a destination three nearer same-system contacts, and fails under that mutation.
+  - **Limit:** Mining still answers 404 until T-03.
 
 ## Story coverage
 
