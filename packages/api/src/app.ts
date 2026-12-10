@@ -12,6 +12,7 @@ import {
 } from '@punya/domain';
 import { Hono, type Context } from 'hono';
 import { resolveReferenceSystem } from './reference-system.ts';
+import { isServedRouteActivity, routeCandidates } from './route-opportunities.ts';
 import { siteCandidates } from './site-opportunities.ts';
 
 /**
@@ -86,7 +87,9 @@ export function createApp({
 
 	app.get('/activities/:activity/opportunities', async (c) => {
 		const activity = c.req.param('activity');
-		if (!isSiteActivity(activity)) return c.json({ error: 'No Activity has that name' }, 404);
+		if (!isSiteActivity(activity) && !isServedRouteActivity(activity)) {
+			return c.json({ error: 'No Activity has that name' }, 404);
+		}
 
 		const pledgedPower = normalisePower(c.req.query('power') ?? '');
 		if (pledgedPower === undefined) return c.json({ error: 'power must name a Power' }, 400);
@@ -99,9 +102,9 @@ export function createApp({
 		if (maxAgeDays === undefined) {
 			return c.json({ error: 'maxAge must be a positive number of days' }, 400);
 		}
-		// Validated for a consistent contract: no Site Activity needs docking, so it filters nothing.
-		const pad = c.req.query('pad');
-		if (pad !== undefined && !LANDING_PADS.some((size) => size === pad)) {
+		// No Site Activity needs docking, so for Sites the pad filters nothing.
+		const pad = LANDING_PADS.find((size) => size === c.req.query('pad'));
+		if (c.req.query('pad') !== undefined && pad === undefined) {
 			return c.json({ error: 'pad must be S, M or L' }, 400);
 		}
 		const ref = c.req.query('ref')?.trim() ?? '';
@@ -110,13 +113,15 @@ export function createApp({
 		const referenceSystem = await referenceSystemOr(c, ref);
 		if (referenceSystem instanceof Response) return referenceSystem;
 
-		const candidates = await siteCandidates(db, {
-			activity,
+		const search = {
 			pledgedPower,
 			from: referenceSystem,
 			maxDistanceLy,
 			observedSince: new Date(now().getTime() - maxAgeDays * DAY_MS)
-		});
+		};
+		const candidates = isSiteActivity(activity)
+			? await siteCandidates(db, { ...search, activity })
+			: await routeCandidates(db, { ...search, activity, ...(pad === undefined ? {} : { pad }) });
 		return c.json({ referenceSystem, candidates });
 	});
 

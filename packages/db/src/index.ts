@@ -12,13 +12,23 @@ export {
 } from './queries.ts';
 export {
 	sitesWithin,
-	type PossibleSupportingSystem,
 	type SitePageEnd,
 	type SignalKind,
 	type SiteKind,
 	type SiteRow,
 	type SitesWithinOptions
 } from './sites.ts';
+export {
+	ORIGINS_PER_DESTINATION,
+	tradeRoutesWithin,
+	type RoutePage,
+	type RoutePageEnd,
+	type RouteStationRow,
+	type RouteSystemRow,
+	type RoutesWithinOptions,
+	type TradeRouteRow
+} from './routes.ts';
+export type { PossibleSupportingSystem } from './supporting-systems.ts';
 export {
 	cachedReferenceSystem,
 	cacheReferenceSystem,

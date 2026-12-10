@@ -9,13 +9,16 @@ import {
 } from '@punya/db';
 import {
 	siteEligibility,
-	strongholdCarrierBlocks,
-	supportingRangeLy,
 	type Power,
-	type PowerplaySystem,
 	type SiteActivity,
 	type SiteOpportunityCandidate
 } from '@punya/domain';
+import {
+	isoTimes,
+	judgedSystem,
+	newestSupport,
+	strongholdCarrierInput
+} from './powerplay-system.ts';
 
 /** At most this many candidates are returned: the nearest eligible ones. */
 const CANDIDATE_LIMIT = 500;
@@ -94,49 +97,19 @@ function siteCandidate(
 	{ kind, name, observedAt, system, distanceLy, possibleSupportingSystems }: SiteRow,
 	{ activity, pledgedPower, observedSince }: SiteSearch
 ): SiteCandidate | undefined {
-	const supporting = possibleSupportingSystems.filter(
-		({ state, distanceLy }) => distanceLy <= (supportingRangeLy(state) ?? -Infinity)
-	);
-	const powerplaySystem: PowerplaySystem = {
-		name: system.name,
-		state: system.powerplayState,
-		...(system.controllingPower === null ? {} : { controllingPower: system.controllingPower }),
-		supportedBy: [...new Set(supporting.map(({ power }) => power))].sort(),
-		conflictProgress: system.conflictProgress,
-		strongholdCarrier: system.strongholdCarrier,
-		...(system.stateProgress === null ? {} : { stateProgress: system.stateProgress })
-	};
-	if (siteEligibility(activity, powerplaySystem, pledgedPower) === undefined) return undefined;
+	const judged = judgedSystem(system, possibleSupportingSystems);
+	if (siteEligibility(activity, judged.system, pledgedPower) === undefined) return undefined;
 
 	const inputs: Record<string, Date> = {
 		system: system.observedAt,
 		[kind === 'station' ? 'station' : 'signal']: observedAt
 	};
-	// A Stronghold Carrier is an input only where it would block the Activity: Undermining in a
-	// Stronghold, the only State carriers sit in.
-	const target = system.controllingPower;
-	if (
-		system.powerplayState === 'Stronghold' &&
-		target !== null &&
-		target !== pledgedPower &&
-		strongholdCarrierBlocks(activity, target) &&
-		system.strongholdCarrierObservedAt !== null
-	) {
-		if (system.strongholdCarrierObservedAt < observedSince) return undefined;
-		inputs.strongholdCarrier = system.strongholdCarrierObservedAt;
-	}
+	const carrier = strongholdCarrierInput(activity, system, pledgedPower, observedSince);
+	if (carrier === 'stale') return undefined;
+	if (carrier !== undefined) inputs.strongholdCarrier = carrier;
 	// Acquisition rests on a Supporting System: the most recently observed one is the best evidence.
-	const newestSupport = supporting
-		.filter(({ power }) => power === pledgedPower)
-		.map(({ observedAt }) => observedAt)
-		.reduce<Date | undefined>(
-			(newest, at) => (newest === undefined || at > newest ? at : newest),
-			undefined
-		);
-	if (newestSupport !== undefined) inputs.supportingSystem = newestSupport;
+	const support = newestSupport(judged.supporting, pledgedPower);
+	if (support !== undefined) inputs.supportingSystem = support;
 
-	const observed = Object.fromEntries(
-		Object.entries(inputs).map(([input, at]) => [input, at.toISOString()])
-	);
-	return { kind, name, distanceLy, system: powerplaySystem, observedAt: observed };
+	return { kind, name, distanceLy, system: judged.system, observedAt: isoTimes(inputs) };
 }
