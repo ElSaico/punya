@@ -87,6 +87,16 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Beyond the plan:**
     - Rendering the type scale needed `tokens.css` and `fonts.css`, which T-05 lists. They are committed as the proposal, and T-05 adopts them once approved, with its requirement tests.
     - Sintony's tilde reads as a minus sign. The page proposes Merit estimates in Telegrama, extending its roles, and shows all three faces for the developer's choice in T-04.
+- T-04 requested changes, 11 December 2026: Claude revised the Identity page on `04be97c`. Every gate in `openspec/casd.toml` ran on that commit (same environment as T-03). Result: passed.
+  - **States:**
+    - hover inverts buttons and tiles to the accent fill with a glow;
+    - active and selected take `--color-active-fill` with a three-pixel accent bar down the right edge;
+    - focus glows along the accent border, and `--color-accent-bright` is gone;
+    - unavailable controls use `--color-disabled` and `--color-disabled-text`, sampled from the Secure Trading tile, and invert on hover.
+  - **Contrast:** the story now measures 56 pairs, adding the active fill and both unavailable pairs. All meet their thresholds. Muted text measured 4.34:1 on the active fill, so a selected tile's subtitle uses `--color-text` instead.
+  - **Kaine's insignia:** the developer's Elite Dangerous Wiki vector holds one `svg` and one `path` element, with no script, event handler, `foreignObject`, external reference or embedded image. Result: passed.
+  - **File page:** the wiki refused Claude's fetch of the file page (HTTP 402), and reading it through the wiki's API was not permitted, so its uploader and stated licence are `untested`.
+  - **Visual check:** a Playwright screenshot at 1280 pixels shows every state and all twelve insignia rendering.
 
 ## Story coverage
 
