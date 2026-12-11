@@ -215,6 +215,14 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **The likely cause:** both failures point to a test frame whose start-up modules fail to load or stall. This is a likely cause, not a confirmed one.
   - **Outside the waiver:** the waiver covers a frame that does not start, so the `elementLocator` failure falls outside it.
   - **Not yet ruled out:** every recorded frame failure came after `f106d26`, so the helper's lazy `import('vitest/browser')` may play a part.
+- Comparison series, 11 December 2026, at the developer's request: `pnpm test` ran 20 times in a row on `41562c2`, the commit before the real-pointer helper. It ran in a separate worktree after `pnpm install --frozen-lockfile`, in the same environment. Result: failed, 11 passed and 9 failed.
+  - **Seven runs** (1, 8, 9, 10, 12, 17, 20): a story frame did not start within 60 seconds.
+  - **Run 7:** Identity's frame could not load Storybook's setup module (`TypeError: Failed to fetch dynamically imported module … setup-file-with-project-annotations.js`).
+  - **Run 16:** DataAge's `TooltipOnHover` failed under the synthetic hover that `f106d26` replaced.
+  - **What it establishes:** the failures of a frame to start happen without the helper, and more often (7 in 20, against 3 in 20 with it). The helper is not their cause.
+  - **The likely common cause:** run 7 shows a frame failing to fetch one of its start-up modules from Vite's server. A frame whose module never arrives would not start. One whose Playwright `locators.js` failed would run without it, which gives the `elementLocator` error.
+  - **Limits:** the browser console was not captured. Why Vite fails to serve the module is unknown.
+  - **Under the full gate the rate is much higher than the earlier estimate:** about 1 run in 4, against 2 in about 130. Most earlier runs were web-only.
 
 ## Story coverage
 
