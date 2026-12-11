@@ -16,7 +16,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - give the DW3 site's address;
     - put Sintony's Google Fonts WOFF2 files and its OFL text in `packages/web/src/lib/assets/fonts/sintony/`;
     - put Euro Caps and Telegrama, as WOFF2, in `packages/web/src/lib/assets/fonts/`;
-    - put the EDAssets insignia, as SVGs named by Power slug, in `packages/web/src/lib/assets/insignia/`. Zachary Hudson's file is named `jerome-archer.svg`. Nakato Kaine has none; T-03 traces it.
+    - put the EDAssets insignia, as SVGs named by Power slug, in `packages/web/src/lib/assets/insignia/`. Zachary Hudson's file is named `jerome-archer.svg`. Nakato Kaine has none; T-03 traces it, and the developer later replaced the tracing with the Elite Dangerous Wiki's vector.
   - **Check:** the files are present, and the developer notes where each came from.
 - [x] 1.3 T-03 Reference study and Identity page. Owner: agent. Blockers: T-01, T-02.
   - **Scope:**
@@ -30,6 +30,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - its contrast story test passes for every token and accent pair;
     - every reference consulted is cited with its date.
 - [ ] 1.4 T-04 Approve the Identity page. Owner: developer. Blockers: T-03.
+  - **Requested changes, 11 December 2026:** the states and Kaine's insignia, as the proposal records. Claude revises the Identity page after re-approval, and the developer reviews it again.
   - **Check:** the developer's written approval of the Identity page at a named commit, or their requested changes, recorded in the evidence below. A request for a second hue is a scope change and goes back to specification.
 - [ ] 1.5 T-05 Theme, fonts and primitives. Owner: agent. Blockers: T-04.
   - **Scope:** hue tokens; self-hosted `@font-face`; Panel, Tile, Divider, Button, TextInput and Badge, as approved.

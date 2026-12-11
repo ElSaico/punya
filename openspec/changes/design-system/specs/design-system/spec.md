@@ -29,7 +29,7 @@ Body text SHALL use Sintony. Telegrama SHALL be used only in the roles the appro
 
 ### Requirement: V1-10-03
 
-Panels, tiles, dividers, buttons, inputs and badges SHALL use hard rectangular edges with 1 to 2 pixel borders. Interactive ones SHALL glow on hover, turn white when active or selected, show a visible focus indicator, and work from the keyboard alone.
+Panels, tiles, dividers, buttons, inputs and badges SHALL use hard rectangular edges with 1 to 2 pixel borders. Interactive ones SHALL invert to an accent fill with a glow on hover. When active or selected, they SHALL take a raised fill with an accent bar along one edge. Keyboard focus SHALL show an accent border glowing inside and out. Unavailable ones SHALL turn neutral grey. All SHALL work from the keyboard alone.
 
 #### Scenario: A button is used from the keyboard
 
@@ -39,7 +39,12 @@ Panels, tiles, dividers, buttons, inputs and badges SHALL use hard rectangular e
 #### Scenario: A tile is selected
 
 - **WHEN** a commander selects a tile
-- **THEN** it takes the white active state and reports itself as selected to assistive technology
+- **THEN** it takes the raised fill with an accent bar along one edge, and reports itself as selected to assistive technology
+
+#### Scenario: A button is unavailable
+
+- **WHEN** a button's action is unavailable
+- **THEN** it shows neutral grey, does not glow on hover, and cannot be activated
 
 ### Requirement: V1-10-04
 
@@ -95,12 +100,12 @@ It SHALL lay these out as a table at 600 pixels wide and above, and as stacked c
 
 ### Requirement: V1-10-07
 
-The Power insignia SHALL show the EDAssets artwork for each Power it covers. It SHALL show Zachary Hudson's insignia for Jerome Archer, and for Nakato Kaine, whom EDAssets does not cover, Punya's own vector tracing of the in-game insignia. Each insignia SHALL be named by its Power for assistive technology.
+The Power insignia SHALL show the EDAssets artwork for each Power it covers. It SHALL show Zachary Hudson's insignia for Jerome Archer, and for Nakato Kaine, whom EDAssets does not cover, the vector insignia from the Elite Dangerous Wiki. Each insignia SHALL be named by its Power for assistive technology.
 
 #### Scenario: Every Power is rendered
 
 - **WHEN** a story renders the insignia of all twelve Powers
-- **THEN** each shows an image served from Punya's own origin, accessibly named after its Power; Jerome Archer's is Zachary Hudson's artwork and Nakato Kaine's is Punya's tracing of the in-game insignia
+- **THEN** each shows an image served from Punya's own origin, accessibly named after its Power; Jerome Archer's is Zachary Hudson's artwork and Nakato Kaine's is the Elite Dangerous Wiki's vector insignia
 
 ### Requirement: V1-10-08
 

@@ -2,7 +2,7 @@
 
 Every page in tickets 11, 12 and 13 needs the same visual language and the same building blocks. Without them, each page would invent its own. This change builds Punya's design system, as v1 ticket 10 planned:
 
-- original CSS in the style the v1 spec describes: orange on black from a single hue, hard rectangular panels, glow on hover, a white active state, and Power colours only as accents;
+- original CSS in the style the v1 spec describes: orange on black from a single hue, hard rectangular panels, glow on hover, a distinct active state, and Power colours only as accents;
 - self-hosted fonts;
 - the components the pages share, each with Storybook stories and interaction tests.
 
@@ -16,7 +16,7 @@ Every page in tickets 11, 12 and 13 needs the same visual language and the same 
 - **Power insignia:**
   - EDAssets artwork for the Powers it covers;
   - Zachary Hudson's insignia for Jerome Archer;
-  - for Nakato Kaine, whom EDAssets does not cover, a vector tracing of the in-game insignia, drawn for Punya.
+  - for Nakato Kaine, whom EDAssets does not cover, the vector insignia from the Elite Dangerous Wiki.
 - **Story tests:** Storybook interaction tests run in `pnpm test`, so the gates enforce them.
 
 ### Success condition
@@ -40,7 +40,7 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
 - **Gathering references:**
   - Claude fetches the DW3 site, at the URL the developer gives, as reference only;
   - the developer supplies in-game screenshots (task T-02).
-- **Identity checkpoint:** the developer approves the Identity page (task T-04), and the components are then built and reviewed against it. That page also carries the proposed Power accents and the Kaine tracing, so they are approved together.
+- **Identity checkpoint:** the developer approves the Identity page (task T-04), and the components are then built and reviewed against it. That page also carries the proposed Power accents and the Kaine insignia, so they are approved together.
 - **Assets:** the developer supplies the font files and the EDAssets insignia with the references (task T-02).
 - **Power colours:** Claude proposes one accent per Power on the Identity page. The developer approves them in T-04.
 - **Story tests in the gates:** add `@storybook/addon-vitest`, Vitest browser mode and Playwright Chromium as dev dependencies pinned to exact versions. CI installs Chromium.
@@ -52,9 +52,18 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
 
 ### Decisions confirmed by the developer on 11 December 2026
 
-- **Kaine's insignia:** Claude traces it by hand as a single-colour SVG, shaped like the EDAssets files, instead of drawing a placeholder. The source is the larger rendering in the Powerplay standings screenshot. A raster crop was rejected because it blurs above its 80-pixel source size.
+- **Kaine's insignia:** Claude traces it by hand as a single-colour SVG, shaped like the EDAssets files, instead of drawing a placeholder. Superseded on 11 December 2026, below.
 - **Power colours:** each accent starts from the Power's colour bar in the galaxy map's Powerplay screenshot, then its lightness is adjusted to meet contrast. The EDAssets files are black-filled, so they carry no colour to sample.
 - **DW3 site:** `https://distantworlds3.space/`.
+
+### Decisions from the developer's Identity review, 11 December 2026
+
+- **States follow the game, not a white active state:** V1-10-03 is revised.
+  - **Hover:** buttons and tiles invert to the accent fill with dark text, and glow. In the game, the orange fill marks where the cursor sits.
+  - **Active or selected:** a raised fill with an accent bar along one edge, as on the commodities market's current Buy button.
+  - **Focus:** an accent border glowing inside and out, replacing the outset ring.
+  - **Unavailable:** neutral grey, as on the station's unavailable Secure Trading tile.
+- **Kaine's insignia:** the developer found a vector version on the Elite Dangerous Wiki (`https://elite-dangerous.fandom.com/`) and replaced the tracing with it.
 
 ### Assumptions and alternative readings
 
@@ -73,7 +82,7 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
 
 ### Open questions
 
-- **Fidelity of the Kaine tracing:** the source is about 80 pixels high, so fine details are a reading of the pixels. The developer judges the tracing on the Identity page in T-04.
+- **The Kaine file's own page:** the wiki file page, its uploader and the licence it states are not recorded yet. The insignia is Frontier's artwork whatever the page says, so ADR 0002 applies.
 
 ## Capabilities
 
