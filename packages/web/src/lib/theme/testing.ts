@@ -10,8 +10,13 @@ export function colourOf(element: Element, property: ColourProperty = 'color'): 
 
 /** A theme token's rendered colour, as `r,g,b`. */
 export function tokenColour(token: string): string {
+	return variableColour(`--color-${token}`);
+}
+
+/** Any colour custom property's rendered colour, such as `--power-yuri-grom`, as `r,g,b`. */
+export function variableColour(property: string): string {
 	const probe = document.createElement('span');
-	probe.style.color = `var(--color-${token})`;
+	probe.style.color = `var(${property})`;
 	document.body.appendChild(probe);
 	try {
 		return colourOf(probe);
