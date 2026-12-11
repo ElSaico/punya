@@ -44,7 +44,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 - [x] 1.8 T-08 Insignia and Power accents. Owner: agent. Blockers: T-05.
   - **Scope:** `Insignia` with the Archer substitution and the approved Kaine tracing; the approved `--power-<slug>` tokens on badges and insignia frames.
   - **Check:** story tests for every scenario of V1-10-07 and V1-10-08 across all twelve Powers.
-- [ ] 1.9 T-09 Candidate evidence. Owner: agent. Blockers: T-07, T-08.
+- [x] 1.9 T-09 Candidate evidence. Owner: agent. Blockers: T-07, T-08.
   - **Check:**
     - every gate in `openspec/casd.toml` run on the candidate commit, with each result recorded here;
     - the stories listed for the developer's V1-10-09 review against the Identity page.
@@ -164,6 +164,23 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Mutation checks,** on the uncommitted tree, each restored afterwards:
     - letting Vite inline the SVGs as data URLs failed "Every Power" on the same-origin check;
     - a badge text colour ignoring the Power failed "Power badge".
+- T-09, 11 December 2026: candidate `6748cce` (Linux, CachyOS, Node 26.13.0, pnpm 12.23.0, Docker 29.10.1, Chromium as recorded for T-01).
+  - **First gate run:**
+    - `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck` and `openspec validate --all --strict`: passed;
+    - `pnpm test`: **failed**. Its log was overwritten by a scripting error and is lost; a run straight afterwards counted only 21 web tests where 35 exist.
+  - **Reproduction:** on the same commit and tree, one of twelve repeated web runs failed with Vitest's "Unhandled Error". The browser frame for `Wordmark.stories.svelte` "did not become ready within 60000ms", so that file's stories never ran: 25 tests passed and 4 of 12 files did not report. The other eleven runs passed with 35 tests.
+  - **Not the cause:**
+    - three runs from a cleared Vite cache all passed;
+    - four further full `pnpm test` runs all passed, with api 67, domain 175, listener 49, db 2 and web 35;
+    - no log shows dependency re-optimisation or a reload.
+  - **Result:** `failed`, intermittent, about 2 runs in 24 here; cause not found. No assertion failed in any of these runs: each failure was a test frame that never started.
+  - **Acceptance:** blocked until the developer waives this with a recorded reason, or the cause is found and fixed on a new candidate.
+  - **For the developer's V1-10-09 review** against `Design system/Identity`:
+    - `Design system/Theme`;
+    - `Primitives/Button`, `Primitives/Tile` and `Primitives/All`;
+    - `Values/Estimate` and `Values/Data Age`;
+    - `Opportunities/Table`, at 360, 599 and 1024 pixels;
+    - `Powers/Insignia and badges`.
 
 ## Story coverage
 
