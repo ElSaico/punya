@@ -181,6 +181,19 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - `Values/Estimate` and `Values/Data Age`;
     - `Opportunities/Table`, at 360, 599 and 1024 pixels;
     - `Powers/Insignia and badges`.
+- T-09 investigation, 11 December 2026, on candidate `6748cce` with an unchanged tree, at the developer's request to investigate before any waiver. Result: the intermittent failure was not reproduced, so its cause stays unknown.
+  - **Runs:**
+    - 20 quiet web runs: 0 failures;
+    - 15 web runs with all 12 cores busy: 0 failures;
+    - 5 replays of the full gate sequence (install, lint, typecheck, test): 0 failures;
+    - 60 more quiet web runs: 0 failures.
+  - **With the earlier runs:** 2 failures in about 130 runs. Both came on the first test run after other heavy work: the gate run that followed a commit, and a web run straight after a full `pnpm test`.
+  - **Ruled out, as far as these runs show:**
+    - **A cold Vite cache:** 3 runs from a cleared cache passed.
+    - **Re-bundling dependencies mid-run:** only Svelte is pre-bundled for the browser tests, and no log shows a reload.
+    - **CPU load alone:** the loaded runs passed.
+  - **The mechanism:** the 60-second limit is Vitest's wait for a tester frame to report ready. A frame whose code never finishes loading fails this way, and Vitest says the reason is in the browser console, which these runs do not capture.
+  - **Not tried:** running browser test files one at a time. It might hide the failure, but at this failure rate a clean series could not show that it fixed anything.
 
 ## Story coverage
 
