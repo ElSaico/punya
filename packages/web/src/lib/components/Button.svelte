@@ -27,21 +27,18 @@
 		border-radius: 0;
 		padding: 0.5rem 1.25rem;
 		cursor: pointer;
-		transition:
-			background-color 0.2s ease-in,
-			box-shadow 0.2s ease-in,
-			color 0.2s ease-in;
-	}
-	.button:hover {
-		background: var(--color-accent);
-		color: var(--color-on-accent);
-		box-shadow: var(--glow) var(--color-accent);
 	}
 	.button:active,
 	.button.current {
 		background: var(--color-active-fill);
 		color: var(--color-accent);
 		box-shadow: inset calc(-1 * var(--active-bar)) 0 0 var(--color-accent);
+	}
+	/* Hover inverts every button, current or not, like the game's cursor highlight. */
+	.button:hover {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		box-shadow: var(--glow) var(--color-accent);
 	}
 	.button:focus-visible {
 		outline: none;

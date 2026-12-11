@@ -25,6 +25,13 @@
 		tile.blur();
 		await settle();
 		await expect(getComputedStyle(tile).boxShadow).toMatch(/-3px 0px 0px 0px inset/);
+
+		// Hover inverts a selected tile too, title included.
+		if (!realPointer) return;
+		await hover(tile);
+		await expect(colourOf(tile, 'backgroundColor')).toBe(tokenColour('accent'));
+		await expect(colourOf(tile.querySelector('.title')!)).toBe(tokenColour('on-accent'));
+		await unhover(tile);
 	}}
 >
 	{#snippet template()}

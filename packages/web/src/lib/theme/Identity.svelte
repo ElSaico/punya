@@ -497,22 +497,18 @@
 		border-radius: 0;
 		padding: 0.5rem 1.25rem;
 		cursor: pointer;
-		transition:
-			background-color 0.2s ease-in,
-			box-shadow 0.2s ease-in,
-			color 0.2s ease-in;
-	}
-	.button:hover,
-	.button.is-hover {
-		background: var(--color-accent);
-		color: var(--color-on-accent);
-		box-shadow: var(--glow) var(--color-accent);
 	}
 	.button:active,
 	.button.is-active {
 		background: var(--color-active-fill);
 		color: var(--color-accent);
 		box-shadow: inset calc(-1 * var(--active-bar)) 0 0 var(--color-accent);
+	}
+	.button:hover,
+	.button.is-hover {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		box-shadow: var(--glow) var(--color-accent);
 	}
 	.button:focus-visible,
 	.button.is-focus {
@@ -554,10 +550,6 @@
 		border: 1px solid transparent;
 		border-radius: 0;
 		cursor: pointer;
-		transition:
-			background-color 0.2s ease-in,
-			box-shadow 0.2s ease-in,
-			color 0.2s ease-in;
 	}
 	.tile-title {
 		font-size: var(--text-heading);
@@ -565,16 +557,6 @@
 	.tile-sub {
 		font-size: var(--text-small);
 		color: var(--color-text-muted);
-	}
-	.tile:hover,
-	.tile.is-hover {
-		background: var(--color-accent);
-		color: var(--color-on-accent);
-		box-shadow: var(--glow) var(--color-accent);
-	}
-	.tile:hover .tile-sub,
-	.tile.is-hover .tile-sub {
-		color: var(--color-on-accent);
 	}
 	.tile:focus-visible,
 	.tile.is-focus {
@@ -590,6 +572,16 @@
 	}
 	.tile.is-selected .tile-sub {
 		color: var(--color-text);
+	}
+	.tile:hover,
+	.tile.is-hover {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		box-shadow: var(--glow) var(--color-accent);
+	}
+	.tile:hover .tile-sub,
+	.tile.is-hover .tile-sub {
+		color: var(--color-on-accent);
 	}
 	.tile:disabled {
 		background: var(--color-disabled);

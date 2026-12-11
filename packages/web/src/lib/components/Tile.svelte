@@ -29,10 +29,6 @@
 		border: 1px solid transparent;
 		border-radius: 0;
 		cursor: pointer;
-		transition:
-			background-color 0.2s ease-in,
-			box-shadow 0.2s ease-in,
-			color 0.2s ease-in;
 	}
 	.title {
 		font-family: var(--font-display);
@@ -44,14 +40,6 @@
 		font-size: var(--text-small);
 		color: var(--color-text-muted);
 	}
-	.tile:hover {
-		background: var(--color-accent);
-		color: var(--color-on-accent);
-		box-shadow: var(--glow) var(--color-accent);
-	}
-	.tile:hover .subtitle {
-		color: var(--color-on-accent);
-	}
 	.tile.selected {
 		background: var(--color-active-fill);
 		color: var(--color-accent);
@@ -59,6 +47,15 @@
 	}
 	.tile.selected .subtitle {
 		color: var(--color-text);
+	}
+	/* Hover inverts every tile, selected or not, like the game's cursor highlight. */
+	.tile:hover {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		box-shadow: var(--glow) var(--color-accent);
+	}
+	.tile:hover .subtitle {
+		color: var(--color-on-accent);
 	}
 	.tile:focus-visible {
 		outline: none;

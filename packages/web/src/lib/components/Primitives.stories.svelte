@@ -42,6 +42,8 @@
 			const widths = borderWidths(element);
 			await expect(widths.length).toBeGreaterThan(0);
 			await expect(widths.every((width) => width >= 1 && width <= 2)).toBe(true);
+			// States change at once: a fade on only some properties flickers.
+			await expect(getComputedStyle(element).transitionDuration).toBe('0s');
 		}
 	}}
 >

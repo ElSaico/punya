@@ -54,6 +54,13 @@
 		await expect(button).toHaveAttribute('aria-current', 'true');
 		await expect(colourOf(button, 'backgroundColor')).toBe(tokenColour('active-fill'));
 		await expect(getComputedStyle(button).boxShadow).toMatch(/-3px 0px 0px 0px inset/);
+
+		// Hover inverts the current button too.
+		if (!realPointer) return;
+		await hover(button);
+		await expect(colourOf(button, 'backgroundColor')).toBe(tokenColour('accent'));
+		await expect(colourOf(button)).toBe(tokenColour('on-accent'));
+		await unhover(button);
 	}}
 >
 	{#snippet template(args)}

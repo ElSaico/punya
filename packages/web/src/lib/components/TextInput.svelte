@@ -35,10 +35,6 @@
 		border: 1px solid var(--color-accent);
 		border-radius: 0;
 		padding: 0.5rem 0.75rem;
-		transition:
-			background-color 0.2s ease-in,
-			box-shadow 0.2s ease-in,
-			color 0.2s ease-in;
 	}
 	.input::placeholder {
 		color: var(--color-text-muted);
