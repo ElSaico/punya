@@ -62,8 +62,8 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
   - **Hover:** buttons and tiles invert to the accent fill with dark text, and glow. In the game, the orange fill marks where the cursor sits.
   - **Active or selected:** a raised fill with an accent bar along one edge, as on the commodities market's current Buy button.
   - **Focus:** an accent border glowing inside and out, replacing the outset ring.
-  - **Unavailable:** neutral grey, as on the station's unavailable Secure Trading tile.
-- **Kaine's insignia:** the developer found a vector version on the Elite Dangerous Wiki (`https://elite-dangerous.fandom.com/`) and replaced the tracing with it.
+  - **Unavailable:** neutral grey, as on the station's unavailable Secure Trading tile. On hover, it inverts like the other states, in grey.
+- **Kaine's insignia:** the developer found a vector version on the Elite Dangerous Wiki and replaced the tracing with it. Its file page is `https://elite-dangerous.fandom.com/wiki/Elite_Dangerous_Wiki?file=Nakato_Kaine_vector.svg`.
 
 ### Assumptions and alternative readings
 
@@ -82,7 +82,7 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
 
 ### Open questions
 
-- **The Kaine file's own page:** the wiki file page, its uploader and the licence it states are not recorded yet. The insignia is Frontier's artwork whatever the page says, so ADR 0002 applies.
+- **The Kaine file's uploader and stated licence:** not recorded. The wiki refused Claude's fetch of the file page (HTTP 402), and reading it through the wiki's API was not permitted. The insignia is Frontier's artwork whatever the page says, so ADR 0002 applies.
 
 ## Capabilities
 
@@ -112,3 +112,7 @@ The developer re-approved requirements V1-10-01 to V1-10-09, the design and task
 ## Approval · 11 December 2026, second revision
 
 The developer re-approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `3b38556`. The re-approval covers a hand-traced Kaine insignia in place of the placeholder, Power accents that start from the in-game colour bars, and the DW3 address. It also accepts the asset-copyright risk as revised to include the Kaine tracing.
+
+## Approval · 11 December 2026, after the Identity review
+
+The developer re-approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `5b4e24c`, with one change: an unavailable button inverts its grey on hover. That change is the only difference between `5b4e24c` and the commit that records this approval, which therefore stands as the reviewed revision. The re-approval covers the game-based states in V1-10-03, the Elite Dangerous Wiki's Kaine insignia in V1-10-07, and the copyright risk as revised.

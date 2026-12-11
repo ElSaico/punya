@@ -29,7 +29,7 @@ Body text SHALL use Sintony. Telegrama SHALL be used only in the roles the appro
 
 ### Requirement: V1-10-03
 
-Panels, tiles, dividers, buttons, inputs and badges SHALL use hard rectangular edges with 1 to 2 pixel borders. Interactive ones SHALL invert to an accent fill with a glow on hover. When active or selected, they SHALL take a raised fill with an accent bar along one edge. Keyboard focus SHALL show an accent border glowing inside and out. Unavailable ones SHALL turn neutral grey. All SHALL work from the keyboard alone.
+Panels, tiles, dividers, buttons, inputs and badges SHALL use hard rectangular edges with 1 to 2 pixel borders. Interactive ones SHALL invert to an accent fill with a glow on hover. When active or selected, they SHALL take a raised fill with an accent bar along one edge. Keyboard focus SHALL show an accent border glowing inside and out. Unavailable ones SHALL turn neutral grey, and invert that grey on hover. All SHALL work from the keyboard alone.
 
 #### Scenario: A button is used from the keyboard
 
@@ -44,7 +44,7 @@ Panels, tiles, dividers, buttons, inputs and badges SHALL use hard rectangular e
 #### Scenario: A button is unavailable
 
 - **WHEN** a button's action is unavailable
-- **THEN** it shows neutral grey, does not glow on hover, and cannot be activated
+- **THEN** it shows neutral grey, inverts that grey on hover, and cannot be activated
 
 ### Requirement: V1-10-04
 

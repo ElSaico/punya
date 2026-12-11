@@ -65,7 +65,7 @@ No runtime trust boundary changes: the site requests no third-party fonts or ima
   - Nothing reaches inward.
 - **Each hop:** HTTPS to the Playwright CDN. The `playwright` package version pins the browser build it fetches.
 - **Pinned defaults, observed on —:** none yet. T-01 records the pinned versions and the Chromium build it observes.
-- **Residual risks, accepted by the developer on 11 December 2026, and as revised at `3b38556`:**
+- **Residual risks, accepted by the developer on 11 December 2026, and as revised at `3b38556` and `5b4e24c`:**
   - **Supply chain:** a compromised dev dependency or browser download could run code in CI. Exact pins and the lockfile's supply-chain check limit this.
   - **Asset copyright:** the supplied assets carry third-party rights.
     - ADR 0002 limits the use of the EDAssets insignia, and of the Elite Dangerous Wiki's vector of Kaine's insignia, to non-commercial. Both are Frontier's artwork.
