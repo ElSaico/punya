@@ -20,12 +20,12 @@ Every colour in the theme SHALL derive from a single hue variable, except the Po
 
 ### Requirement: V1-10-02
 
-Body text SHALL use Sintony and all other text Euro Caps. Both SHALL be served from Punya's own origin, so rendering any page or story SHALL request no font from another origin.
+Body text SHALL use Sintony. Telegrama SHALL be used only in the roles the approved Identity page assigns it, and all other text SHALL use Euro Caps. All three SHALL be served from Punya's own origin, so rendering any page or story SHALL request no font from another origin.
 
 #### Scenario: A story renders text
 
-- **WHEN** a story renders body text and a heading
-- **THEN** the body text's computed font family starts with Sintony, the heading's with Euro Caps, and every font request goes to Punya's own origin
+- **WHEN** a story renders body text, a heading and an element in a role the Identity page gives Telegrama
+- **THEN** their computed font families start with Sintony, Euro Caps and Telegrama respectively, and every font request goes to Punya's own origin
 
 ### Requirement: V1-10-03
 

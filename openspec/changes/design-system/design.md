@@ -21,10 +21,9 @@ The visual identity comes from references, not from the v1 spec's description al
 
 ### Fonts and insignia as same-origin assets
 
-- **Fonts:** live in `src/lib/assets/fonts/`. `@font-face` rules with `font-display: swap` and system fallbacks load them.
+- **Fonts:** live in `src/lib/assets/fonts/`, all as WOFF2: `EuroCaps.woff2`, `Telegrama.woff2`, and Sintony's four subset files in `sintony/`. `@font-face` rules with `font-display: swap` and system fallbacks load them. Sintony's rules copy the weights and `unicode-range` of `sintony/google-fonts-v17.css`, the Google Fonts CSS kept beside the files as a reference, so a Latin-only page downloads only the Latin subsets.
 - **Insignia:** live in `src/lib/assets/insignia/<power-slug>.svg` and are imported through Vite, so they ship hashed from Punya's own origin.
 - **Licences:** the OFL text for Sintony sits beside its files, and the EDAssets credit is left to ticket 13's footer.
-- **Fallbacks:** until the developer supplies the files (T-02), components use the fallback fonts and an empty insignia frame.
 
 ### Components
 
@@ -65,9 +64,11 @@ No runtime trust boundary changes: the site requests no third-party fonts or ima
   - Nothing reaches inward.
 - **Each hop:** HTTPS to the Playwright CDN. The `playwright` package version pins the browser build it fetches.
 - **Pinned defaults, observed on —:** none yet. T-01 records the pinned versions and the Chromium build it observes.
-- **Residual risks, accepted by the developer on 10 December 2026:**
+- **Residual risks, to be accepted by the developer:**
   - **Supply chain:** a compromised dev dependency or browser download could run code in CI. Exact pins and the lockfile's supply-chain check limit this.
-  - **Asset copyright:** the supplied assets carry third-party rights. ADR 0002 limits use to non-commercial, and the v1 spec accepted Euro Caps without an explicit licence.
+  - **Asset copyright:** the supplied assets carry third-party rights.
+    - ADR 0002 limits the use of the EDAssets insignia to non-commercial.
+    - The free-use statements for Euro Caps and Telegrama are their authors' word, not a licence text.
   - **Derivative look:** following the game and DW3 closely risks a look too close to someone else's. Copying no files or exact values limits this, and so does the developer's review of the Identity page.
 
 ## Prerequisites

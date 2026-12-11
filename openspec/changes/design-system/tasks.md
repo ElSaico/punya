@@ -14,15 +14,15 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Scope:**
     - put in-game screenshots (the Powerplay screen, galaxy map, station services and side panels) in `.scratch/design/references/`, which is git-ignored;
     - give the DW3 site's address;
-    - put Sintony's WOFF2 files and its OFL text in `packages/web/src/lib/assets/fonts/sintony/`;
-    - put Euro Caps's files in `packages/web/src/lib/assets/fonts/euro-caps/`;
+    - put Sintony's Google Fonts WOFF2 files and its OFL text in `packages/web/src/lib/assets/fonts/sintony/`;
+    - put Euro Caps and Telegrama, as WOFF2, in `packages/web/src/lib/assets/fonts/`;
     - put the EDAssets insignia, as SVGs named by Power slug, in `packages/web/src/lib/assets/insignia/`. Zachary Hudson's file is named `jerome-archer.svg`. Nakato Kaine has none.
   - **Check:** the files are present, and the developer notes where each came from.
 - [ ] 1.3 T-03 Reference study and Identity page. Owner: agent. Blockers: T-01, T-02.
   - **Scope:**
     - fetch the DW3 pages, as reference only;
     - write `docs/design/visual-identity.md` with cited sources;
-    - build the Identity story: palette, type scale in the supplied fonts, Panel, Button, Tile, one Opportunity row and card, the proposed Power accents with contrast ratios, and the Kaine placeholder.
+    - build the Identity story: palette, type scale in the supplied fonts, the roles proposed for Telegrama, Panel, Button, Tile, one Opportunity row and card, the proposed Power accents with contrast ratios, and the Kaine placeholder.
   - **Check:**
     - the Identity story renders in `pnpm test`;
     - its contrast story test passes for every token and accent pair;
@@ -58,6 +58,20 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Limits:**
     - A local `pnpm test` needs `pnpm --filter @punya/web exec playwright install chromium` once per machine.
     - The addon logs harmless "Failed to resolve dependency: react…" lines from its default pre-bundling list.
+- T-02, 11 December 2026, in progress (unchecked): the developer supplied the fonts and insignia. The in-game screenshots and the DW3 address are still to come.
+  - **Provenance, as the developer gave it:**
+    - insignia from EDAssets;
+    - Sintony from Google Fonts;
+    - Euro Caps from its author's Dafont profile, which says it is free for commercial and personal use;
+    - Telegrama listed as free by its author.
+  - **Sintony:** at the developer's request, Claude fetched `https://fonts.googleapis.com/css2?family=Sintony:wght@400;700` and the four WOFF2 files it names. Their SHA-256 hashes match the developer's files byte for byte, so only the developer's copies are kept, with that CSS saved beside them as a reference.
+  - **Checks, on the uncommitted files:**
+    - every supplied font is valid WOFF2 (`wOF2` header);
+    - no supplied SVG contains a script, an event handler, a `foreignObject` or an external reference.
+
+    Result: passed.
+
+  - **Not in scope:** the developer's other EDAssets icon sets (activities, codex, ethos, missions, stations) stay uncommitted, at their request.
 
 ## Story coverage
 

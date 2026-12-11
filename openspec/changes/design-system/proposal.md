@@ -9,7 +9,7 @@ Every page in tickets 11, 12 and 13 needs the same visual language and the same 
 ## What Changes
 
 - **Visual identity:** a study of the Elite Dangerous screens the DW3 pages are modelled on, and of the DW3 site itself, written up and turned into a Storybook Identity page. The developer approves it before any component is built.
-- **Theme:** colour tokens derived from one hue variable, Power accent tokens, and Sintony and Euro Caps served from Punya's own origin.
+- **Theme:** colour tokens derived from one hue variable, Power accent tokens, and Sintony, Euro Caps and Telegrama served from Punya's own origin.
 - **Primitives:** panels, tiles, dividers, buttons, inputs and badges.
 - **Value displays:** estimates shown as approximate (`~`) values or ranges, and the Data Age with a tooltip listing every input.
 - **Opportunity table:** a table at 600px and wider, stacked cards below that, usable down to 360px.
@@ -54,10 +54,16 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
 
 - **No copying:** DW3 is consulted for structure, proportion and how it adapts the in-game look. No DW3 file, stylesheet, image or exact colour value is copied. Punya's CSS and SVG stay its own.
 - **Screenshots stay local:** the screenshots live in a git-ignored folder, `.scratch/design/references/`. Only the written analysis and the Identity page are committed.
+- **Fonts, revised on 11 December 2026:**
+  - Sintony is self-hosted from the files Google Fonts serves, mirroring Google's `@font-face` rules (one Latin and one Latin Extended subset per weight, selected by `unicode-range`). Loading it from Google's API was weighed and rejected, because it would expose visitors' addresses to Google.
+  - Euro Caps and Telegrama are self-hosted as WOFF2. Telegrama is a tertiary face, in the roles the Identity page assigns it.
 - **Single hue:** the identity starts from the ticket's single-hue rule (V1-10-01). If the references show the in-game look needs a second hue, such as a cool secondary, that is a scope change brought back for approval, not decided inside a task.
 - **Data shapes:** components take the domain's `Opportunity`, `DataAge` and `MeritRange` types with fixture data. Fetching and ranking real results stays in ticket 12.
 - **Header:** the header strip from story 56 belongs to ticket 11. This change delivers the badge and insignia that the header will use.
-- **Euro Caps licence:** it has no explicit web-font licence. The v1 spec accepted it because other community sites have used it for years. This change keeps that decision.
+- **Font licences:** none of these is a reading of a licence text, so a lawyer could read them differently.
+  - **Euro Caps:** its author's Dafont profile says all their fonts are free for commercial and personal use (developer, 11 December 2026).
+  - **Telegrama:** listed as free by its author (developer, 11 December 2026).
+  - **Sintony:** under the SIL Open Font License. Punya serves Google Fonts' own unmodified files, so its Reserved Font Name is not affected.
 
 ### Open questions
 
