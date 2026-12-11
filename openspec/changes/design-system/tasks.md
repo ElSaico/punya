@@ -201,6 +201,13 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 - Developer review, 11 December 2026: Nakato Kaine's insignia sat off-centre in "Every Power". The supplied SVG's `0 0 200 200` viewBox cut its artwork off on the right, which runs to x 214.6, and left a 27-unit margin on the left. `92a493e` fits the viewBox to the artwork, `25.8 9.5 189.8 192.8`, with one unit of margin; a render shows it whole, with even margins.
   - **New candidate `92a493e`:** every gate in `openspec/casd.toml` ran (same environment as T-03). Result: passed, with api 67, domain 175, listener 49, db 2 and web 35.
   - **Extra run:** a `pnpm test` straight after the gates counted 33 web tests, and its log was not kept. That is most likely a third occurrence of the waived failure of a test frame to start, again on the run straight after a full gate. A web run after it passed all 35 tests.
+- Developer review, 11 December 2026: a selected tile's title turned black on hover, and states flickered because their 0.2-second fades animated only some colours.
+  - **The cause:** on the Identity page, the hover rule applied its text colour over the selected background. In the components, selected and current controls ignored hover.
+  - **The fix:** `d6237f1` removes the fades and puts the hover rules after the selected and current rules, so hover inverts every state at once.
+  - **The checks:** stories check this with a real pointer, and Primitives checks that each transition lasts `0s`. Against the old Tile and Button, HardEdgesAndThinBorders, Current and SelectingATile failed, as they should.
+  - **New candidate `d6237f1`:** every gate in `openspec/casd.toml` ran (same environment as T-03). Install, lint, typecheck and `openspec validate --all --strict` passed.
+  - **`pnpm test` failed on the first run:** the web package reported "Test Files 3 failed | 9 passed (12)", with all 27 tests that ran passing. Its log was overwritten before the cause was read.
+  - **Two more runs of `pnpm test`:** the first passed, with web 35. The second failed when Button's story frame "did not become ready within 60000ms", with all 20 tests that ran passing. Both failures are the waived failure of a test frame to start, and no assertion failed.
 
 ## Story coverage
 
