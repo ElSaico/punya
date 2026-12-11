@@ -18,7 +18,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - put Euro Caps and Telegrama, as WOFF2, in `packages/web/src/lib/assets/fonts/`;
     - put the EDAssets insignia, as SVGs named by Power slug, in `packages/web/src/lib/assets/insignia/`. Zachary Hudson's file is named `jerome-archer.svg`. Nakato Kaine has none; T-03 traces it.
   - **Check:** the files are present, and the developer notes where each came from.
-- [ ] 1.3 T-03 Reference study and Identity page. Owner: agent. Blockers: T-01, T-02.
+- [x] 1.3 T-03 Reference study and Identity page. Owner: agent. Blockers: T-01, T-02.
   - **Scope:**
     - fetch the DW3 pages at `https://distantworlds3.space/`, as reference only;
     - trace Kaine's insignia into `src/lib/assets/insignia/nakato-kaine.svg`;
@@ -77,6 +77,15 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     Result: passed.
 
   - **Not in scope:** the developer's other EDAssets icon sets (activities, codex, ethos, missions, stations) stay uncommitted, at their request.
+- T-03, 11 December 2026: every gate in `openspec/casd.toml` ran on `d65d0b2` (Linux, CachyOS, Node 26.13.0, pnpm 12.23.0, Docker 29.10.1, Chromium as recorded for T-01). Result: passed.
+  - **Story tests:** the web suite holds 4 tests. The new `Design system/Identity` story renders, finds all twelve insignia by their accessible names, and measures 57 rendered contrast pairs: 5 text tokens on 3 surfaces, 2 on-accent pairs, 3 control borders, the focus ring, and 12 Power accents on 3 surfaces. All meet their thresholds: 4.5:1 for text and accents, 3:1 for borders and the focus ring.
+  - **Deliberate failure:** on the uncommitted tree, lowering `--color-text-muted` to OKLCH L 0.36 made the story fail on exactly its three pairs. It was then restored.
+  - **Kaine tracing:** `nakato-kaine.svg` holds one `svg` and one `path` element, with no script, event handler, `foreignObject`, external reference or embedded image. Result: passed.
+  - **References cited:** `docs/design/visual-identity.md` cites the 26 screenshots by screen, the DW3 home page and stylesheet, the EDAssets insignia and the Google Fonts CSS, all consulted on 11 December 2026.
+  - **Visual check:** Claude screenshotted the story at 1280 pixels with Playwright. That showed two insignia rendered as solid squares: Vite inlines small SVGs as data URLs, which an unquoted CSS `url()` breaks. Quoting the URL fixed it before the commit. The story test checks only that each insignia is present and named, not that its mask loads; T-08's tests cover the rendering.
+  - **Beyond the plan:**
+    - Rendering the type scale needed `tokens.css` and `fonts.css`, which T-05 lists. They are committed as the proposal, and T-05 adopts them once approved, with its requirement tests.
+    - Sintony's tilde reads as a minus sign. The page proposes Merit estimates in Telegrama, extending its roles, and shows all three faces for the developer's choice in T-04.
 
 ## Story coverage
 
