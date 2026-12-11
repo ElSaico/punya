@@ -99,3 +99,7 @@ The developer approved requirements V1-10-01 to V1-10-09, the design and tasks T
 ## Approval · 11 December 2026
 
 The developer re-approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `27fb4c9`. The re-approval covers the font revision: Telegrama as a tertiary face, Sintony self-hosted from Google Fonts' files, and the recorded free-use statements. It also accepts the three residual risks in the design's Security section as revised.
+
+## Approval · 11 December 2026, second revision
+
+The developer re-approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `3b38556`. The re-approval covers a hand-traced Kaine insignia in place of the placeholder, Power accents that start from the in-game colour bars, and the DW3 address. It also accepts the asset-copyright risk as revised to include the Kaine tracing.
