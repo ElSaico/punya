@@ -41,7 +41,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 - [x] 1.7 T-07 Opportunity table. Owner: agent. Blockers: T-06.
   - **Scope:** `OpportunityTable` for Site and Route fixtures, as a table or as cards.
   - **Check:** story tests for every scenario of V1-10-06 at 1024, 599 and 360 pixels.
-- [ ] 1.8 T-08 Insignia and Power accents. Owner: agent. Blockers: T-05.
+- [x] 1.8 T-08 Insignia and Power accents. Owner: agent. Blockers: T-05.
   - **Scope:** `Insignia` with the Archer substitution and the approved Kaine tracing; the approved `--power-<slug>` tokens on badges and insignia frames.
   - **Check:** story tests for every scenario of V1-10-07 and V1-10-08 across all twelve Powers.
 - [ ] 1.9 T-09 Candidate evidence. Owner: agent. Blockers: T-07, T-08.
@@ -155,6 +155,15 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - **The fault:** T-05 recorded that `userEvent.hover` triggers real CSS `:hover`. It does not: Storybook's `userEvent` dispatches synthetic events. Its hover checks passed only when the control rendered under the browser's resting pointer, at the top-left corner, which also explains the intermittent failure above.
     - **The fix:** since `f106d26`, `src/lib/testing/pointer.ts` drives hover, unhover, Tab and keys through Playwright's real mouse and keyboard when Vitest's browser runner is present. In the Storybook UI, synthetic events stand in and the CSS hover checks are skipped.
     - **Re-checked:** removing the button hover rule, the unavailable-hover rule, or the tile hover rule each failed its story. Ten repeated runs of the web suite all passed.
+- T-08, 11 December 2026: every gate in `openspec/casd.toml` ran on `75dd0f3` (same environment as T-03). Result: passed.
+  - **Web suite:** 35 tests.
+  - **V1-10-07,** `Powers/Insignia and badges` "Every Power": for all twelve Powers, the insignia is found by its accessible name "<Power> insignia". Its frame and artwork are in that Power's `--power-<slug>` accent. Its mask image is a same-origin URL named after the Power's slug, which fetches as SVG. Jerome Archer's is `jerome-archer.svg`, Hudson's EDAssets artwork, and Nakato Kaine's is `nakato-kaine.svg`, the Elite Dangerous Wiki vector.
+  - **V1-10-08:**
+    - "Power badge": a Denton Patreus badge's text and border are Patreus's approved accent, and its text measures at least 4.5:1 on its rendered background;
+    - the Identity story's 36 accent pairs cover every Power on every surface.
+  - **Mutation checks,** on the uncommitted tree, each restored afterwards:
+    - letting Vite inline the SVGs as data URLs failed "Every Power" on the same-origin check;
+    - a badge text colour ignoring the Power failed "Power badge".
 
 ## Story coverage
 
