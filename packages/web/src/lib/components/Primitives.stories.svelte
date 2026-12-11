@@ -1,6 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { expect, userEvent } from 'storybook/test';
+	import { tab, keyboard } from '../testing/pointer.ts';
+	import { expect } from 'storybook/test';
 	import Badge from './Badge.svelte';
 	import Button from './Button.svelte';
 	import Divider from './Divider.svelte';
@@ -59,10 +60,10 @@
 	name="Text input from the keyboard"
 	play={async ({ canvas }) => {
 		const input = canvas.getByRole('textbox', { name: 'Reference system' });
-		await userEvent.tab();
+		await tab();
 		await expect(input).toHaveFocus();
 		await expect(getComputedStyle(input).boxShadow).toContain('inset');
-		await userEvent.keyboard('Sol');
+		await keyboard('Sol');
 		await expect(input).toHaveValue('Sol');
 	}}
 >

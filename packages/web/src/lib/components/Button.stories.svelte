@@ -1,5 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { hover, realPointer, unhover, tab, keyboard } from '../testing/pointer.ts';
 	import { expect, fn, userEvent } from 'storybook/test';
 	import { colourOf, settle, tokenColour } from '../theme/testing.ts';
 	import Button from './Button.svelte';
@@ -15,15 +16,15 @@
 	name="From the keyboard"
 	play={async ({ args, canvas }) => {
 		const button = canvas.getByRole('button', { name: 'Search' });
-		await userEvent.tab();
+		await tab();
 		await expect(button).toHaveFocus();
 		await settle();
 		await expect(colourOf(button, 'borderTopColor')).toBe(tokenColour('accent'));
 		await expect(getComputedStyle(button).boxShadow).toContain('inset');
 
-		await userEvent.keyboard('{Enter}');
+		await keyboard('{Enter}');
 		await expect(args.onclick).toHaveBeenCalledTimes(1);
-		await userEvent.keyboard(' ');
+		await keyboard('{Space}');
 		await expect(args.onclick).toHaveBeenCalledTimes(2);
 	}}
 >
@@ -34,12 +35,13 @@
 	name="Hover inverts and glows"
 	play={async ({ canvas }) => {
 		const button = canvas.getByRole('button', { name: 'Search' });
-		await userEvent.hover(button);
+		if (!realPointer) return; // CSS :hover needs the real pointer of the test runner.
+		await hover(button);
 		await settle();
 		await expect(colourOf(button, 'backgroundColor')).toBe(tokenColour('accent'));
 		await expect(colourOf(button)).toBe(tokenColour('on-accent'));
 		await expect(getComputedStyle(button).boxShadow).not.toBe('none');
-		await userEvent.unhover(button);
+		await unhover(button);
 	}}
 >
 	{#snippet template(args)}<Button onclick={args.onclick}>Search</Button>{/snippet}
@@ -65,18 +67,24 @@
 	play={async ({ args, canvas }) => {
 		const button = canvas.getByRole('button', { name: 'Secure trading' });
 		await expect(button).toBeDisabled();
+		await unhover(button);
+		await settle();
 		await expect(colourOf(button, 'backgroundColor')).toBe(tokenColour('disabled'));
 		await expect(colourOf(button)).toBe(tokenColour('disabled-text'));
 
-		await userEvent.hover(button);
-		await settle();
-		await expect(colourOf(button, 'backgroundColor')).toBe(tokenColour('disabled-text'));
-		await expect(colourOf(button)).toBe(tokenColour('disabled'));
+		if (realPointer) {
+			await hover(button);
+			await settle();
+			await expect(colourOf(button, 'backgroundColor')).toBe(tokenColour('disabled-text'));
+			await expect(colourOf(button)).toBe(tokenColour('disabled'));
+		}
 
 		await userEvent.click(button, { pointerEventsCheck: 0 });
 		await expect(args.onclick).not.toHaveBeenCalled();
-		await userEvent.unhover(button);
+		await unhover(button);
 	}}
 >
-	{#snippet template(args)}<Button onclick={args.onclick} disabled>Secure trading</Button>{/snippet}
+	{#snippet template(args)}
+		<Button onclick={args.onclick} disabled>Secure trading</Button>
+	{/snippet}
 </Story>

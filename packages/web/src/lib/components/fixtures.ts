@@ -16,6 +16,16 @@ function system(name: string, extra: Partial<PowerplaySystem> = {}): PowerplaySy
 	};
 }
 
+function unoccupied(name: string): PowerplaySystem {
+	return {
+		name,
+		state: 'Unoccupied',
+		supportedBy: ['Pranav Antal'],
+		conflictProgress: [],
+		strongholdCarrier: false
+	};
+}
+
 function age(inputs: [string, number, boolean?][]): DataAge {
 	const ages = inputs.map(([input, minutes, previousCycle = false]) => ({
 		input,
@@ -58,7 +68,7 @@ export const CONTESTED_SITE: SiteOpportunity = {
 	candidate: {
 		...SITE.candidate,
 		name: 'Compromised Nav Beacon',
-		system: system('HIP 8762', { state: 'Unoccupied', controllingPower: undefined }),
+		system: unoccupied('HIP 8762'),
 		distanceLy: 38.9
 	},
 	operation: 'Acquisition',

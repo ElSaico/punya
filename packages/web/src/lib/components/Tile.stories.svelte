@@ -1,5 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { hover, realPointer, unhover } from '../testing/pointer.ts';
 	import { expect, userEvent } from 'storybook/test';
 	import { colourOf, settle, tokenColour } from '../theme/testing.ts';
 	import Tile from './Tile.svelte';
@@ -16,7 +17,7 @@
 		const tile = canvas.getByRole('button', { name: /Universal cartographics/ });
 		await expect(tile).toHaveAttribute('aria-pressed', 'false');
 		await userEvent.click(tile);
-		await userEvent.unhover(tile);
+		await unhover(tile);
 		await settle();
 		await expect(tile).toHaveAttribute('aria-pressed', 'true');
 		await expect(colourOf(tile, 'backgroundColor')).toBe(tokenColour('active-fill'));
@@ -44,11 +45,12 @@
 	name="Hover inverts"
 	play={async ({ canvas }) => {
 		const tile = canvas.getByRole('button', { name: /Crew lounge/ });
-		await userEvent.hover(tile);
+		if (!realPointer) return; // CSS :hover needs the real pointer of the test runner.
+		await hover(tile);
 		await settle();
 		await expect(colourOf(tile, 'backgroundColor')).toBe(tokenColour('accent'));
 		await expect(colourOf(tile)).toBe(tokenColour('on-accent'));
-		await userEvent.unhover(tile);
+		await unhover(tile);
 	}}
 >
 	{#snippet template()}<Tile title="Crew lounge" subtitle="Station service" />{/snippet}
@@ -59,12 +61,17 @@
 	play={async ({ canvas }) => {
 		const tile = canvas.getByRole('button', { name: /Secure trading/ });
 		await expect(tile).toBeDisabled();
+		await unhover(tile);
+		await settle();
 		await expect(colourOf(tile, 'backgroundColor')).toBe(tokenColour('disabled'));
-		await userEvent.hover(tile);
+		if (!realPointer) return; // CSS :hover needs the real pointer of the test runner.
+		await hover(tile);
 		await settle();
 		await expect(colourOf(tile, 'backgroundColor')).toBe(tokenColour('disabled-text'));
-		await userEvent.unhover(tile);
+		await unhover(tile);
 	}}
 >
-	{#snippet template()}<Tile title="Secure trading" subtitle="Unavailable" disabled />{/snippet}
+	{#snippet template()}
+		<Tile title="Secure trading" subtitle="Unavailable" disabled />
+	{/snippet}
 </Story>
