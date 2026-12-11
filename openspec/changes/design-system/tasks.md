@@ -10,20 +10,22 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - a `play` function on the existing `Wordmark` story passes in `pnpm test`;
     - a deliberately failing assertion makes `pnpm test` fail, then is removed;
     - the pinned versions and Chromium build are recorded.
-- [ ] 1.2 T-02 Supply references and assets. Owner: developer. Blockers: none.
+- [x] 1.2 T-02 Supply references and assets. Owner: developer. Blockers: none.
   - **Scope:**
     - put in-game screenshots (the Powerplay screen, galaxy map, station services and side panels) in `.scratch/design/references/`, which is git-ignored;
     - give the DW3 site's address;
     - put Sintony's Google Fonts WOFF2 files and its OFL text in `packages/web/src/lib/assets/fonts/sintony/`;
     - put Euro Caps and Telegrama, as WOFF2, in `packages/web/src/lib/assets/fonts/`;
-    - put the EDAssets insignia, as SVGs named by Power slug, in `packages/web/src/lib/assets/insignia/`. Zachary Hudson's file is named `jerome-archer.svg`. Nakato Kaine has none.
+    - put the EDAssets insignia, as SVGs named by Power slug, in `packages/web/src/lib/assets/insignia/`. Zachary Hudson's file is named `jerome-archer.svg`. Nakato Kaine has none; T-03 traces it.
   - **Check:** the files are present, and the developer notes where each came from.
 - [ ] 1.3 T-03 Reference study and Identity page. Owner: agent. Blockers: T-01, T-02.
   - **Scope:**
-    - fetch the DW3 pages, as reference only;
+    - fetch the DW3 pages at `https://distantworlds3.space/`, as reference only;
+    - trace Kaine's insignia into `src/lib/assets/insignia/nakato-kaine.svg`;
     - write `docs/design/visual-identity.md` with cited sources;
-    - build the Identity story: palette, type scale in the supplied fonts, the roles proposed for Telegrama, Panel, Button, Tile, one Opportunity row and card, the proposed Power accents with contrast ratios, and the Kaine placeholder.
+    - build the Identity story: palette, type scale in the supplied fonts, the roles proposed for Telegrama, Panel, Button, Tile, one Opportunity row and card, the proposed Power accents with contrast ratios, each beside the in-game colour it started from, and the Kaine tracing.
   - **Check:**
+    - `nakato-kaine.svg` holds only paths, with no script, event handler, `foreignObject`, external reference or embedded image;
     - the Identity story renders in `pnpm test`;
     - its contrast story test passes for every token and accent pair;
     - every reference consulted is cited with its date.
@@ -39,7 +41,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Scope:** `OpportunityTable` for Site and Route fixtures, as a table or as cards.
   - **Check:** story tests for every scenario of V1-10-06 at 1024, 599 and 360 pixels.
 - [ ] 1.8 T-08 Insignia and Power accents. Owner: agent. Blockers: T-05.
-  - **Scope:** `Insignia` with the Archer substitution and the approved Kaine placeholder; the approved `--power-<slug>` tokens on badges and insignia frames.
+  - **Scope:** `Insignia` with the Archer substitution and the approved Kaine tracing; the approved `--power-<slug>` tokens on badges and insignia frames.
   - **Check:** story tests for every scenario of V1-10-07 and V1-10-08 across all twelve Powers.
 - [ ] 1.9 T-09 Candidate evidence. Owner: agent. Blockers: T-07, T-08.
   - **Check:**
@@ -58,7 +60,10 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Limits:**
     - A local `pnpm test` needs `pnpm --filter @punya/web exec playwright install chromium` once per machine.
     - The addon logs harmless "Failed to resolve dependency: react…" lines from its default pre-bundling list.
-- T-02, 11 December 2026, in progress (unchecked): the developer supplied the fonts and insignia. The in-game screenshots and the DW3 address are still to come.
+- T-02, 11 December 2026: the developer supplied the fonts and insignia, then 26 in-game screenshots (1920×1080, captured on 11 December 2026) in `.scratch/design/references/`, and gave the DW3 address, `https://distantworlds3.space/`. Result: passed.
+  - **Screenshots used for the revision:**
+    - `Screenshot_20261211_191755.png`, the galaxy map's Powerplay mode, shows all twelve insignia with each Power's colour bar;
+    - `Screenshot_20261211_190509.png`, the Powerplay standings, shows Kaine's insignia at about 80 pixels, in the screen's own tint.
   - **Provenance, as the developer gave it:**
     - insignia from EDAssets;
     - Sintony from Google Fonts;

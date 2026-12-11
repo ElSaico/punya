@@ -95,12 +95,12 @@ It SHALL lay these out as a table at 600 pixels wide and above, and as stacked c
 
 ### Requirement: V1-10-07
 
-The Power insignia SHALL show the EDAssets artwork for each Power it covers. It SHALL show Zachary Hudson's insignia for Jerome Archer, and Punya's own placeholder for Nakato Kaine. Each insignia SHALL be named by its Power for assistive technology.
+The Power insignia SHALL show the EDAssets artwork for each Power it covers. It SHALL show Zachary Hudson's insignia for Jerome Archer, and for Nakato Kaine, whom EDAssets does not cover, Punya's own vector tracing of the in-game insignia. Each insignia SHALL be named by its Power for assistive technology.
 
 #### Scenario: Every Power is rendered
 
 - **WHEN** a story renders the insignia of all twelve Powers
-- **THEN** each shows an image served from Punya's own origin, accessibly named after its Power; Jerome Archer's is Zachary Hudson's artwork and Nakato Kaine's is the placeholder
+- **THEN** each shows an image served from Punya's own origin, accessibly named after its Power; Jerome Archer's is Zachary Hudson's artwork and Nakato Kaine's is Punya's tracing of the in-game insignia
 
 ### Requirement: V1-10-08
 

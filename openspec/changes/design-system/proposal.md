@@ -16,7 +16,7 @@ Every page in tickets 11, 12 and 13 needs the same visual language and the same 
 - **Power insignia:**
   - EDAssets artwork for the Powers it covers;
   - Zachary Hudson's insignia for Jerome Archer;
-  - a placeholder of our own for Nakato Kaine.
+  - for Nakato Kaine, whom EDAssets does not cover, a vector tracing of the in-game insignia, drawn for Punya.
 - **Story tests:** Storybook interaction tests run in `pnpm test`, so the gates enforce them.
 
 ### Success condition
@@ -40,15 +40,21 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
 - **Gathering references:**
   - Claude fetches the DW3 site, at the URL the developer gives, as reference only;
   - the developer supplies in-game screenshots (task T-02).
-- **Identity checkpoint:** the developer approves the Identity page (task T-04), and the components are then built and reviewed against it. That page also carries the proposed Power accents and the Kaine placeholder, so they are approved together.
+- **Identity checkpoint:** the developer approves the Identity page (task T-04), and the components are then built and reviewed against it. That page also carries the proposed Power accents and the Kaine tracing, so they are approved together.
 - **Assets:** the developer supplies the font files and the EDAssets insignia with the references (task T-02).
-- **Power colours:** Claude proposes one accent per Power on the Identity page, sampled from the supplied insignia and adjusted to meet contrast. The developer approves them in T-04.
+- **Power colours:** Claude proposes one accent per Power on the Identity page. The developer approves them in T-04.
 - **Story tests in the gates:** add `@storybook/addon-vitest`, Vitest browser mode and Playwright Chromium as dev dependencies pinned to exact versions. CI installs Chromium.
 - **Accessibility bar:** WCAG 2.2 AA, meaning:
   - 4.5:1 contrast for text;
   - 3:1 for large text, borders and other non-text UI;
   - keyboard operation;
   - visible focus.
+
+### Decisions confirmed by the developer on 11 December 2026
+
+- **Kaine's insignia:** Claude traces it by hand as a single-colour SVG, shaped like the EDAssets files, instead of drawing a placeholder. The source is the larger rendering in the Powerplay standings screenshot. A raster crop was rejected because it blurs above its 80-pixel source size.
+- **Power colours:** each accent starts from the Power's colour bar in the galaxy map's Powerplay screenshot, then its lightness is adjusted to meet contrast. The EDAssets files are black-filled, so they carry no colour to sample.
+- **DW3 site:** `https://distantworlds3.space/`.
 
 ### Assumptions and alternative readings
 
@@ -67,8 +73,7 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
 
 ### Open questions
 
-- **DW3 site address:** the developer gives it with the screenshots in T-02.
-- **Kaine placeholder design:** a plain geometric mark in Kaine's accent, shown on the Identity page for approval in T-04.
+- **Fidelity of the Kaine tracing:** the source is about 80 pixels high, so fine details are a reading of the pixels. The developer judges the tracing on the Identity page in T-04.
 
 ## Capabilities
 
