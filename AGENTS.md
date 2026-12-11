@@ -66,7 +66,7 @@ After the developer accepts the result, archive the change with the helper that 
 python3 <casd-accept skill folder>/scripts/casd-archive <change> --reviewed <revision>
 ```
 
-`<revision>` is the one named in the latest recorded approval. The helper never commits. The developer reviews the uncommitted baseline diff before it is committed. Never change the baseline through OpenSpec's generated archive or sync workflows, and never pass bypass options to `openspec archive`.
+`<revision>` is the one named in the latest recorded approval. The helper never commits. When it confirms that the new baseline reads exactly as the accepted deltas, the developer's acceptance covers the archive and it is committed without a second review. If it reports a difference, the developer reviews the uncommitted baseline diff before it is committed. Never change the baseline through OpenSpec's generated archive or sync workflows, and never pass bypass options to `openspec archive`.
 
 ### Working principles
 

@@ -33,4 +33,5 @@ operations:
     guidance:
       - Archive only with the casd-accept skill's helper, scripts/casd-archive <change> --reviewed <revision>, after the developer's acceptance.
       - Do not use a generated archive or sync workflow, and do not pass bypass options to openspec archive.
-      - Leave the result uncommitted for the developer to review.
+      - The helper never commits. When it reports done, the new baseline reads exactly as the accepted deltas and the developer's acceptance covers the archive commit.
+      - When it reports DIFF, leave the result uncommitted for the developer to review before it is committed.
