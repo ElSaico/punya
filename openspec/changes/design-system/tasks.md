@@ -29,7 +29,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - the Identity story renders in `pnpm test`;
     - its contrast story test passes for every token and accent pair;
     - every reference consulted is cited with its date.
-- [ ] 1.4 T-04 Approve the Identity page. Owner: developer. Blockers: T-03.
+- [x] 1.4 T-04 Approve the Identity page. Owner: developer. Blockers: T-03.
   - **Requested changes, 11 December 2026:** the states and Kaine's insignia, as the proposal records. Claude revises the Identity page after re-approval, and the developer reviews it again.
   - **Check:** the developer's written approval of the Identity page at a named commit, or their requested changes, recorded in the evidence below. A request for a second hue is a scope change and goes back to specification.
 - [ ] 1.5 T-05 Theme, fonts and primitives. Owner: agent. Blockers: T-04.
@@ -97,6 +97,11 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Kaine's insignia:** the developer's Elite Dangerous Wiki vector holds one `svg` and one `path` element, with no script, event handler, `foreignObject`, external reference or embedded image. Result: passed.
   - **File page:** the wiki refused Claude's fetch of the file page (HTTP 402), and reading it through the wiki's API was not permitted, so its uploader and stated licence are `untested`.
   - **Visual check:** a Playwright screenshot at 1280 pixels shows every state and all twelve insignia rendering.
+- T-04, 11 December 2026: the developer approved the Identity page at `04be97c` in the working conversation by confirming its three open decisions. Result: passed.
+  - **Merit estimates in Telegrama:** they fit its role of readouts.
+  - **The four lightened accents** (Archon Delaine, Arissa Lavigny-Duval, Edmund Mahon, Zemina Torval): accepted as the solution for WCAG compliance.
+  - **Yuri Grom's accent** beside the interface orange: accepted, since the insignia is a contextual clue.
+  - **States and Kaine's insignia:** approved earlier the same day, after the review that requested them.
 
 ## Story coverage
 
