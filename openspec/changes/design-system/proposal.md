@@ -65,6 +65,10 @@ Affected requirements: V1-10-01 to V1-10-09, all new in `design-system`. The imp
   - **Unavailable:** neutral grey, as on the station's unavailable Secure Trading tile. On hover, it inverts like the other states, in grey.
 - **Kaine's insignia:** the developer found a vector version on the Elite Dangerous Wiki and replaced the tracing with it. Its file page is `https://elite-dangerous.fandom.com/wiki/Elite_Dangerous_Wiki?file=Nakato_Kaine_vector.svg`.
 
+### Decision from T-05, 11 December 2026
+
+- **Decorative rules are exempt from 3:1:** the approved palette's `--color-line` measures 1.66:1 on the background, while V1-10-01 asked every border token to reach 3:1. Reaching it would need about `#A05631`, much heavier than the approved page. The developer chose to narrow V1-10-01 to borders that identify a control or show its state, as WCAG 1.4.11 does, so panel frames, table rules and dividers keep the dim line.
+
 ### Assumptions and alternative readings
 
 - **No copying:** DW3 is consulted for structure, proportion and how it adapts the in-game look. No DW3 file, stylesheet, image or exact colour value is copied. Punya's CSS and SVG stay its own.

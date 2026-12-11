@@ -6,7 +6,7 @@ Specify Punya's visual tokens, self-hosted fonts and the shared components every
 
 ### Requirement: V1-10-01
 
-Every colour in the theme SHALL derive from a single hue variable, except the Power accents. Changing that variable SHALL recolour every component. Text tokens SHALL meet 4.5:1 contrast against the background they are used on, and border and other non-text tokens SHALL meet 3:1.
+Every colour in the theme SHALL derive from a single hue variable, except the Power accents. Changing that variable SHALL recolour every component. Text tokens SHALL meet 4.5:1 contrast against the background they are used on. Borders and other non-text tokens that identify a control or show its state SHALL meet 3:1. Decorative rules, such as panel frames, table rules and dividers, are exempt, as in WCAG 1.4.11.
 
 #### Scenario: The hue changes
 
@@ -15,8 +15,8 @@ Every colour in the theme SHALL derive from a single hue variable, except the Po
 
 #### Scenario: A token pair is checked for contrast
 
-- **WHEN** the contrast of each text token and each non-text token is computed against its background token
-- **THEN** every text pair reaches 4.5:1 and every non-text pair reaches 3:1
+- **WHEN** the contrast of each text token, and of each non-text token that identifies a control or its state, is computed against its background token
+- **THEN** every text pair reaches 4.5:1 and every such non-text pair reaches 3:1
 
 ### Requirement: V1-10-02
 
