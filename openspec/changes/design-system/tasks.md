@@ -194,6 +194,10 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - **CPU load alone:** the loaded runs passed.
   - **The mechanism:** the 60-second limit is Vitest's wait for a tester frame to report ready. A frame whose code never finishes loading fails this way, and Vitest says the reason is in the browser console, which these runs do not capture.
   - **Not tried:** running browser test files one at a time. It might hide the failure, but at this failure rate a clean series could not show that it fixed anything.
+- **Waiver,** 11 December 2026: the developer (Bruno Marques) waived the intermittent `pnpm test` failure recorded for candidate `6748cce` in the working conversation ("Chalk it up to rotten luck and move on").
+  - **Scope:** the failure of a Vitest browser frame to start within 60 seconds, which stopped one story file from running. It covers design-system's acceptance only.
+  - **Reason:** 2 failures in about 130 runs, none an assertion failure, and the cause could not be reproduced.
+  - **The failed result stays recorded above.** A recurrence in another change, or in CI, is not covered.
 
 ## Story coverage
 
