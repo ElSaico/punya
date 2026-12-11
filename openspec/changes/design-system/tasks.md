@@ -198,6 +198,9 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Scope:** the failure of a Vitest browser frame to start within 60 seconds, which stopped one story file from running. It covers design-system's acceptance only.
   - **Reason:** 2 failures in about 130 runs, none an assertion failure, and the cause could not be reproduced.
   - **The failed result stays recorded above.** A recurrence in another change, or in CI, is not covered.
+- Developer review, 11 December 2026: Nakato Kaine's insignia sat off-centre in "Every Power". The supplied SVG's `0 0 200 200` viewBox cut its artwork off on the right, which runs to x 214.6, and left a 27-unit margin on the left. `92a493e` fits the viewBox to the artwork, `25.8 9.5 189.8 192.8`, with one unit of margin; a render shows it whole, with even margins.
+  - **New candidate `92a493e`:** every gate in `openspec/casd.toml` ran (same environment as T-03). Result: passed, with api 67, domain 175, listener 49, db 2 and web 35.
+  - **Extra run:** a `pnpm test` straight after the gates counted 33 web tests, and its log was not kept. That is most likely a third occurrence of the waived failure of a test frame to start, again on the run straight after a full gate. A web run after it passed all 35 tests.
 
 ## Story coverage
 
