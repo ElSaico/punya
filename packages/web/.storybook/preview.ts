@@ -1,3 +1,4 @@
+import '../src/lib/theme/theme.css';
 import type { Preview } from '@storybook/sveltekit';
 
 const preview: Preview = {

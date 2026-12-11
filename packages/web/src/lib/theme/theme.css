@@ -1,0 +1,30 @@
+/* Punya's theme: self-hosted fonts, the hue-driven tokens, and base typography. */
+@import './fonts.css';
+@import './tokens.css';
+
+html {
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-family: var(--font-body);
+	font-size: 100%;
+	line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+input,
+label,
+th {
+	font-family: var(--font-display);
+	font-weight: 400;
+}
+
+/* Timestamps, durations and countdowns are readouts, in Telegrama. */
+time {
+	font-family: var(--font-readout);
+}
