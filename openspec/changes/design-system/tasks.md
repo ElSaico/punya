@@ -38,7 +38,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 - [x] 1.6 T-06 Estimates and Data Age. Owner: agent. Blockers: T-05.
   - **Scope:** `Estimate` and `DataAge`, with its tooltip.
   - **Check:** story tests for every scenario of V1-10-04 and V1-10-05.
-- [ ] 1.7 T-07 Opportunity table. Owner: agent. Blockers: T-06.
+- [x] 1.7 T-07 Opportunity table. Owner: agent. Blockers: T-06.
   - **Scope:** `OpportunityTable` for Site and Route fixtures, as a table or as cards.
   - **Check:** story tests for every scenario of V1-10-06 at 1024, 599 and 360 pixels.
 - [ ] 1.8 T-08 Insignia and Power accents. Owner: agent. Blockers: T-05.
@@ -139,6 +139,22 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - dropping the `~` from single values failed "Equal bounds" and two unit tests;
     - removing the per-input mark failed "Previous Cycle".
   - **Input names:** the tooltip turns the domain's camelCase input keys into sentence case, such as `originMarket` into "Origin market". Friendlier names, if wanted, are a later change.
+- T-07, 11 December 2026: the gates ran on `41562c2`, with `pnpm typecheck` failing because a fixture set `controllingPower: undefined` under `exactOptionalPropertyTypes`. Result: failed. A later web run on the same tree also failed one story, which did not recur in five more runs. The fix is `f106d26`, on which every gate in `openspec/casd.toml` ran (same environment as T-03). Result: passed.
+  - **V1-10-06,** in `Opportunities/Table`, with a Site, a Contested Site from the previous Cycle and a Trade Route:
+    - **"Narrow, 360 pixels":** no table; three cards, each carrying every field, with the Route card naming both ends and both systems. Neither the page, the frame nor any card scrolls horizontally.
+    - **"Breakpoint, 599 pixels":** cards, no table.
+    - **"Wide, 1024 pixels":** no cards; a table with the seven column headers and one row per Opportunity carrying every field.
+  - **Mutation checks,** on the uncommitted tree, each restored afterwards:
+    - moving the container query to 300 pixels failed the 360 and 599 stories;
+    - `white-space: nowrap` on cards failed the 360 story.
+  - **Visual check:** Playwright screenshots at 1024 and 360 pixels showed three faults, all fixed before the commit:
+    - words broken mid-word by `overflow-wrap: anywhere`, now `break-word`;
+    - an estimate run into its unit;
+    - Data Age and range values wrapping inside themselves.
+  - **Correction to T-05's evidence:**
+    - **The fault:** T-05 recorded that `userEvent.hover` triggers real CSS `:hover`. It does not: Storybook's `userEvent` dispatches synthetic events. Its hover checks passed only when the control rendered under the browser's resting pointer, at the top-left corner, which also explains the intermittent failure above.
+    - **The fix:** since `f106d26`, `src/lib/testing/pointer.ts` drives hover, unhover, Tab and keys through Playwright's real mouse and keyboard when Vitest's browser runner is present. In the Storybook UI, synthetic events stand in and the CSS hover checks are skipped.
+    - **Re-checked:** removing the button hover rule, the unavailable-hover rule, or the tile hover rule each failed its story. Ten repeated runs of the web suite all passed.
 
 ## Story coverage
 
