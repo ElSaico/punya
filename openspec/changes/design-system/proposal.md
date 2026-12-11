@@ -120,3 +120,7 @@ The developer re-approved requirements V1-10-01 to V1-10-09, the design and task
 ## Approval · 11 December 2026, after the Identity review
 
 The developer re-approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `5b4e24c`, with one change: an unavailable button inverts its grey on hover. That change is the only difference between `5b4e24c` and the commit that records this approval, which therefore stands as the reviewed revision. The re-approval covers the game-based states in V1-10-03, the Elite Dangerous Wiki's Kaine insignia in V1-10-07, and the copyright risk as revised.
+
+## Approval · 11 December 2026, during T-05
+
+The developer re-approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `ed1f56a`. The re-approval covers narrowing V1-10-01's 3:1 rule to borders and non-text tokens that identify a control or show its state, leaving decorative rules exempt.
