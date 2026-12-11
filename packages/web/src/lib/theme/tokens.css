@@ -12,13 +12,15 @@
 	--color-surface-raised: oklch(0.25 0.07 var(--hue));
 	--color-line: oklch(0.34 0.09 var(--hue));
 	--color-accent: oklch(0.71 0.194 var(--hue));
-	--color-accent-bright: oklch(0.82 0.108 var(--hue));
 	--color-on-accent: oklch(0.16 0.035 var(--hue));
 	--color-text: oklch(0.86 0.012 var(--hue));
 	--color-text-strong: oklch(1 0 var(--hue));
 	--color-text-muted: oklch(0.66 0.11 var(--hue));
-	--color-active: var(--color-text-strong);
+	--color-active-fill: oklch(0.3 0.085 var(--hue));
+	--color-disabled: oklch(0.235 0.008 var(--hue));
+	--color-disabled-text: oklch(0.76 0.004 var(--hue));
 	--glow: 0 0 10px 0;
+	--active-bar: 3px;
 
 	--font-display: 'Euro Caps', 'Arial Narrow', sans-serif;
 	--font-body: 'Sintony', 'Segoe UI', sans-serif;

@@ -52,13 +52,16 @@ All consulted on 11 December 2026.
 
 ### States
 
-- **The game:** the selected row or tile fills with the orange, and its text turns dark. Hovered items brighten.
+- **The game:**
+  - the orange fill, with dark text, marks where the cursor sits: the Filters button on the commodities market (`…191420`), Universal Cartographics on station services (`…183913`);
+  - the current section takes a raised fill with an orange bar down its right edge, like the Buy button (`…191420`);
+  - an unavailable tile turns neutral grey, like Secure Trading (`…183913`).
 - **DW3:** a hovered button fills with orange and glows, and its text turns black. A hovered panel gains an orange border glowing inside and out. An active bordered element turns white.
-- **Punya:**
-  - **hover:** a button fills with the accent and glows; a tile's border glows inside and out;
-  - **active:** a button turns white;
-  - **selected:** a tile fills with the accent, with dark text;
-  - **focus:** a two-pixel ring in the bright accent, offset from the element.
+- **Punya,** as the developer revised them after reviewing the Identity page on 11 December 2026:
+  - **hover:** buttons and tiles invert to the accent fill with dark text, and glow;
+  - **active or selected:** a raised fill with a three-pixel accent bar down the right edge;
+  - **focus:** the accent border glowing inside and out, in place of an outset ring;
+  - **unavailable:** neutral grey, which inverts on hover; the control cannot be activated.
 
 ### Power accents
 
@@ -85,4 +88,4 @@ Yuri Grom's orange is within four degrees of the interface hue. His insignia, al
 
 - **EDAssets** files are single-colour black paths. Punya uses each as a CSS mask filled with the Power's accent, so one file serves every colour.
 - **Jerome Archer** uses Zachary Hudson's insignia, which the galaxy map also shows for him.
-- **Nakato Kaine** has no EDAssets file. `nakato-kaine.svg` was traced by hand from the 80-pixel insignia in the Powerplay standings (`…190509`). It is nine polygons: three pyramid faces inside a broken hexagonal ring. Fine details are a reading of the pixels; the developer judges the tracing on the Identity page.
+- **Nakato Kaine** has no EDAssets file. A hand tracing from the Powerplay standings (`…190509`) was replaced by the vector insignia the developer found on the Elite Dangerous Wiki, `https://elite-dangerous.fandom.com/wiki/Elite_Dangerous_Wiki?file=Nakato_Kaine_vector.svg`. Its uploader and stated licence are not recorded.

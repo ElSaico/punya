@@ -36,7 +36,7 @@
 	]);
 
 	const SURFACES = ['bg', 'surface', 'surface-raised'] as const;
-	const TEXT = ['text', 'text-strong', 'text-muted', 'accent', 'accent-bright'] as const;
+	const TEXT = ['text', 'text-strong', 'text-muted', 'accent'] as const;
 
 	interface Pair {
 		id: string;
@@ -61,29 +61,43 @@
 			fg: 'var(--color-on-accent)',
 			bg: 'var(--color-accent)',
 			min: 4.5,
-			use: 'text on a selected tile'
+			use: 'text on a hovered control'
 		},
 		{
-			id: 'on-accent/accent-bright',
-			fg: 'var(--color-on-accent)',
-			bg: 'var(--color-accent-bright)',
+			id: 'accent/active-fill',
+			fg: 'var(--color-accent)',
+			bg: 'var(--color-active-fill)',
 			min: 4.5,
-			use: 'text on a hovered button'
+			use: 'text and bar of an active control'
+		},
+		{
+			id: 'text/active-fill',
+			fg: 'var(--color-text)',
+			bg: 'var(--color-active-fill)',
+			min: 4.5,
+			use: 'subtitle of a selected tile'
+		},
+		{
+			id: 'disabled-text/disabled',
+			fg: 'var(--color-disabled-text)',
+			bg: 'var(--color-disabled)',
+			min: 4.5,
+			use: 'unavailable control'
+		},
+		{
+			id: 'disabled/disabled-text',
+			fg: 'var(--color-disabled)',
+			bg: 'var(--color-disabled-text)',
+			min: 4.5,
+			use: 'unavailable control, hovered'
 		},
 		...SURFACES.map((bg) => ({
 			id: `accent/${bg} border`,
 			fg: 'var(--color-accent)',
 			bg: `var(--color-${bg})`,
 			min: 3,
-			use: 'control border'
-		})),
-		{
-			id: 'accent-bright/bg focus',
-			fg: 'var(--color-accent-bright)',
-			bg: 'var(--color-bg)',
-			min: 3,
-			use: 'focus ring'
-		}
+			use: 'control and focus border'
+		}))
 	];
 
 	const powerPairs: Pair[] = POWERS.flatMap((power) =>
@@ -116,8 +130,9 @@
 		<h1>Punya identity</h1>
 		<p class="lede">
 			Orange on near-black from one hue, after the game's station services, Powerplay and
-			commodities screens. Panels have hard edges; hover glows; the active state is white; Power
-			colours appear only as accents.
+			commodities screens. Panels have hard edges. Hover inverts to the accent and glows; the active
+			control takes a raised fill with an accent bar; focus glows along the border. Power colours
+			appear only as accents.
 		</p>
 	</header>
 
@@ -128,7 +143,7 @@
 			interface orange. Only lightness and chroma vary.
 		</p>
 		<ul class="swatches">
-			{#each ['bg', 'surface', 'surface-raised', 'line', 'accent', 'accent-bright', 'on-accent', 'text', 'text-strong', 'text-muted'] as token (token)}
+			{#each ['bg', 'surface', 'surface-raised', 'line', 'accent', 'on-accent', 'active-fill', 'disabled', 'disabled-text', 'text', 'text-strong', 'text-muted'] as token (token)}
 				<li>
 					<span class="swatch" style:background="var(--color-{token})"></span>
 					<code>--color-{token}</code>
@@ -195,6 +210,7 @@
 					<button class="button is-active" type="button">Active</button>
 					<button class="button is-focus" type="button">Focus</button>
 					<button class="button" type="button" disabled>Unavailable</button>
+					<button class="button is-hover" type="button" disabled>Unavailable, hover</button>
 				</div>
 			</div>
 		</div>
@@ -210,6 +226,14 @@
 			<button class="tile is-hover" type="button">
 				<span class="tile-title">Crew lounge</span>
 				<span class="tile-sub">Hovered</span>
+			</button>
+			<button class="tile is-focus" type="button">
+				<span class="tile-title">Redemption office</span>
+				<span class="tile-sub">Focused</span>
+			</button>
+			<button class="tile" type="button" disabled>
+				<span class="tile-title">Secure trading</span>
+				<span class="tile-sub">Unavailable</span>
 			</button>
 		</div>
 	</section>
@@ -282,8 +306,8 @@
 			{/each}
 		</ul>
 		<p>
-			Jerome Archer's insignia is Zachary Hudson's EDAssets artwork. Nakato Kaine's is a tracing
-			made for Punya from the in-game insignia, shown large here for review:
+			Jerome Archer's insignia is Zachary Hudson's EDAssets artwork. Nakato Kaine's is the vector
+			insignia from the Elite Dangerous Wiki, shown large here:
 		</p>
 		<span
 			class="insignia kaine-large"
@@ -486,22 +510,31 @@
 	}
 	.button:active,
 	.button.is-active {
-		background: var(--color-active);
-		border-color: var(--color-active);
-		color: var(--color-on-accent);
-		box-shadow: var(--glow) var(--color-active);
+		background: var(--color-active-fill);
+		color: var(--color-accent);
+		box-shadow: inset calc(-1 * var(--active-bar)) 0 0 var(--color-accent);
 	}
 	.button:focus-visible,
 	.button.is-focus {
-		outline: 2px solid var(--color-accent-bright);
-		outline-offset: 2px;
+		outline: none;
+		border-color: var(--color-accent);
+		box-shadow:
+			var(--glow) var(--color-accent),
+			inset var(--glow) var(--color-accent);
 	}
 	.button:disabled {
-		color: var(--color-text-muted);
-		border-color: var(--color-line);
-		cursor: not-allowed;
+		background: var(--color-disabled);
+		color: var(--color-disabled-text);
+		border-color: var(--color-disabled);
 		box-shadow: none;
-		background: var(--color-surface);
+		cursor: not-allowed;
+	}
+	.button:disabled:hover,
+	.button.is-hover:disabled {
+		background: var(--color-disabled-text);
+		color: var(--color-disabled);
+		border-color: var(--color-disabled-text);
+		box-shadow: none;
 	}
 
 	.tiles {
@@ -522,8 +555,9 @@
 		border-radius: 0;
 		cursor: pointer;
 		transition:
+			background-color 0.2s ease-in,
 			box-shadow 0.2s ease-in,
-			border-color 0.2s ease-in;
+			color 0.2s ease-in;
 	}
 	.tile-title {
 		font-size: var(--text-heading);
@@ -534,21 +568,44 @@
 	}
 	.tile:hover,
 	.tile.is-hover {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		box-shadow: var(--glow) var(--color-accent);
+	}
+	.tile:hover .tile-sub,
+	.tile.is-hover .tile-sub {
+		color: var(--color-on-accent);
+	}
+	.tile:focus-visible,
+	.tile.is-focus {
+		outline: none;
 		border-color: var(--color-accent);
 		box-shadow:
 			var(--glow) var(--color-accent),
 			inset var(--glow) var(--color-accent);
 	}
-	.tile:focus-visible {
-		outline: 2px solid var(--color-accent-bright);
-		outline-offset: 2px;
-	}
 	.tile.is-selected {
-		background: var(--color-accent);
-		color: var(--color-on-accent);
+		background: var(--color-active-fill);
+		box-shadow: inset calc(-1 * var(--active-bar)) 0 0 var(--color-accent);
 	}
 	.tile.is-selected .tile-sub {
-		color: var(--color-on-accent);
+		color: var(--color-text);
+	}
+	.tile:disabled {
+		background: var(--color-disabled);
+		color: var(--color-disabled-text);
+		box-shadow: none;
+		cursor: not-allowed;
+	}
+	.tile:disabled .tile-sub {
+		color: var(--color-disabled-text);
+	}
+	.tile:disabled:hover {
+		background: var(--color-disabled-text);
+		color: var(--color-disabled);
+	}
+	.tile:disabled:hover .tile-sub {
+		color: var(--color-disabled);
 	}
 
 	.opportunities,

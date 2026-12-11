@@ -22,8 +22,8 @@
 		}
 
 		const samples = [...canvasElement.querySelectorAll<HTMLElement>('[data-pair]')];
-		// 5 text tokens × 3 surfaces, 2 on-accent pairs, 3 borders, 1 focus ring, 12 Powers × 3 surfaces.
-		await expect(samples).toHaveLength(15 + 2 + 3 + 1 + 36);
+		// 4 text tokens × 3 surfaces, hover, 2 active, 2 unavailable, 3 borders, 12 Powers × 3 surfaces.
+		await expect(samples).toHaveLength(12 + 1 + 2 + 2 + 3 + 36);
 		const failures = samples
 			.map((sample) => ({
 				pair: sample.dataset.pair,
