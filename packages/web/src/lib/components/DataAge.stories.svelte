@@ -46,13 +46,14 @@
 		await expect(trigger).toHaveFocus();
 		await expect(tooltip).toBeVisible();
 		await expect(trigger).toHaveAccessibleDescription(/Origin market/);
-		for (const [name, shown] of [
+		const expected: [string, string][] = [
 			['Origin market', '25M'],
 			['Destination market', '2H 14M'],
 			['System', '50M']
-		]) {
+		];
+		for (const [name, shown] of expected) {
 			const line = canvas.getByText(name).closest('.input')!;
-			await expect(line).toHaveTextContent(shown!);
+			await expect(line).toHaveTextContent(shown);
 		}
 
 		await userEvent.keyboard('{Escape}');
