@@ -22,8 +22,10 @@
 		font-size: var(--text-readout);
 		color: var(--color-accent);
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 	.unit {
+		margin-left: 0.375em;
 		font-size: var(--text-small);
 		color: var(--color-text-muted);
 	}

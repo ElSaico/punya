@@ -73,6 +73,7 @@
 	}
 	time {
 		font-family: var(--font-readout);
+		white-space: nowrap;
 		font-size: var(--text-readout);
 	}
 	.previous {
