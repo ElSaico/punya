@@ -1,0 +1,49 @@
+/*
+ * Punya's theme, proposed on the Identity page (design-system T-03).
+ * Every interface colour derives from --hue in OKLCH; only lightness and chroma vary.
+ * --hue 46 is the game's interface orange. Power accents are separate and never theme the interface.
+ */
+
+:root {
+	--hue: 46;
+
+	--color-bg: oklch(0.13 0.02 var(--hue));
+	--color-surface: oklch(0.19 0.045 var(--hue));
+	--color-surface-raised: oklch(0.25 0.07 var(--hue));
+	--color-line: oklch(0.34 0.09 var(--hue));
+	--color-accent: oklch(0.71 0.194 var(--hue));
+	--color-accent-bright: oklch(0.82 0.108 var(--hue));
+	--color-on-accent: oklch(0.16 0.035 var(--hue));
+	--color-text: oklch(0.86 0.012 var(--hue));
+	--color-text-strong: oklch(1 0 var(--hue));
+	--color-text-muted: oklch(0.66 0.11 var(--hue));
+	--color-active: var(--color-text-strong);
+	--glow: 0 0 10px 0;
+
+	--font-display: 'Euro Caps', 'Arial Narrow', sans-serif;
+	--font-body: 'Sintony', 'Segoe UI', sans-serif;
+	--font-readout: 'Telegrama', ui-monospace, monospace;
+
+	--text-display: 2.25rem;
+	--text-title: 1.5rem;
+	--text-heading: 1.125rem;
+	--text-label: 0.875rem;
+	--text-body: 1rem;
+	--text-small: 0.875rem;
+	--text-readout: 0.875rem;
+	--tracking-caps: 0.06em;
+
+	/* Power accents: the in-game colour bar, lightened only where needed for 4.5:1 on every surface. */
+	--power-aisling-duval: oklch(0.724 0.16 237.7);
+	--power-archon-delaine: oklch(0.66 0.23 29.2);
+	--power-arissa-lavigny-duval: oklch(0.655 0.228 304);
+	--power-denton-patreus: oklch(0.787 0.131 195.4);
+	--power-edmund-mahon: oklch(0.612 0.196 142.9);
+	--power-felicia-winters: oklch(0.78 0.172 67.1);
+	--power-jerome-archer: oklch(0.701 0.322 328.6);
+	--power-li-yong-rui: oklch(0.871 0.241 149.9);
+	--power-nakato-kaine: oklch(0.903 0.251 132.2);
+	--power-pranav-antal: oklch(0.949 0.204 107);
+	--power-yuri-grom: oklch(0.692 0.207 42.5);
+	--power-zemina-torval: oklch(0.638 0.196 261.3);
+}
