@@ -208,6 +208,13 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **New candidate `d6237f1`:** every gate in `openspec/casd.toml` ran (same environment as T-03). Install, lint, typecheck and `openspec validate --all --strict` passed.
   - **`pnpm test` failed on the first run:** the web package reported "Test Files 3 failed | 9 passed (12)", with all 27 tests that ran passing. Its log was overwritten before the cause was read.
   - **Two more runs of `pnpm test`:** the first passed, with web 35. The second failed when Button's story frame "did not become ready within 60000ms", with all 20 tests that ran passing. Both failures are the waived failure of a test frame to start, and no assertion failed.
+  - **Extra series, at the developer's request:** `pnpm test` ran 20 times in a row on `b7a078d`, whose code matches `d6237f1`. Every log was kept. Result: failed, 17 passed and 3 failed.
+    - Runs 3 and 14: a story frame did not start within 60 seconds (OpportunityTable, then Button). No assertion failed.
+    - Run 20: Tile's frame did not start. Three Button stories also failed with `Method "elementLocator" is not supported by the "playwright" provider`, raised when the real-pointer helper (`src/lib/testing/pointer.ts`, added in `f106d26`) passed an element to Vitest's `userEvent`.
+  - **What that error means:** Vitest's `page` throws it until the Playwright provider's `locators.js` has run. That module is a separate `<script type="module">` in each test frame. So Button's frame ran its stories without it.
+  - **The likely cause:** both failures point to a test frame whose start-up modules fail to load or stall. This is a likely cause, not a confirmed one.
+  - **Outside the waiver:** the waiver covers a frame that does not start, so the `elementLocator` failure falls outside it.
+  - **Not yet ruled out:** every recorded frame failure came after `f106d26`, so the helper's lazy `import('vitest/browser')` may play a part.
 
 ## Story coverage
 
