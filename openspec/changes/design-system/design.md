@@ -64,7 +64,7 @@ No runtime trust boundary changes: the site requests no third-party fonts or ima
   - Nothing reaches inward.
 - **Each hop:** HTTPS to the Playwright CDN. The `playwright` package version pins the browser build it fetches.
 - **Pinned defaults, observed on —:** none yet. T-01 records the pinned versions and the Chromium build it observes.
-- **Residual risks, to be accepted by the developer:**
+- **Residual risks, accepted by the developer on 11 December 2026:**
   - **Supply chain:** a compromised dev dependency or browser download could run code in CI. Exact pins and the lockfile's supply-chain check limit this.
   - **Asset copyright:** the supplied assets carry third-party rights.
     - ADR 0002 limits the use of the EDAssets insignia to non-commercial.

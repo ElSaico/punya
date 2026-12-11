@@ -90,3 +90,7 @@ Source [ticket 10](../../../.scratch/v1/issues/10-design-system-storybook.md). O
 ## Approval · 10 December 2026
 
 The developer approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `eb29651`. The approval accepts the three residual risks in the design's Security section and covers the assumptions listed above.
+
+## Approval · 11 December 2026
+
+The developer re-approved requirements V1-10-01 to V1-10-09, the design and tasks T-01 to T-09 in the working conversation, after reviewing revision `27fb4c9`. The re-approval covers the font revision: Telegrama as a tertiary face, Sintony self-hosted from Google Fonts' files, and the recorded free-use statements. It also accepts the three residual risks in the design's Security section as revised.
