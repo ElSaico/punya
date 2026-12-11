@@ -32,7 +32,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 - [x] 1.4 T-04 Approve the Identity page. Owner: developer. Blockers: T-03.
   - **Requested changes, 11 December 2026:** the states and Kaine's insignia, as the proposal records. Claude revises the Identity page after re-approval, and the developer reviews it again.
   - **Check:** the developer's written approval of the Identity page at a named commit, or their requested changes, recorded in the evidence below. A request for a second hue is a scope change and goes back to specification.
-- [ ] 1.5 T-05 Theme, fonts and primitives. Owner: agent. Blockers: T-04.
+- [x] 1.5 T-05 Theme, fonts and primitives. Owner: agent. Blockers: T-04.
   - **Scope:** hue tokens; self-hosted `@font-face`; Panel, Tile, Divider, Button, TextInput and Badge, as approved.
   - **Check:** story tests for every scenario of V1-10-01, V1-10-02 and V1-10-03.
 - [ ] 1.6 T-06 Estimates and Data Age. Owner: agent. Blockers: T-05.
@@ -102,6 +102,29 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **The four lightened accents** (Archon Delaine, Arissa Lavigny-Duval, Edmund Mahon, Zemina Torval): accepted as the solution for WCAG compliance.
   - **Yuri Grom's accent** beside the interface orange: accepted, since the insignia is a contextual clue.
   - **States and Kaine's insignia:** approved earlier the same day, after the review that requested them.
+- T-05, 11 December 2026: every gate in `openspec/casd.toml` ran on `d14bc59` (same environment as T-03). Result: passed.
+  - **Web suite:** 15 tests, including these story tests for the scenarios of V1-10-01 to V1-10-03:
+    - **V1-10-01, the hue changes:** `Design system/Theme`, "Hue drives every colour". Setting `--hue` to 200 changes the border, text and background colours of a Panel, a Button and a Badge, with none left unchanged.
+    - **V1-10-01, contrast:** the Identity story measures every text pair and every control or focus border, in 56 pairs.
+    - **V1-10-02, fonts:**
+      - "Fonts from Punya's origin" finds the computed families Sintony for body text, Euro Caps for a heading, and Telegrama for a `<time>` readout;
+      - all three faces load;
+      - every font request goes to the page's own origin.
+    - **V1-10-03, primitives:**
+      - **Button:** focus by Tab, with the accent border and inner glow; Enter and Space each run the action once; hover inverts and glows; the current button shows the active fill and bar.
+      - **Tile:** a selected tile is `aria-pressed`, with the active fill and bar, and keeps the bar while focused.
+      - **Unavailable:** an unavailable button or tile is grey, inverts its grey on hover, and a click does not run its action.
+      - **All six:** a Panel, Button, Tile, TextInput, Badge and Divider each have square corners and 1–2 pixel borders, and the text input works from the keyboard.
+  - **Mutation checks,** on the uncommitted tree, each restored afterwards:
+    - removing the unavailable-hover rule failed "Unavailable";
+    - removing `aria-pressed` failed "Selecting a tile";
+    - rounding the Badge failed "Hard edges and thin borders";
+    - a fixed Badge background failed "Hue drives every colour".
+  - **Found while testing:** a selected tile that also had focus lost its accent bar, because the focus glow replaced it. Focus now keeps the bar on selected tiles and current buttons, and the tile story checks the bar before and after the tile is blurred.
+  - **Hover in story tests:** `userEvent.hover` in a play function triggers real CSS `:hover` under the Vitest addon, so the hover states are tested on the browser's own styles.
+  - **Limits:**
+    - The `Identity` story still imports its own copies of `fonts.css` and `tokens.css`, which is harmless now that `theme.css` loads them globally.
+    - Font requests are checked through the Performance API in one story; a page-wide check belongs with the pages in tickets 11 to 13.
 
 ## Story coverage
 
