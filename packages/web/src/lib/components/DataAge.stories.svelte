@@ -1,0 +1,89 @@
+<script module lang="ts">
+	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { expect, userEvent } from 'storybook/test';
+	import type { DataAge as Age } from '@punya/domain';
+	import DataAge from './DataAge.svelte';
+
+	const { Story } = defineMeta({ title: 'Values/Data Age', component: DataAge });
+
+	const MINUTE = 60_000;
+	const NOW = Date.parse('2026-12-11T19:00:00Z');
+	function input(name: string, minutes: number, previousCycle = false) {
+		return {
+			input: name,
+			observedAt: new Date(NOW - minutes * MINUTE).toISOString(),
+			ageMs: minutes * MINUTE,
+			previousCycle
+		};
+	}
+	function age(inputs: ReturnType<typeof input>[]): Age {
+		const oldest = inputs.reduce((a, b) => (b.ageMs > a.ageMs ? b : a));
+		return {
+			observedAt: oldest.observedAt,
+			ageMs: oldest.ageMs,
+			previousCycle: oldest.previousCycle,
+			inputs
+		};
+	}
+
+	const CURRENT = age([
+		input('originMarket', 25),
+		input('destinationMarket', 134),
+		input('system', 50)
+	]);
+	const PREVIOUS = age([input('powerplayState', 40), input('hotspot', 4 * 24 * 60 + 90, true)]);
+</script>
+
+<Story
+	name="Tooltip from the keyboard"
+	args={{ age: CURRENT }}
+	play={async ({ canvas }) => {
+		const trigger = canvas.getByRole('button', { name: /2H 14M/ });
+		const tooltip = canvas.getByRole('tooltip', { hidden: true });
+		await expect(tooltip).not.toBeVisible();
+
+		await userEvent.tab();
+		await expect(trigger).toHaveFocus();
+		await expect(tooltip).toBeVisible();
+		await expect(trigger).toHaveAccessibleDescription(/Origin market/);
+		for (const [name, shown] of [
+			['Origin market', '25M'],
+			['Destination market', '2H 14M'],
+			['System', '50M']
+		]) {
+			const line = canvas.getByText(name).closest('.input')!;
+			await expect(line).toHaveTextContent(shown!);
+		}
+
+		await userEvent.keyboard('{Escape}');
+		await expect(tooltip).not.toBeVisible();
+		await expect(trigger).toHaveFocus();
+	}}
+/>
+
+<Story
+	name="Tooltip on hover"
+	args={{ age: CURRENT }}
+	play={async ({ canvas }) => {
+		const trigger = canvas.getByRole('button', { name: /2H 14M/ });
+		const tooltip = canvas.getByRole('tooltip', { hidden: true });
+		await userEvent.hover(trigger);
+		await expect(tooltip).toBeVisible();
+		await userEvent.unhover(trigger);
+		await expect(tooltip).not.toBeVisible();
+	}}
+/>
+
+<Story
+	name="Previous Cycle"
+	args={{ age: PREVIOUS }}
+	play={async ({ canvas }) => {
+		const trigger = canvas.getByRole('button', { name: /4D 1H/ });
+		await expect(trigger).toHaveTextContent(/Prev\. Cycle/i);
+		await userEvent.tab();
+		const hotspot = canvas.getByText('Hotspot').closest('.input')!;
+		const state = canvas.getByText('Powerplay state').closest('.input')!;
+		await expect(hotspot).toHaveTextContent(/Prev\. Cycle/i);
+		await expect(state).not.toHaveTextContent(/Prev\. Cycle/i);
+	}}
+/>
