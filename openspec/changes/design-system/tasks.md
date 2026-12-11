@@ -223,6 +223,19 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **The likely common cause:** run 7 shows a frame failing to fetch one of its start-up modules from Vite's server. A frame whose module never arrives would not start. One whose Playwright `locators.js` failed would run without it, which gives the `elementLocator` error.
   - **Limits:** the browser console was not captured. Why Vite fails to serve the module is unknown.
   - **Under the full gate the rate is much higher than the earlier estimate:** about 1 run in 4, against 2 in about 130. Most earlier runs were web-only.
+- **Waiver widened,** 11 December 2026: the developer (Bruno Marques) widened the waiver recorded above in the working conversation, choosing to accept design-system now and to make fixing these failures the next goal.
+  - **Scope:** any failure of a Vitest browser test frame to start up properly. That covers three forms: a frame that does not become ready within 60 seconds, a frame that cannot fetch a start-up module, and a frame that runs without the Playwright provider's `locators.js`, which gives the `elementLocator` error. It covers design-system's acceptance only.
+  - **Reason:** the comparison series shows the failures do not come from design-system's code, and about 1 full `pnpm test` in 4 hits one.
+  - **The failed results stay recorded.** The fix lives in the next change, named in `openspec/config.yaml`.
+- Final candidate `b15a90e`, whose code matches `d6237f1`: every gate in `openspec/casd.toml` ran (same environment as T-03).
+  - **Passed:** install, lint, typecheck and `openspec validate --all --strict` (15 items).
+  - **`pnpm test` failed:** api 67, domain 175, listener 49 and db 2 passed. In web, 26 tests passed and none failed, but 3 story files (Button, OpportunityTable, Theme) could not fetch Storybook's start-up module `setup-file-with-project-annotations.js`. That is a failure the widened waiver covers.
+- Accepted, 11 December 2026: the developer accepted design-system at `b15a90e` in the working conversation. They had seen:
+  - the hover and fade fix;
+  - both 20-run series and the comparison that clears the real-pointer helper;
+  - the frame failures and the `elementLocator` failure.
+
+  **The condition:** the widened waiver above. Fixing the failures of test frames to start becomes the next eligible work.
 
 ## Story coverage
 
