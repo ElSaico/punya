@@ -35,7 +35,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 - [x] 1.5 T-05 Theme, fonts and primitives. Owner: agent. Blockers: T-04.
   - **Scope:** hue tokens; self-hosted `@font-face`; Panel, Tile, Divider, Button, TextInput and Badge, as approved.
   - **Check:** story tests for every scenario of V1-10-01, V1-10-02 and V1-10-03.
-- [ ] 1.6 T-06 Estimates and Data Age. Owner: agent. Blockers: T-05.
+- [x] 1.6 T-06 Estimates and Data Age. Owner: agent. Blockers: T-05.
   - **Scope:** `Estimate` and `DataAge`, with its tooltip.
   - **Check:** story tests for every scenario of V1-10-04 and V1-10-05.
 - [ ] 1.7 T-07 Opportunity table. Owner: agent. Blockers: T-06.
@@ -125,6 +125,20 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Limits:**
     - The `Identity` story still imports its own copies of `fonts.css` and `tokens.css`, which is harmless now that `theme.css` loads them globally.
     - Font requests are checked through the Performance API in one story; a page-wide check belongs with the pages in tickets 11 to 13.
+- T-06, 11 December 2026: the gates ran on `70a099d`, with `pnpm typecheck` failing on an untyped tuple in the Data Age story. Result: failed. The fix is `b5ef3d9`, on which every gate in `openspec/casd.toml` ran (same environment as T-03). Result: passed.
+  - **Web suite:** 30 tests.
+  - **V1-10-04:**
+    - `Values/Estimate` "Equal bounds" shows `~120`, and "Range" shows `~80–120` in Telegrama;
+    - unit tests of `formatEstimate` cover equal bounds, ranges, bounds that round alike, and thousands.
+  - **V1-10-05:**
+    - **"Tooltip from the keyboard":** Tab focuses the Data Age, a tooltip opens and describes it, and the tooltip lists Origin market 25M, Destination market 2H 14M and System 50M. Escape closes it, with focus kept.
+    - **"Tooltip on hover":** it opens on hover and closes on leaving.
+    - **"Previous Cycle":** the Data Age carries the "Prev. Cycle" mark, and so does the older input's line in the tooltip but not the newer one's.
+  - **Mutation checks,** on the uncommitted tree, each restored afterwards:
+    - removing the Escape handler failed "Tooltip from the keyboard";
+    - dropping the `~` from single values failed "Equal bounds" and two unit tests;
+    - removing the per-input mark failed "Previous Cycle".
+  - **Input names:** the tooltip turns the domain's camelCase input keys into sentence case, such as `originMarket` into "Origin market". Friendlier names, if wanted, are a later change.
 
 ## Story coverage
 
