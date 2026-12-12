@@ -10,7 +10,9 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"typecheck": "pnpm -r --no-bail typecheck",
-		"test": "pnpm -r --no-bail test"
+		"test": "pnpm run test:packages; status=$?; pnpm run test:web && exit $status",
+		"test:packages": "pnpm -r --no-bail --no-sort --filter '!@punya/web' test",
+		"test:web": "pnpm --filter @punya/web test"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

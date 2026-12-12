@@ -29,7 +29,7 @@ T-02 found the cause, and the developer chose this fix on 12 December 2026.
 
 - **The cause:** the db, api and listener suites start PostGIS containers. Each start or stop changes the host's network interfaces. Chromium then cancels every request still in progress, including requests to localhost, with `ERR_NETWORK_CHANGED`. Story frames whose start-up modules are in flight at that moment fail.
 - **The fix:** the root `test` script runs in two steps.
-  1. Every package except `@punya/web` runs in parallel with `pnpm -r --no-bail --filter '!@punya/web' test`, as now.
+  1. Every package except `@punya/web` runs in parallel with `pnpm -r --no-bail --no-sort --filter '!@punya/web' test`. `--no-sort` is needed because, without it, pnpm skips the suites of a failed package's dependents: a failing domain test stopped db, api, listener and web, under the old script too.
   2. Then `pnpm --filter @punya/web test` runs on its own.
 
   The second step runs even when the first fails. `pnpm test` exits with a failure when either step fails. CI runs `pnpm test`, so it gets the same order. The cost is the web suite's run time, about 6 to 10 seconds, added to the gate.
