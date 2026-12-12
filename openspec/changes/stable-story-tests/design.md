@@ -23,6 +23,22 @@ The capture is temporary and stays out of the committed configuration, unless th
 
 **Alternative:** try likely fixes one by one, such as pre-bundling dependencies, raising timeouts or warming the module graph. Each try costs a 40-run series of about 65 minutes, and a clean series would not say why.
 
+### Run the browser suite apart from the container suites
+
+T-02 found the cause, and the developer chose this fix on 12 December 2026.
+
+- **The cause:** the db, api and listener suites start PostGIS containers. Each start or stop changes the host's network interfaces. Chromium then cancels every request still in progress, including requests to localhost, with `ERR_NETWORK_CHANGED`. Story frames whose start-up modules are in flight at that moment fail.
+- **The fix:** the root `test` script runs in two steps.
+  1. Every package except `@punya/web` runs in parallel with `pnpm -r --no-bail --filter '!@punya/web' test`, as now.
+  2. Then `pnpm --filter @punya/web test` runs on its own.
+
+  The second step runs even when the first fails. `pnpm test` exits with a failure when either step fails. CI runs `pnpm test`, so it gets the same order. The cost is the web suite's run time, about 6 to 10 seconds, added to the gate.
+
+- **Alternatives considered:**
+  - Containers on Docker's host network, so no interfaces change. Rejected: each container would need its own Postgres port, since the suites run in parallel, and it ties the tests to Linux.
+  - One container per suite. Rejected: it reduces the network changes but does not remove them.
+  - A Chromium switch to ignore network changes. None was found in the pinned headless shell.
+
 ### Fix only the cause
 
 The fix changes whatever the diagnosis shows: the test configuration, a pinned version, or a workaround in this project's configuration with an upstream bug report linked. The developer has ruled out two fixes that would only hide the cause: running the packages one at a time, and retrying a failed frame.
@@ -31,7 +47,7 @@ If the cause lies upstream and no workaround within the project's configuration 
 
 ### Measure with the agreed series
 
-The acceptance check is 40 consecutive full `pnpm test` runs on one unchanged commit, with every log kept. Any run that fails counts against it, whatever the reason. The developer's Storybook dev server is stopped during the series, as OPS-02's new scenario assumes.
+The acceptance check is 40 consecutive full `pnpm test` runs on one unchanged commit, with every log kept. A story-frame start-up failure in any run resets the count. A failure of another kind, such as the db worker's SIGSEGV seen in T-02, is recorded but does not reset the count. The developer moved that crash to a separate change. The developer's Storybook dev server is stopped during the series, as OPS-02's new scenario assumes.
 
 ## Risks
 

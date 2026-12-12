@@ -1,6 +1,6 @@
 ## 1. Stable story tests
 
-Owner: agent, with the developer owning T-01. Claim: none.
+Owner: agent, with the developer owning T-01. Claim: none. The db worker's SIGSEGV seen in T-02 belongs to a separate change.
 
 Series run the full `pnpm test` from the project root on the developer's machine, keeping every run's log, with the developer's Storybook dev server stopped.
 
@@ -15,10 +15,10 @@ Series run the full `pnpm test` from the project root on the developer's machine
   - **Check:** the evidence names the failing request or step and why it fails, and says whether the Storybook server or load plays a part.
   - **If the cause cannot be found:** record what was ruled out, and take the change back to the developer.
 - [ ] 1.3 T-03 Fix the cause. Owner: agent. Blockers: T-02.
-  - **Scope:** the smallest root-cause fix the diagnosis supports. If it needs an upstream report or a change to a pinned version, the developer authorizes it first.
+  - **Scope:** the root `test` script runs the browser suite after the other packages' suites, as `design.md` describes.
   - **Check:**
-    - a reproduction of the cause fails before the fix and passes after it, kept as a regression check where the test tooling allows;
-    - 40 consecutive full `pnpm test` runs on the fix commit pass, with every log kept;
+    - a deliberately failing test in one of the other packages, and then one in a web story, each make `pnpm test` exit with a failure, while every suite still runs; both are then removed;
+    - 40 consecutive full `pnpm test` runs on the fix commit have no story-frame start-up failure, with every log kept. Before the fix, 4 of 20 runs had one. Other failures are recorded without resetting the count;
     - every gate in `openspec/casd.toml` passes on that commit.
 
 ## Evidence
