@@ -41,7 +41,7 @@ T-02 found the cause, and the developer chose this fix on 12 December 2026.
 
 ### Fix only the cause
 
-The fix changes whatever the diagnosis shows: the test configuration, a pinned version, or a workaround in this project's configuration with an upstream bug report linked. The developer has ruled out two fixes that would only hide the cause: running the packages one at a time, and retrying a failed frame.
+The fix changes whatever the diagnosis shows: the test configuration, a pinned version, or a workaround in this project's configuration with an upstream bug report linked. The developer has ruled out two fixes that would only hide the cause: running every package one at a time, and retrying a failed frame. The chosen fix keeps the other packages in parallel and separates only the browser suite, the one the network changes harm.
 
 If the cause lies upstream and no workaround within the project's configuration exists, the change returns to the developer before going further.
 
