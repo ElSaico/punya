@@ -24,7 +24,7 @@ Series run the full `pnpm test` from the project root on the developer's machine
 ## Evidence
 
 - T-01, 12 December 2026: the developer stopped their Storybook dev server and said so in the working conversation. `ss -ltn` showed nothing listening on 6006. Result: passed.
-- T-02, 12 December 2026, on `1625042` (developer's machine: Linux 7.3.7 CachyOS, Node 26, Docker running, Storybook server stopped). Logs are kept in the session scratchpad.
+- T-02, 12 December 2026, on `1625042` (developer's machine: Linux 7.3.7 CachyOS, Node 26, Docker running, Storybook server stopped). The logs were kept in the session scratchpad, which was lost when a system error made the disk read-only, so only the findings below remain.
   - **Baseline without Storybook:** 20 full `pnpm test` runs. Result: failed, 16 passed and 4 failed.
     - Runs 3, 9 and 16: story frames could not fetch Storybook's `setup-file-with-project-annotations.js`.
     - Run 6: a different failure. The `db` package's Vitest worker exited with SIGSEGV in `systems-within.test.ts`.
@@ -40,6 +40,9 @@ Series run the full `pnpm test` from the project root on the developer's machine
   - **Reproduction:** web-only runs alongside a loop of container starts passed 5 of 5. The frames' start-up lasts about a second, so a single loop rarely hits it. The causal link rests on the network log.
   - **The pinned Chromium build** (headless shell 1255) shows no switch that turns off its reaction to network changes.
   - Result: passed. The cause is identified, and the fix needs a decision by the developer.
+- T-03, 12 December 2026, on `17e2bcd` (same environment as T-02):
+  - **Deliberate failures:** each made `pnpm test` exit with 1, while every suite ran. A failing domain test ran db, api, listener and web too, once `--no-sort` was added. A failing web story ran every other package first. Result: passed.
+  - **The first 40-run series** finished, but a system error made the disk read-only before its results were written, and the scratchpad holding them was lost. Result: untested. The series is run again.
 
 ## Story coverage
 
