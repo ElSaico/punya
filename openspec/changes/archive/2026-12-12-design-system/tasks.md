@@ -1,6 +1,6 @@
 ## 1. Design system
 
-Source [ticket 10](../../../.scratch/v1/issues/10-design-system-storybook.md). Original status `ready-for-agent`. Original dependencies 01. Owner: agent, with the developer owning T-02 and T-04. Claim: none.
+Source [ticket 10](../../../../.scratch/v1/issues/10-design-system-storybook.md). Original status `ready-for-agent`. Original dependencies 01. Owner: agent, with the developer owning T-02 and T-04. Claim: none.
 
 Story checks run as Storybook interaction tests in headless Chromium through `pnpm test`, on the task's candidate commit.
 
@@ -239,4 +239,4 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 
 ## Story coverage
 
-Original story IDs: 27, 56. [Story wording and remaining scope](../../adoption/stories.md). Story 56's header placement belongs to commander-setup (ticket 11).
+Original story IDs: 27, 56. [Story wording and remaining scope](../../../adoption/stories.md). Story 56's header placement belongs to commander-setup (ticket 11).

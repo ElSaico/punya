@@ -168,7 +168,7 @@ Execution owner: [active task list](../changes/archive/2026-12-10-route-opportun
 
 Source [ticket 10](../../.scratch/v1/issues/10-design-system-storybook.md). Original status `ready-for-agent`. Original dependencies 01.
 
-Execution owner: [active task list](../changes/design-system/tasks.md). Agent-eligible only after hold and blockers clear.
+Execution owner: [active task list](../changes/archive/2026-12-12-design-system/tasks.md). Agent-eligible only after hold and blockers clear.
 
 ### Source criteria
 

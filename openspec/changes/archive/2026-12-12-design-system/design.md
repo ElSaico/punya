@@ -76,4 +76,4 @@ No runtime trust boundary changes: the site requests no third-party fonts or ima
 
 The hold is lifted, and dependency 01 is resolved.
 
-Source [ticket 10](../../../.scratch/v1/issues/10-design-system-storybook.md).
+Source [ticket 10](../../../../.scratch/v1/issues/10-design-system-storybook.md).
