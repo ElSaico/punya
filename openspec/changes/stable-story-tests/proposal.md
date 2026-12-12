@@ -54,3 +54,7 @@ Standard: the change adds a scenario to OPS-02 in a known capability. It has no 
 
 - **The root cause.** It is unknown, and the diagnosis may show it lies upstream in Vitest, Storybook's Vitest addon or Vite. If no fix within this project's configuration exists, the developer decides between a pinned workaround, waiting for upstream, or reopening the fix kinds.
 - **CI.** It has not been checked whether CI shows the same failure. Pushing to check needs the developer's authorization at the time.
+
+## Approval · 12 December 2026
+
+The developer approved OPS-02's modified requirement and its new scenario, the design and tasks T-01 to T-03 in the working conversation, after reviewing revision `f8832df`. The fix is limited to the root cause, and the acceptance check is 40 consecutive clean full `pnpm test` runs.

@@ -4,7 +4,7 @@ Owner: agent, with the developer owning T-01. Claim: none.
 
 Series run the full `pnpm test` from the project root on the developer's machine, keeping every run's log, with the developer's Storybook dev server stopped.
 
-- [ ] 1.1 T-01 Stop the Storybook dev server. Owner: developer. Blockers: none.
+- [x] 1.1 T-01 Stop the Storybook dev server. Owner: developer. Blockers: none.
   - **Scope:** stop the `pnpm --filter @punya/web storybook` server on port 6006 for the length of the experiments, and say when it is down.
   - **Check:** nothing listens on 6006.
 - [ ] 1.2 T-02 Baseline without Storybook, and diagnosis. Owner: agent. Blockers: T-01.
@@ -22,6 +22,8 @@ Series run the full `pnpm test` from the project root on the developer's machine
     - every gate in `openspec/casd.toml` passes on that commit.
 
 ## Evidence
+
+- T-01, 12 December 2026: the developer stopped their Storybook dev server and said so in the working conversation. `ss -ltn` showed nothing listening on 6006. Result: passed.
 
 ## Story coverage
 
