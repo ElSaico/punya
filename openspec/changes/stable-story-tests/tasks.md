@@ -7,7 +7,7 @@ Series run the full `pnpm test` from the project root on the developer's machine
 - [x] 1.1 T-01 Stop the Storybook dev server. Owner: developer. Blockers: none.
   - **Scope:** stop the `pnpm --filter @punya/web storybook` server on port 6006 for the length of the experiments, and say when it is down.
   - **Check:** nothing listens on 6006.
-- [ ] 1.2 T-02 Baseline without Storybook, and diagnosis. Owner: agent. Blockers: T-01.
+- [x] 1.2 T-02 Baseline without Storybook, and diagnosis. Owner: agent. Blockers: T-01.
   - **Scope:**
     - run 20 full `pnpm test` runs on the approved commit without the Storybook server, to see whether it plays a part;
     - capture the browser console, failed requests and server timing during failed runs, as `design.md` describes;
@@ -24,6 +24,22 @@ Series run the full `pnpm test` from the project root on the developer's machine
 ## Evidence
 
 - T-01, 12 December 2026: the developer stopped their Storybook dev server and said so in the working conversation. `ss -ltn` showed nothing listening on 6006. Result: passed.
+- T-02, 12 December 2026, on `1625042` (developer's machine: Linux 7.3.7 CachyOS, Node 26, Docker running, Storybook server stopped). Logs are kept in the session scratchpad.
+  - **Baseline without Storybook:** 20 full `pnpm test` runs. Result: failed, 16 passed and 4 failed.
+    - Runs 3, 9 and 16: story frames could not fetch Storybook's `setup-file-with-project-annotations.js`.
+    - Run 6: a different failure. The `db` package's Vitest worker exited with SIGSEGV in `systems-within.test.ts`.
+    - **Conclusion:** the Storybook dev server plays no part.
+  - **Server-side capture:** a temporary Vite plugin logged every request, watcher event and reload. Result: in a failing run, every request was answered 200 or 304. Nothing was aborted, and the server logged no watcher event and no reload. Every dependency of the setup module was requested.
+  - **Browser-side capture:** Chromium's network log (`--log-net-log`), with a passing run kept for comparison.
+    - In the failing run, 17 module requests to `localhost:23315` ended with `ERR_NETWORK_CHANGED`, at the same millisecond as a `NETWORK_IP_ADDRESSES_CHANGED` event.
+    - The passing run has no `ERR_NETWORK_CHANGED`.
+    - Both runs show address-change events every few seconds while the suites run.
+  - **What changes the addresses:** db, api and listener start throwaway PostGIS containers through `packages/db/src/testing.ts`, in parallel with the web suite. `ip monitor` shows each container start or stop adding or removing a `veth` interface and switching `docker0` up or down.
+  - **The cause:** Chromium aborts every in-flight request, including those to localhost, when the host's network configuration changes. When a frame's start-up modules are in flight at that moment, the frame either fails to import its setup file, never becomes ready, or runs without `locators.js`, depending on which request was lost.
+  - **Why web-only runs pass:** they start no containers.
+  - **Reproduction:** web-only runs alongside a loop of container starts passed 5 of 5. The frames' start-up lasts about a second, so a single loop rarely hits it. The causal link rests on the network log.
+  - **The pinned Chromium build** (headless shell 1255) shows no switch that turns off its reaction to network changes.
+  - Result: passed. The cause is identified, and the fix needs a decision by the developer.
 
 ## Story coverage
 
