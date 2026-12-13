@@ -49,6 +49,25 @@ Approvals up to `0c0fe8e` are recorded in `proposal.md`, as reviewed at that rev
 - T-03, 12 December 2026, on `17e2bcd` (same environment as T-02):
   - **Deliberate failures:** each made `pnpm test` exit with 1, while every suite ran. A failing domain test ran db, api, listener and web too, once `--no-sort` was added. A failing web story ran every other package first. Result: passed.
   - **The first 40-run series** finished, but a system error made the disk read-only before its results were written, and the scratchpad holding them was lost. Result: untested. The series is run again.
+- T-03, 13 December 2026: the 40-run series ran again on `7663ccd`, whose code matches the fix commit `17e2bcd`, in the same environment as T-02. The developer kept other disk-heavy work off the machine, and the series stopped itself if free space fell below 8 GB. Free space never fell below 25 GB, and Docker volumes held steady at 7 to 8 from run 2 on, so the suites leak none.
+  - **Story frames:** one start-up failure, in run 15. Tile's frame never became ready after a pre-bundled Storybook dependency (`deps/plugins.BPruPOR8-BLQR9Knw.js`) failed to parse at its first character. The cached file was intact afterwards and had not been rewritten. Result: failed.
+  - **Other failures,** recorded without resetting the count, as approved:
+    - a Vitest worker exited with SIGSEGV in runs 3, 18 and 31 (api: `app.test.ts`, `site-opportunities.test.ts`, `server.test.ts`) and in runs 37 and 39 (listener: `eddn/ingest.test.ts`);
+    - testcontainers errors: in run 19 a container stopped mid-test (HTTP 409), and in runs 22 and 26 a container's health check reported "unhealthy".
+  - The other 31 runs passed.
+- **Waiver,** 13 December 2026: the developer (Bruno Marques) waived run 15's frame failure for this series in the working conversation.
+  - **Reason:** it happened while the developer was purging Docker artifacts from another project on the same machine, outside the test suite.
+  - **Scope:** run 15 is excluded from the count, and one extra run is added.
+  - **The failed result stays recorded above.**
+- T-03, 13 December 2026: the extra run, run 41, ran on `fe97c0a`. Its code matches `7663ccd`, and only files under `openspec/` differ. Result: passed.
+  - **The count:** with run 15 waived, 40 runs had no story-frame start-up failure: runs 1 to 14 and 16 to 41. Before the fix, 4 of 20 runs had one. Result: passed under the waiver.
+- T-03, 13 December 2026: every gate in `openspec/casd.toml` ran on `fe97c0a` (same environment).
+  - **Passed:** install, lint, typecheck and `openspec validate --all --strict` (16 items).
+  - **`pnpm test` failed in the container suites:**
+    - domain 175, db 2 and web 35 passed, with no frame failure;
+    - api: `app.test.ts` failed when its PostGIS container stopped mid-test (HTTP 409), and 53 tests passed with 14 skipped;
+    - listener: `eddn/ingest.test.ts` failed when a container's health check reported "unhealthy", and 35 tests passed with 14 skipped.
+  - Result: failed. These are the container-suite failures the developer moved to a separate change, but they leave T-03's gate check unmet until the developer decides.
 
 ## Story coverage
 
