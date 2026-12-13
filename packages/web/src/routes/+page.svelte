@@ -5,7 +5,7 @@
 
 <main>
 	<Wordmark tagline="Powerplay opportunities" />
-	<CommanderPanel />
+	<div id="commander"><CommanderPanel /></div>
 </main>
 
 <style>

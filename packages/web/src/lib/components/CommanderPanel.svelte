@@ -99,6 +99,9 @@
 	<div class="panel">
 		<fieldset class="powers">
 			<legend class="label">Pledged Power</legend>
+			{#if settings.pledgedPower === undefined}
+				<p class="prompt">Pick the Power you are pledged to. Punya finds Merit for that Power.</p>
+			{/if}
 			<div class="power-list">
 				{#each POWERS as power (power)}
 					<Button
@@ -170,6 +173,10 @@
 		letter-spacing: var(--tracking-caps);
 		text-transform: uppercase;
 		color: var(--color-text-muted);
+	}
+	.prompt {
+		margin: 0 0 0.75rem;
+		color: var(--color-text-strong);
 	}
 	.power-list {
 		display: grid;

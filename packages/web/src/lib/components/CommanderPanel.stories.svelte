@@ -89,6 +89,16 @@
 </Story>
 
 <Story
+	name="An unpledged visitor is asked for a Power"
+	args={{ store: storeWith({}), api: fakeApi(), newId: counter() }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText(/^Pick the Power you are pledged to/)).toBeVisible();
+		await click(canvas.getByRole('button', { name: 'Jerome Archer' }));
+		await expect(canvas.queryByText(/^Pick the Power you are pledged to/)).toBeNull();
+	}}
+/>
+
+<Story
 	name="Autocomplete suggests stored systems"
 	args={{ store: EMPTY, api: fakeApi(), newId: counter() }}
 	play={async ({ canvas }) => {

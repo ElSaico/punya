@@ -46,3 +46,9 @@ export async function upload(input: HTMLElement, files: File[]): Promise<void> {
 	if (underVitest) await (await realEvents()).upload(input, files);
 	else await storybookEvents.upload(input, files);
 }
+
+/** Picks the option labelled `label` in a `<select>`. */
+export async function selectOption(select: HTMLElement, label: string): Promise<void> {
+	if (underVitest) await (await realEvents()).selectOptions(select, label);
+	else await storybookEvents.selectOptions(select, label);
+}

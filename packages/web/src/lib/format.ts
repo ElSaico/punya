@@ -35,3 +35,13 @@ export function inputLabel(input: string): string {
 	const words = input.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
 	return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+/** Time left as a readout: `6D 04:12:09`, or `04:12:09` within the last day. */
+export function formatCountdown(leftMs: number): string {
+	const seconds = Math.max(0, Math.floor(leftMs / 1000));
+	const days = Math.floor(seconds / 86_400);
+	const clock = [Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
+		.map((part) => String(part).padStart(2, '0'))
+		.join(':');
+	return days > 0 ? `${days}D ${clock}` : clock;
+}

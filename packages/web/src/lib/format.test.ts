@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAge, formatEstimate, inputLabel, isoDuration } from './format.ts';
+import { formatAge, formatCountdown, formatEstimate, inputLabel, isoDuration } from './format.ts';
 
 describe('formatEstimate', () => {
 	it('shows equal bounds as one approximate value', () => {
@@ -37,5 +37,20 @@ describe('inputLabel', () => {
 	it('splits camel case into a sentence', () => {
 		expect(inputLabel('destinationMarket')).toBe('Destination market');
 		expect(inputLabel('system')).toBe('System');
+	});
+});
+
+describe('formatCountdown', () => {
+	const SECOND = 1000;
+	const DAY = 86_400 * SECOND;
+	it.each([
+		[6 * DAY + (4 * 3600 + 12 * 60 + 9) * SECOND, '6D 04:12:09'],
+		[DAY, '1D 00:00:00'],
+		[DAY - SECOND, '23:59:59'],
+		[1999, '00:00:01'],
+		[0, '00:00:00'],
+		[-5 * SECOND, '00:00:00']
+	])('shows %i ms as %s', (left, readout) => {
+		expect(formatCountdown(left)).toBe(readout);
 	});
 });
