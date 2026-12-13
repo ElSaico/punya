@@ -2,7 +2,8 @@ schema: spec-driven
 context: |
   This project follows CASD: read the CASD section of AGENTS.md before any work.
   Hold state: No hold. The developer (Bruno Marques) lifted the application hold on 10 December 2026.
-  Next eligible work: none until the developer decides. The container-suite failures recorded in
+  Next eligible work: commander-setup (ticket 11), specified on 13 December 2026 and awaiting the
+  developer's written scope approval. The container-suite failures recorded in
   the archived stable-story-tests tasks.md came from a faulty memory module on the developer's
   machine (confirmed by memtest86+ on 13 December 2026); with the bad page reserved, 20 full
   pnpm test runs passed, so no change is needed for them.
