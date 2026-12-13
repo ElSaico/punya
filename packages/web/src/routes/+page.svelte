@@ -1,10 +1,12 @@
 <script lang="ts">
+	import ActivityBoard from '#lib/components/ActivityBoard.svelte';
 	import CommanderPanel from '#lib/components/CommanderPanel.svelte';
 	import Wordmark from '#lib/components/Wordmark.svelte';
 </script>
 
 <main>
 	<Wordmark tagline="Powerplay opportunities" />
+	<ActivityBoard />
 	<div id="commander"><CommanderPanel /></div>
 </main>
 
