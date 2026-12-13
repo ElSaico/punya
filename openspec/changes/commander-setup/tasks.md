@@ -4,7 +4,7 @@ Source [ticket 11](../../../.scratch/v1/issues/11-home-page.md). Original status
 
 Story checks run as Storybook interaction tests in headless Chromium through `pnpm test`, and unit tests in the web package's `server` project, on the task's candidate commit.
 
-- [ ] 1.1 T-01 Settings record and store. Owner: agent. Blockers: none.
+- [x] 1.1 T-01 Settings record and store. Owner: agent. Blockers: none.
   - **Scope:** `CommanderSettings`, `parseSettings` and the runes store backed by `localStorage`, as `design.md` describes.
   - **Check:** unit tests show:
     - a valid record round-trips through `localStorage`;
@@ -51,6 +51,16 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 - 13 December 2026: the developer approved commander-setup (V1-11-01 to V1-11-05, REF-04, the design with its security note and residual risks, and tasks T-01 to T-07) in the working conversation, after reviewing revision `11e2e89`.
 
 ## Evidence
+
+- T-01, 13 December 2026: every gate in `openspec/casd.toml` ran on `2e374bd` (developer's machine: Linux 7.3.8 CachyOS, Node 26.13.0, Docker, the bad memory page reserved). Result: passed. Test counts: domain 175, db 2, api 67, listener 49, web 86.
+  - **What the 51 new unit tests in `src/lib/commander/` show:**
+    - a full record round-trips through storage, under its own key;
+    - each V1-11-01 field rule is enforced, across 18 rejected records and the per-field error messages;
+    - unknown fields are dropped;
+    - storage that is empty, not JSON, invalid or unreadable yields empty settings;
+    - invalid settings are refused, and the store keeps what it had;
+    - deleting the active Ship Profile makes the first remaining one active, and deleting the last leaves none active.
+  - **Mutation checks:** making `withoutShipProfile` leave no profile active, and making the store skip validation, each failed its test. Both changes were reverted.
 
 ## Story coverage
 
