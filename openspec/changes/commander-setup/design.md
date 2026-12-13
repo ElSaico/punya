@@ -53,12 +53,12 @@ The input follows the ARIA combobox pattern, so it works by keyboard and with sc
 
 ### API address and CORS
 
-- **The web app's API address:** `PUBLIC_API_URL`, read through SvelteKit's `$env/static/public`. Its local default is the API's development address.
+- **The web app's API address:** `PUBLIC_API_URL`, declared in `src/env.ts` with SvelteKit 3's `defineEnvVars` and imported from `$app/env/public`. It is public, read when the app starts rather than built in, and validated as an http(s) address. Its default is the API's local development address.
 - **The API's allowed origins:** a comma-separated `ALLOWED_ORIGINS` setting.
 - **Hono's built-in `cors` middleware** answers with an explicit list of allowed origins:
   - methods `GET` only;
   - `credentials` off;
-  - no extra allowed headers.
+  - `Accept` as the only allowed request header. Without a list, Hono echoes back whatever headers a preflight asks for.
 
   It never answers with `*`. With no origins configured, no cross-origin access is granted.
 
@@ -100,9 +100,10 @@ The settings parser and the gate's redirect logic get unit tests in the web pack
 - **Each hop:**
   - **The browser to Cloudflare to the API:** HTTPS to Cloudflare in production, as in the v1 plan. There is no authentication, since the API serves public data.
   - **What the browser sends:** typed system names, as a query string or path segment. The API already escapes them for SQL (REF-01) and passes unknown names to EDSM and Spansh (REF-02). No credentials or cookies are sent: CORS credentials are off.
-- **Pinned defaults, observed on `<date>`:** to be observed in T-02 on the running API, at the pinned Hono version:
-  - what the `cors` middleware sends for an allowed origin, for an origin that is not allowed, and for a preflight;
-  - that no `Access-Control-Allow-Origin` is sent when `ALLOWED_ORIGINS` is empty.
+- **Pinned defaults, observed on 13 December 2026:** Hono 4.13.23's `cors` middleware, read in its source and seen with `curl` on the running app.
+  - **Its defaults:** any origin (`*`); the methods GET, HEAD, PUT, POST, DELETE, PATCH and QUERY; and, with no allowed headers set, an echo of whatever headers a preflight asks for. It sends no credentials header unless enabled, and adds `Vary: Origin` whenever the origin is not `*`.
+  - **What this change overrides:** the origin, to the configured list; the methods, to GET; and the allowed headers, to `Accept`.
+  - **Seen on the running app:** an allowed origin is named, another origin gets no allow-origin header, and a preflight asking for POST and `Authorization` is offered only GET and `Accept`. With `ALLOWED_ORIGINS` empty, no allow-origin header is sent. The details are in T-02's evidence.
 - **Residual risks, to be accepted by the developer:**
   - **Cloudflare's cache and `Vary: Origin`:** a cached response carries the allowed-origin header of the request that filled it. With one production site origin, every cached response names that origin. A second production origin would need the cache keyed by origin, which falls to ticket 14.
   - **No rate limit:** a site the developer does not control cannot read the API's responses in its visitors' browsers, but anyone can still call the API directly. That was already true, and the v1 plan's Cloudflare rate-limiting rule (ticket 14) limits it.
