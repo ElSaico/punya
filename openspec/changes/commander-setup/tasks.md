@@ -36,7 +36,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Check:**
     - stories show each V1-11-04 scenario, the countdown with an injected clock across a Cycle tick included;
     - a unit test of the gate shows each V1-11-05 scenario.
-- [ ] 1.6 T-06 Activity tiles. Owner: agent. Blockers: T-01.
+- [x] 1.6 T-06 Activity tiles. Owner: agent. Blockers: T-01.
   - **Scope:** the tile board on the home page.
   - **Check:** stories show:
     - one tile per v1 Activity, with `operationsFor` listed for the Pledged Power;
@@ -151,3 +151,10 @@ Original story IDs: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, plus the header plac
     - a commander with a stored Power stayed on `/about`, which shows the gate waits for stored settings;
     - both showed the header, with no page errors.
   - **Lint:** the project's `svelte/no-navigation-without-resolve` rule required the header's links and the gate's `goto` to go through `resolve()` from `$app/paths`.
+- T-06, 13 December 2026: every gate in `openspec/casd.toml` ran on `ce8c61f` (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 141.
+  - **What the three new stories in `ActivityBoard.stories.svelte` show:**
+    - tiles for the Pledged Power: one tile per v1 Activity, each titled with `ACTIVITY_NAMES` and listing `operationsFor` that Activity and Power. Every tile is disabled, Tab does not reach them, and the pointer shows `not-allowed`;
+    - tiles follow the Pledged Power: switching from Archon Delaine, the one Power for whom Bounty Hunting undermines no one, to Denton Patreus changes the listed Operations to the new Power's;
+    - no board appears before a Power is picked.
+  - **Mutation check,** reverted afterwards: leaving the tiles enabled failed the first story.
+  - **On the dev server:** a full-page screenshot at 1280 × 900, with stored settings, shows the header, the tile board and the panel together. It was taken only to check the layout, and is not kept.
