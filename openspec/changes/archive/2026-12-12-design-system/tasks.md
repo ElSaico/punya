@@ -237,6 +237,13 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 
   **The condition:** the widened waiver above. Fixing the failures of test frames to start becomes the next eligible work.
 
+## Later findings
+
+Added 13 December 2026, at the developer's request. The records above are unchanged.
+
+- **The test frames that failed to start:** the waivers above did not know their cause. [stable-story-tests](../2026-12-13-stable-story-tests/tasks.md) found it from Chromium's network log. The db, api and listener suites start PostGIS containers. Each container start or stop changes the host's network interfaces, and Chromium cancels every in-flight request with `ERR_NETWORK_CHANGED`, so story frames that were starting up failed. That change fixed it by running the browser suite after the other suites.
+- **A faulty memory module:** the developer's machine had one during this period, confirmed by memtest86+ on 13 December 2026 as the same bit failing at the same address. It is not shown to have caused any failure recorded here, but it may have contributed. The bad page is now reserved, and after that 20 full `pnpm test` runs passed.
+
 ## Story coverage
 
 Original story IDs: 27, 56. [Story wording and remaining scope](../../../adoption/stories.md). Story 56's header placement belongs to commander-setup (ticket 11).

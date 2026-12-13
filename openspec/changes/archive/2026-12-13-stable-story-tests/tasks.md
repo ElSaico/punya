@@ -82,6 +82,16 @@ Approvals up to `0c0fe8e` are recorded in `proposal.md`, as reviewed at that rev
 
   **Conditions:** the two waivers above.
 
+## Later findings
+
+Added 13 December 2026, at the developer's request. The records above are unchanged.
+
+- **The confirmed cause:** a faulty memory module on the developer's machine. memtest86+ found the same bit failing at the same address, with XMP off.
+  - **What it explains:** the kernel log showed segfaults at addresses with a single wrong high bit, in Postgres, `pg_isready` and other programs. Btrfs found checksum errors on data written while the module was faulty.
+  - **The waived failures:** the container-suite failures, which were waived as I/O interference, came from it. The workers' SIGSEGV crashes and the PostGIS containers that stopped or reported "unhealthy" match the crashes in the kernel log. Run 15's frame failure, a cached module that failed to parse at its first character although the file on disk was intact, also fits memory corruption better than the Docker purge it was attributed to.
+- **After the fix:** with the bad page reserved through `memmap=4K$0x19d834000`, and node_modules, the caches, Chromium and the PostGIS image refreshed, 20 full `pnpm test` runs passed on `8f3600b`. They had no worker crashes, no container failures and no story-frame failures.
+- **What stands:** this change's fix rests on Chromium's network log, which shows requests cancelled by `ERR_NETWORK_CHANGED` at the moment of a network change, so it stands independently.
+
 ## Story coverage
 
 None: this change fixes the test tooling, from the evidence in the [archived design-system tasks](../2026-12-12-design-system/tasks.md).
