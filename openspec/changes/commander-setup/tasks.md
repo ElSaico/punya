@@ -31,7 +31,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
   - **Check:** stories show:
     - each V1-11-02 scenario: the round trip, a cancelled import, and an invalid file, both non-JSON and an invalid record;
     - a file over 64 KB is rejected.
-- [ ] 1.5 T-05 Header strip and the unpledged gate. Owner: agent. Blockers: T-01.
+- [x] 1.5 T-05 Header strip and the unpledged gate. Owner: agent. Blockers: T-01.
   - **Scope:** the header in the root layout, with the Power switcher, insignia and accent, the countdown and the "not set" prompts; the redirect to home without a Pledged Power.
   - **Check:**
     - stories show each V1-11-04 scenario, the countdown with an injected clock across a Cycle tick included;
@@ -136,3 +136,18 @@ Original story IDs: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, plus the header plac
     - after clearing storage and reloading, importing that file and confirming restored it, with no console errors.
 
     Controls pressed before the page has hydrated do nothing; the script waits for hydration first.
+- T-05, 13 December 2026: every gate in `openspec/casd.toml` ran on `2d2fdee` (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 138.
+  - **What the four new stories in `HeaderStrip.stories.svelte` show:**
+    - the commander's context: the Power is selected in the header's switcher, with its insignia; the header's border takes the Power's colour token; the Reference System and the active ship's name appear; with an injected clock, the countdown reads `6D 04:12:09` and its `datetime` is the tick;
+    - the countdown passes the tick: from two seconds before, moving the clock one second past the tick turns it to `6D 23:59:59`, counting down to the following tick;
+    - switching Power from the header saves the new Power, and the insignia and accent follow it;
+    - incomplete settings: no Power selected and no insignia; the Reference System and ship each say "Not set", with links to `/#commander`.
+  - **A new panel story** shows the home page asking an unpledged visitor to pick a Power, and the prompt going once one is picked.
+  - **Unit tests:**
+    - seven for the gate: an unpledged visitor on three other paths goes home and stays on home; a pledged commander opens home and two other paths;
+    - six for the countdown readout.
+  - **On the dev server,** with a headless Chromium script kept outside the repository, at `/about`, the not-found page, which the root layout also wraps:
+    - an unpledged visitor was taken to `/`;
+    - a commander with a stored Power stayed on `/about`, which shows the gate waits for stored settings;
+    - both showed the header, with no page errors.
+  - **Lint:** the project's `svelte/no-navigation-without-resolve` rule required the header's links and the gate's `goto` to go through `resolve()` from `$app/paths`.
