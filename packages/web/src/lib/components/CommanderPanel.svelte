@@ -1,6 +1,7 @@
 <!--
 	The Commander panel (V1-11-01): Pledged Power, Reference System, rank and Ship Profiles, kept in
-	the commander's store. A field saves as soon as it holds a valid value.
+	the commander's store. A field saves as soon as it holds a valid value. The settings can be
+	exported and imported (V1-11-02).
 -->
 <script lang="ts">
 	import { POWERS, type Power } from '@punya/domain';
@@ -21,6 +22,7 @@
 	import Insignia from './Insignia.svelte';
 	import Panel from './Panel.svelte';
 	import ReferenceSystemInput from './ReferenceSystemInput.svelte';
+	import SettingsTransfer from './SettingsTransfer.svelte';
 	import ShipProfileEditor from './ShipProfileEditor.svelte';
 	import TextInput from './TextInput.svelte';
 
@@ -144,6 +146,8 @@
 			{/each}
 			<div><Button onclick={addShipProfile}>Add ship</Button></div>
 		</section>
+
+		<SettingsTransfer {store} />
 	</div>
 </Panel>
 

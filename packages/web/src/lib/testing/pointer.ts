@@ -40,3 +40,9 @@ export async function click(element: Element): Promise<void> {
 	if (underVitest) await (await realEvents()).click(element);
 	else await storybookEvents.click(element);
 }
+
+/** Chooses `files` in a file input, as picking them in the browser's dialog does. */
+export async function upload(input: HTMLElement, files: File[]): Promise<void> {
+	if (underVitest) await (await realEvents()).upload(input, files);
+	else await storybookEvents.upload(input, files);
+}
