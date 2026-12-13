@@ -158,3 +158,23 @@ Original story IDs: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, plus the header plac
     - no board appears before a Power is picked.
   - **Mutation check,** reverted afterwards: leaving the tiles enabled failed the first story.
   - **On the dev server:** a full-page screenshot at 1280 × 900, with stored settings, shows the header, the tile board and the panel together. It was taken only to check the layout, and is not kept.
+- T-07 review, round 1, 13 December 2026: the developer reviewed the home page in Storybook and listed four changes in the working conversation:
+  1. the default Euro Caps size is too small, compared with most of the game's text;
+  2. the Commander panel's header does not look like anything in the game;
+  3. the numeric fields look too large on desktop;
+  4. the "Tiles follow the Pledged Power" story is broken.
+- **Changes made,** in `229e788`:
+  - **Type:** `--text-label` goes from 0.875rem to 1.125rem, near the game's Euro Caps labels at 1080p in the reference screenshots. `--text-heading` goes from 1.125rem to 1.375rem, to stay above labels. Field error messages, which are in Sintony, now use `--text-small`.
+  - **Panel titles:** the raised header strip is replaced by accent capitals at heading size over an accent rule, inside the frame and with no fill, like the game's "Service Tariff" title (`…183913`).
+  - **Identity page:** its type scale and sample panel are updated to match, and `docs/design/visual-identity.md` records both revisions. Under V1-10-09 these are departures from the approved Identity page, for the developer's approval.
+  - **Numeric fields:** TextInput takes an optional `width`. Rank, cargo capacity and jump range are 7rem wide, and their rows wrap instead of stretching.
+  - **The broken story:** confirmed in the Storybook UI. Its first run passed, but a second visit started from the store the first run had switched to Denton Patreus, and failed. Storybook keeps story modules loaded between visits, and five story files kept stores, storage, clocks or fake APIs at module level. Each file now resets them in a `beforeEach`, through a shared `storeWith` helper.
+  - **Escape in the cancelled-import story:** in the Storybook UI, a synthetic Escape does not close a modal `<dialog>`, so the story failed there on every run. That step now runs only with real key presses, as the hover checks already do, and still runs in `pnpm test`.
+- **Evidence for round 1:**
+  - **Storybook UI:** each of the 24 stories under "Commander" was loaded in the UI and run three times without a reload, through the Interactions panel's Rerun button, with a headless Chromium script kept outside the repository. All 24 passed all three runs. As a control, with the board stories' reset disabled, "Tiles follow the Pledged Power" went PASS, FAIL, FAIL; with the reset restored, PASS three times.
+  - **Home page:** a full-page dev-server screenshot at 1280 × 900 showed the new panel title, larger labels and narrower numeric fields. It is not kept.
+  - **Gates, first run on `229e788`. Result: failed.**
+    - Every gate passed except `pnpm test`, in the web package: all 11 story files failed to import Storybook's setup module (`setup-file-with-project-annotations.js`) with "Failed to fetch dynamically imported module", so no story ran.
+    - The run followed the shutdown of a Storybook dev server started for the checks above.
+    - Cause unconfirmed. A second attempt, starting Storybook, loading a story, stopping it and then running the web tests, passed all 141 tests and did not reproduce it.
+  - **Gates, second run on `229e788`** (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 141.
