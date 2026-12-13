@@ -20,7 +20,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - API tests: an allowed origin is named in the response; another origin is granted nothing; preflights refuse credentials and methods other than GET; an empty setting grants nothing.
     - The security note's pinned defaults are observed on the running API and recorded.
     - Stories with a mocked API: suggestions appear for a prefix; choosing one saves the resolved system; an unknown name and an unreachable API each show their message and keep the previous value; the combobox works by keyboard.
-- [ ] 1.3 T-03 Commander panel. Owner: agent. Blockers: T-01, T-02.
+- [x] 1.3 T-03 Commander panel. Owner: agent. Blockers: T-01, T-02.
   - **Scope:** the Power picker, rank input and Ship Profile editor on the home page, with the Reference System input.
   - **Check:** stories show:
     - each V1-11-01 scenario, including a reload restoring every setting;
@@ -102,3 +102,22 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 ## Story coverage
 
 Original story IDs: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, plus the header placement of 56 from design-system. [Story wording and remaining scope](../../adoption/stories.md). Story 7's presentation of rank-dependent ranges belongs to activity-search-interface (ticket 12).
+
+- T-03, 13 December 2026: every gate in `openspec/casd.toml` ran on `c495316` (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 110.
+  - **What the six new stories in `CommanderPanel.stories.svelte` show,** with real pointer and keyboard input:
+    - settings survive a reload: a Power, a Reference System, a rank and two Ship Profiles with the second active come back from storage in a fresh store and panel, including a decimal jump range of 28.5;
+    - autocomplete suggests stored systems, and choosing one saves it;
+    - an unknown system shows its message, and the saved one stays;
+    - rank cleared is saved as unset, and absent from the stored record;
+    - a negative cargo capacity, a jump range of 0 or below, a fractional rank and a blank name each show their message next to the field, are marked invalid and are not saved;
+    - deleting the active Ship Profile makes the first remaining one active.
+  - **Unit tests:** four for the field draft, and one showing that the store reads storage connected after it was created.
+  - **A bug found and fixed while writing them:** each valid keystroke saves, and the field then re-read the saved value, so typing 28.5 saved 28 at "28." and became 285. The field now keeps typed text while the saved value is the one it produced. Making the draft always show the saved value failed two draft tests and the invalid-values story; the change was then reverted.
+  - **Consequence of the design's choice to save valid fields at once:** typing 2.5 as a rank saves 2 on the way. 2 is then the last valid value, so the field reports 2.5 as invalid and keeps 2.
+  - **On the dev server,** served locally from `c495316`'s tree:
+    - the home page renders on the server with the panel and empty settings, and logs no errors;
+    - in headless Chromium, settings put in `localStorage` appear after a reload, and editing the rank writes it back, with no console errors.
+
+    This check used a script kept outside the repository.
+
+  - **Accessibility fix:** the Insignia inside each Power button is hidden from assistive technology, so the button is announced by the Power's name alone.
