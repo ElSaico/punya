@@ -62,7 +62,3 @@ T-02 found the cause: the container suites' network changes make Chromium cancel
 ## Approval · 12 December 2026
 
 The developer approved OPS-02's modified requirement and its new scenario, the design and tasks T-01 to T-03 in the working conversation, after reviewing revision `f8832df`. The fix is limited to the root cause, and the acceptance check is 40 consecutive clean full `pnpm test` runs.
-
-## Approval · 12 December 2026, after T-02
-
-The developer re-approved the revised OPS-02, design and T-03 in the working conversation, after reviewing revision `0c0fe8e`. The browser suite runs after the other packages' suites, and the db worker's SIGSEGV moves to a separate change.

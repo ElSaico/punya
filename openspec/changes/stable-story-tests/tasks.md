@@ -21,6 +21,12 @@ Series run the full `pnpm test` from the project root on the developer's machine
     - 40 consecutive full `pnpm test` runs on the fix commit have no story-frame start-up failure, with every log kept. Before the fix, 4 of 20 runs had one. Other failures are recorded without resetting the count;
     - every gate in `openspec/casd.toml` passes on that commit.
 
+## Approvals
+
+Approvals up to `0c0fe8e` are recorded in `proposal.md`, as reviewed at that revision. From kit 0.4.2 on, they are recorded here.
+
+- 12 December 2026, after T-02: the developer re-approved the revised OPS-02, design and T-03 in the working conversation, after reviewing revision `0c0fe8e`. The browser suite runs after the other packages' suites, and the db worker's SIGSEGV moves to a separate change. This record was first written in `proposal.md` (`d7b6111`) and moved here with the kit 0.4.3 update.
+
 ## Evidence
 
 - T-01, 12 December 2026: the developer stopped their Storybook dev server and said so in the working conversation. `ss -ltn` showed nothing listening on 6006. Result: passed.
