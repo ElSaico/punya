@@ -26,7 +26,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - each V1-11-01 scenario, including a reload restoring every setting;
     - per-field validation messages;
     - rank left blank saved as unset.
-- [ ] 1.4 T-04 Import and export. Owner: agent. Blockers: T-01, T-03.
+- [x] 1.4 T-04 Import and export. Owner: agent. Blockers: T-01, T-03.
   - **Scope:** export to a JSON file; import with a confirmation; rejection of invalid or oversized files.
   - **Check:** stories show:
     - each V1-11-02 scenario: the round trip, a cancelled import, and an invalid file, both non-JSON and an invalid record;
@@ -121,3 +121,18 @@ Original story IDs: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, plus the header plac
     This check used a script kept outside the repository.
 
   - **Accessibility fix:** the Insignia inside each Power button is hidden from assistive technology, so the button is announced by the Power's name alone.
+- T-04, 13 December 2026: every gate in `openspec/casd.toml` ran on `613392b` (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 120.
+  - **What the four new stories in `SettingsTransfer.stories.svelte` show,** with real pointer, keyboard and file input:
+    - settings move between browsers: an export, imported into a store holding other settings and confirmed, leaves exactly the exported settings, in the store and in storage; the dialog opens with focus on "Replace settings";
+    - an import cancelled with the Cancel button, or with Escape, changes nothing;
+    - a file that is not JSON, and one that breaks a settings rule, each say the file could not be read, open no dialog and change nothing;
+    - a file over 64 KB is refused, and says so.
+  - **Six unit tests** for `transfer.ts` show that an exported file reads back exactly, that three kinds of invalid content are refused, and that a file of exactly 64 KB is read while a larger one is refused.
+  - **Mutation checks,** each reverted afterwards:
+    - importing without waiting for the confirmation failed the cancelled-import story;
+    - dropping the size check failed the 64 KB story and its unit test, because the oversized file is otherwise valid settings.
+  - **On the dev server,** with a headless Chromium script kept outside the repository:
+    - the browser downloaded `punya-commander.json`, holding the chosen Power;
+    - after clearing storage and reloading, importing that file and confirming restored it, with no console errors.
+
+    Controls pressed before the page has hydrated do nothing; the script waits for hydration first.
