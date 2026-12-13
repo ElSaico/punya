@@ -107,6 +107,26 @@
 />
 
 <Story
+	name="Power names stay on one line"
+	args={{ store: EMPTY, api: fakeApi(), newId }}
+	play={async ({ canvas, canvasElement }) => {
+		const nameHeight = (power: string) =>
+			canvas.getByRole('button', { name: power }).querySelector('.power')!.getBoundingClientRect()
+				.height;
+		// From a phone's width, where the Powers form one column, to a wide desktop.
+		for (let width = 320; width <= 1400; width += 20) {
+			canvasElement.style.width = `${width}px`;
+			await new Promise(requestAnimationFrame);
+			await expect({ width, height: nameHeight('Arissa Lavigny-Duval') }).toEqual({
+				width,
+				height: nameHeight('Yuri Grom')
+			});
+		}
+		canvasElement.style.width = '';
+	}}
+/>
+
+<Story
 	name="Autocomplete suggests stored systems"
 	args={{ store: EMPTY, api: fakeApi(), newId }}
 	play={async ({ canvas }) => {

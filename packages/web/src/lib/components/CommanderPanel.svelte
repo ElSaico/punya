@@ -179,9 +179,10 @@
 		margin: 0 0 0.75rem;
 		color: var(--color-text-strong);
 	}
+	/* Wide enough for "Arissa Lavigny-Duval" on one line; narrower screens get one column. */
 	.power-list {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
 		gap: 0.5rem;
 	}
 	.power {
