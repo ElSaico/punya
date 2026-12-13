@@ -2,7 +2,7 @@
 
 `packages/web` runs two Vitest projects. `server` runs in Node. `storybook` runs every story's `play` function in headless Chromium through `@vitest/browser-playwright`. Each story file gets its own tester frame, served by Vitest's Vite dev server on port 23315. The pinned versions are Vitest 5.1.2, Vite 8.4.0, Playwright 1.65.2 and Storybook 10.6.9.
 
-The root `pnpm test` runs `pnpm -r --no-bail test`, so the packages' suites run in parallel. Under it, about 1 run in 4 has a frame that fails to start up. The [design-system evidence](../archive/2026-12-12-design-system/tasks.md) records three forms of the failure:
+The root `pnpm test` runs `pnpm -r --no-bail test`, so the packages' suites run in parallel. Under it, about 1 run in 4 has a frame that fails to start up. The [design-system evidence](../2026-12-12-design-system/tasks.md) records three forms of the failure:
 
 - the frame is not ready within 60 seconds;
 - Chromium reports `Failed to fetch dynamically imported module` for Storybook's `setup-file-with-project-annotations.js`;

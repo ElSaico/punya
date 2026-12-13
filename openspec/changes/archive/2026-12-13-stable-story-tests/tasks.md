@@ -84,4 +84,4 @@ Approvals up to `0c0fe8e` are recorded in `proposal.md`, as reviewed at that rev
 
 ## Story coverage
 
-None: this change fixes the test tooling, from the evidence in the [archived design-system tasks](../archive/2026-12-12-design-system/tasks.md).
+None: this change fixes the test tooling, from the evidence in the [archived design-system tasks](../2026-12-12-design-system/tasks.md).

@@ -2,10 +2,12 @@ schema: spec-driven
 context: |
   This project follows CASD: read the CASD section of AGENTS.md before any work.
   Hold state: No hold. The developer (Bruno Marques) lifted the application hold on 10 December 2026.
-  Next eligible work: fix the intermittent failures of Vitest browser test frames to start up
-  under pnpm test (evidence in the archived design-system tasks.md). It needs framing and the
-  developer's written scope approval before implementation. Ticket 14 (production-infrastructure,
-  human operator) waits on the developer. Tickets 09 and 10 are archived.
+  Next eligible work: the intermittent container-suite failures under pnpm test (SIGSEGV in
+  db, api and listener workers; PostGIS containers stopping or reporting unhealthy), which the
+  developer attributes to I/O interference; evidence in the archived stable-story-tests tasks.md.
+  It needs framing and the developer's written scope approval before implementation.
+  Ticket 14 (production-infrastructure, human operator) waits on the developer.
+  Tickets 09 and 10 and stable-story-tests are archived.
   The developer owns product intent. Written confirmation in the working conversation
   is enough for material decisions; record a summary in the change's tasks.md with the reviewed Git revision.
   Each change keeps its implementation work in its own tasks.md.

@@ -1,6 +1,6 @@
 ## Why
 
-About 1 full `pnpm test` in 4 fails because a Vitest browser test frame does not start up properly. When that happens, a story file stops running, or its stories run without the Playwright provider's `locators.js`. The failures happen on unchanged code, so a red gate says nothing about the commit. Design-system was accepted under a waiver for them (see its [archived evidence](../archive/2026-12-12-design-system/tasks.md)), and every later change would need the same waiver. This change finds the root cause and fixes it.
+About 1 full `pnpm test` in 4 fails because a Vitest browser test frame does not start up properly. When that happens, a story file stops running, or its stories run without the Playwright provider's `locators.js`. The failures happen on unchanged code, so a red gate says nothing about the commit. Design-system was accepted under a waiver for them (see its [archived evidence](../2026-12-12-design-system/tasks.md)), and every later change would need the same waiver. This change finds the root cause and fixes it.
 
 ### Success condition
 
