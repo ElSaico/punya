@@ -178,3 +178,10 @@ Original story IDs: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, plus the header plac
     - The run followed the shutdown of a Storybook dev server started for the checks above.
     - Cause unconfirmed. A second attempt, starting Storybook, loading a story, stopping it and then running the web tests, passed all 141 tests and did not reproduce it.
   - **Gates, second run on `229e788`** (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 141.
+- T-07 review, round 2, 13 December 2026: the developer reported that, depending on the panel's width, Arissa Lavigny-Duval's surname split at the hyphen and made the first row of Power buttons taller.
+  - **Cause:** at the 1.125rem label size her button needs 268 px on one line, but the Power columns could shrink to 14rem (224 px).
+  - **Change,** in `b35789d`: the columns now start at 17.5rem, or the full width when the panel is narrower.
+  - **New story,** "Power names stay on one line": it widens the panel from 320 px to 1400 px in 20 px steps, and checks at each width that her name is as tall as a one-line name.
+    - With the old 14rem columns the story failed at 500 px (44 px against 30); the change was then restored.
+    - Below 320 px a single column cannot fit her name, and it may wrap.
+  - **Gates on `b35789d`** (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 142.
