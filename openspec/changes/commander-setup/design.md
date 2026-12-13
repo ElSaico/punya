@@ -76,6 +76,12 @@ The input follows the ARIA combobox pattern, so it works by keyboard and with sc
   - The subtitle lists `operationsFor(activity, pledgedPower)`.
   - Each tile is disabled, using the design system's unavailable state, until ticket 12 adds the Activity pages.
 
+### Text inputs glow on hover
+
+V1-10-03 made every interactive component, inputs included, invert to the accent on hover. In the game, the accent fill marks where the cursor sits on buttons, rows and tiles, but no form field is ever filled with it. TextInput therefore keeps its fill and text colours on hover, and its accent border glows outward, the outer half of the focus glow. Unavailable text inputs stay grey on hover. Buttons and tiles are unchanged.
+
+**Alternatives:** no hover change at all, or darker fields with no fill on hover. The developer chose the glow on 13 December 2026.
+
 ### Tests
 
 Each component gets Storybook stories with interaction tests in `pnpm test`:

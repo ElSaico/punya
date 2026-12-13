@@ -49,12 +49,13 @@ Storybook interaction tests in `pnpm test` show each of these. API tests show th
 - **Header strip:** the Power, with its insignia, accent and a switcher; the Reference System; the active Ship Profile; and the Cycle countdown.
 - **Activity tiles:** one per v1 Activity, with its Operations for the Pledged Power, in the unavailable state until ticket 12.
 - **Unpledged gate:** without a Pledged Power, every page other than home leads back to home.
+- **Text input hover:** text inputs no longer fill with the accent on hover; their border glows instead, as the developer asked while reviewing the home page. Buttons and tiles keep the accent fill, as the game's cursor highlight does.
 - **API access from the browser:** the API answers cross-origin GET requests from the site's configured origins only. The web app reads the API's address from a public setting.
 
 ## Capabilities
 
 - **New:** `commander-setup`.
-- **Modified:** `reference-system` (REF-04 added).
+- **Modified:** `reference-system` (REF-04 added) and `design-system` (V1-10-03: text inputs glow on hover instead of inverting).
 
 ## Impact
 

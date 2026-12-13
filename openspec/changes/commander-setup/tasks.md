@@ -42,7 +42,10 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - one tile per v1 Activity, with `operationsFor` listed for the Pledged Power;
     - the tiles update when the Power changes;
     - no tile can be activated by pointer or keyboard.
-- [ ] 1.7 T-07 Developer review of the home page. Owner: developer. Blockers: T-03 to T-06.
+- [ ] 1.8 T-08 Text input hover. Owner: agent. Blockers: none.
+  - **Scope:** the modified V1-10-03: TextInput keeps its fill on hover and its border glows outward; an unavailable one stays grey.
+  - **Check:** stories show, with the real pointer, each new V1-10-03 scenario, and that a button still inverts on hover.
+- [ ] 1.7 T-07 Developer review of the home page. Owner: developer. Blockers: T-03 to T-06, T-08.
   - **Scope:** use the home page in Storybook or the dev server against a local API.
   - **Check:** the developer approves it, or lists changes, in the working conversation.
 
