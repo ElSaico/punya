@@ -35,3 +35,8 @@ export async function keyboard(keys: string): Promise<void> {
 	if (underVitest) await (await realEvents()).keyboard(keys);
 	else await storybookEvents.keyboard(keys);
 }
+
+export async function click(element: Element): Promise<void> {
+	if (underVitest) await (await realEvents()).click(element);
+	else await storybookEvents.click(element);
+}

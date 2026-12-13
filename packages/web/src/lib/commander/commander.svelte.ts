@@ -16,9 +16,17 @@ export type SettingsStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export class CommanderStore {
 	settings: CommanderSettings = $state(EMPTY_SETTINGS);
-	readonly #storage: SettingsStorage | undefined;
+	#storage: SettingsStorage | undefined;
 
 	constructor(storage?: SettingsStorage) {
+		if (storage) this.connect(storage);
+	}
+
+	/**
+	 * Keeps the settings in `storage` from now on, starting from what it holds. The site renders on
+	 * the server first, without storage, and connects once it runs in the browser.
+	 */
+	connect(storage: SettingsStorage): void {
 		this.#storage = storage;
 		this.settings = read(storage);
 	}
@@ -41,10 +49,10 @@ export class CommanderStore {
 	}
 }
 
-function read(storage: SettingsStorage | undefined): CommanderSettings {
+function read(storage: SettingsStorage): CommanderSettings {
 	try {
-		const stored = storage?.getItem(STORAGE_KEY);
-		if (stored === null || stored === undefined) return EMPTY_SETTINGS;
+		const stored = storage.getItem(STORAGE_KEY);
+		if (stored === null) return EMPTY_SETTINGS;
 		return parseSettings(JSON.parse(stored)) ?? EMPTY_SETTINGS;
 	} catch {
 		// Unreadable storage or text that is not JSON: start over rather than break the site.

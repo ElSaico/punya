@@ -1,8 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, waitFor } from 'storybook/test';
-	import type { Resolution, SystemLookup } from '../api/client.ts';
-	import type { ReferenceSystem } from '../commander/settings.ts';
+	import { KNOWN_SYSTEMS as KNOWN, fakeApi } from '../testing/fakes.ts';
 	import { keyboard, tab } from '../testing/pointer.ts';
 	import ReferenceSystemInput from './ReferenceSystemInput.svelte';
 
@@ -10,31 +9,6 @@
 		title: 'Commander/Reference System',
 		component: ReferenceSystemInput
 	});
-
-	const KNOWN: ReferenceSystem[] = [
-		{ name: 'Sol', x: 0, y: 0, z: 0 },
-		{ name: 'Sothis', x: -352.8, y: 10.5, z: -346.3 },
-		{ name: 'Colonia', x: -9530.5, y: -910.3, z: 19808.1 }
-	];
-
-	/** Stands in for Punya's API: suggests and resolves from `KNOWN`, or is down. */
-	function fakeApi(down = false): SystemLookup & { prefixes: string[] } {
-		const prefixes: string[] = [];
-		return {
-			prefixes,
-			suggestSystems(prefix) {
-				prefixes.push(prefix);
-				if (down) return Promise.resolve([]);
-				const lower = prefix.toLowerCase();
-				return Promise.resolve(KNOWN.filter(({ name }) => name.toLowerCase().startsWith(lower)));
-			},
-			resolveSystem(name): Promise<Resolution> {
-				if (down) return Promise.resolve({ ok: false, reason: 'unreachable' });
-				const system = KNOWN.find((known) => known.name.toLowerCase() === name.toLowerCase());
-				return Promise.resolve(system ? { ok: true, system } : { ok: false, reason: 'not-found' });
-			}
-		};
-	}
 
 	/** Kept apart, so its story can check which prefixes it was asked about. */
 	const QUIET_API = fakeApi();

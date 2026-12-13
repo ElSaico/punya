@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CommanderStore, STORAGE_KEY, type SettingsStorage } from './commander.svelte.ts';
+import { memoryStorage } from '../testing/fakes.ts';
 import { EMPTY_SETTINGS, type CommanderSettings } from './settings.ts';
 
 const SETTINGS: CommanderSettings = {
@@ -10,23 +11,21 @@ const SETTINGS: CommanderSettings = {
 	activeShipProfileId: 'a'
 };
 
-function memoryStorage(initial?: string): SettingsStorage & { value: string | undefined } {
-	return {
-		value: initial,
-		getItem() {
-			return this.value ?? null;
-		},
-		setItem(_key: string, value: string) {
-			this.value = value;
-		}
-	};
-}
-
 describe('CommanderStore', () => {
 	it('round-trips settings through storage', () => {
 		const storage = memoryStorage();
 		new CommanderStore(storage).replace(SETTINGS);
 		expect(new CommanderStore(storage).settings).toEqual(SETTINGS);
+	});
+
+	it('reads storage it is connected to later, as the site does once it runs in the browser', () => {
+		const store = new CommanderStore();
+		expect(store.settings).toEqual(EMPTY_SETTINGS);
+		const storage = memoryStorage(JSON.stringify(SETTINGS));
+		store.connect(storage);
+		expect(store.settings).toEqual(SETTINGS);
+		store.replace({ ...SETTINGS, rank: 5 });
+		expect(JSON.parse(storage.value ?? '')).toEqual({ ...SETTINGS, rank: 5 });
 	});
 
 	it('writes under its own key', () => {
