@@ -11,7 +11,12 @@
 	const PROPERTIES = ['borderTopColor', 'color', 'backgroundColor'] as const;
 
 	function coloursOf(elements: Element[]): string[] {
-		return elements.flatMap((element) => PROPERTIES.map((p) => colourOf(element, p)));
+		// No fill is not a theme colour, so a transparent property has nothing to recolour.
+		return elements.flatMap((element) =>
+			PROPERTIES.filter((p) => getComputedStyle(element)[p] !== 'rgba(0, 0, 0, 0)').map((p) =>
+				colourOf(element, p)
+			)
+		);
 	}
 </script>
 

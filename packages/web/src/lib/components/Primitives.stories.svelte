@@ -64,6 +64,18 @@
 </Story>
 
 <Story
+	name="A panel has no fill"
+	play={async ({ canvas }) => {
+		const panel = canvas.getByRole('region', { name: 'Search' });
+		await expect(getComputedStyle(panel).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+	}}
+>
+	{#snippet template()}
+		<Panel title="Search"><p>Panels sit on the page, like the game's.</p></Panel>
+	{/snippet}
+</Story>
+
+<Story
 	name="Text input from the keyboard"
 	play={async ({ canvas }) => {
 		const input = canvas.getByRole('textbox', { name: 'Reference system' });

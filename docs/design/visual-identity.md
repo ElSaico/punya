@@ -46,7 +46,7 @@ All consulted on 11 December 2026.
   - station services are a grid of large tiles, each with an icon, a title and a dim subtitle.
 - **DW3** follows the same anatomy: bordered panels, grids of linked tiles, 1–2 px borders and a thick left border to mark a highlighted block.
 - **Punya:**
-  - panels have square corners and a one-pixel line border. Their title is white capitals at title size over a dim rule, like the game's Filters dialog (`…190834`); section headings are white capitals, like "Commodities list" and "Power standings" (`…190509`). The developer asked for this on 13 December 2026, while reviewing the commander-setup home page, in place of a raised header strip with no counterpart in the game;
+  - panels have square corners, a one-pixel line border and no fill, sitting on the page like the game's; only rows, tiles, buttons and fields are filled. Their title is white capitals at title size over a dim rule, like the game's Filters dialog (`…190834`); section headings are white capitals, like "Commodities list" and "Power standings" (`…190509`). The developer asked for this on 13 December 2026, while reviewing the commander-setup home page, in place of a raised header strip with no counterpart in the game;
   - Opportunities are table rows on the surface colour with a ruled header;
   - cards carry a three-pixel accent rule down their left side.
 

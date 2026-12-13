@@ -204,9 +204,9 @@
 			<div class="panel-head">Search</div>
 			<div class="panel-body">
 				<p>
-					A panel: hard corners, a thin line border, and a title in white capitals over a dim rule,
-					like the game's Filters dialog. Fields glow at the border on hover; only buttons and tiles
-					fill with the accent.
+					A panel: hard corners, a thin line border, no fill, and a title in white capitals over a
+					dim rule, like the game's Filters dialog. Fields glow at the border on hover; only buttons
+					and tiles fill with the accent.
 				</p>
 				<div class="buttons">
 					<button class="button" type="button">Default</button>
@@ -476,7 +476,7 @@
 
 	.panel {
 		border: 1px solid var(--color-line);
-		background: var(--color-surface);
+		background: none;
 		margin-bottom: 1rem;
 	}
 	.panel-head {

@@ -17,7 +17,8 @@
 
 <style>
 	.panel {
-		background: var(--color-surface);
+		/* No fill: in the game, panels sit on the dark screen; only rows, tiles and buttons are filled. */
+		background: none;
 		color: var(--color-text);
 		border: 1px solid var(--color-line);
 		border-radius: 0;
