@@ -48,6 +48,8 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
 
 ## Approvals
 
+- 13 December 2026: the developer approved commander-setup (V1-11-01 to V1-11-05, REF-04, the design with its security note and residual risks, and tasks T-01 to T-07) in the working conversation, after reviewing revision `11e2e89`.
+
 ## Evidence
 
 ## Story coverage
