@@ -46,7 +46,7 @@ All consulted on 11 December 2026.
   - station services are a grid of large tiles, each with an icon, a title and a dim subtitle.
 - **DW3** follows the same anatomy: bordered panels, grids of linked tiles, 1–2 px borders and a thick left border to mark a highlighted block.
 - **Punya:**
-  - panels have square corners and a one-pixel line border. Their title is accent capitals over an accent rule, with no fill, like the game's "Service Tariff" (`…183913`). The developer asked for this on 13 December 2026, while reviewing the commander-setup home page; it replaces a raised header strip with no counterpart in the game;
+  - panels have square corners and a one-pixel line border. Their title is white capitals at title size over a dim rule, like the game's Filters dialog (`…190834`); section headings are white capitals, like "Commodities list" and "Power standings" (`…190509`). The developer asked for this on 13 December 2026, while reviewing the commander-setup home page, in place of a raised header strip with no counterpart in the game;
   - Opportunities are table rows on the surface colour with a ruled header;
   - cards carry a three-pixel accent rule down their left side.
 
@@ -59,6 +59,7 @@ All consulted on 11 December 2026.
 - **DW3:** a hovered button fills with orange and glows, and its text turns black. A hovered panel gains an orange border glowing inside and out. An active bordered element turns white.
 - **Punya,** as the developer revised them after reviewing the Identity page on 11 December 2026:
   - **hover:** buttons and tiles invert to the accent fill with dark text, and glow;
+  - **hover on a text input:** only the border glows. The game fills buttons, rows and tiles with the accent where the cursor sits, but never a form field; the developer chose this on 13 December 2026 (V1-10-03, modified in commander-setup);
   - **active or selected:** a raised fill with a three-pixel accent bar down the right edge;
   - **focus:** the accent border glowing inside and out, in place of an outset ring;
   - **unavailable:** neutral grey, which inverts on hover; the control cannot be activated.

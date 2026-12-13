@@ -22,14 +22,14 @@
 		border: 1px solid var(--color-line);
 		border-radius: 0;
 	}
-	/* Like the game's panel titles: accent capitals over a rule, with no fill. */
+	/* Like the game's dialog titles, such as "Filters": white capitals over a dim rule. */
 	.head {
-		color: var(--color-accent);
-		border-bottom: 1px solid var(--color-accent);
+		color: var(--color-text-strong);
+		border-bottom: 1px solid var(--color-line);
 		margin: 0 1rem;
-		padding: 0.75rem 0 0.375rem;
+		padding: 0.75rem 0 0.5rem;
 		font-family: var(--font-display);
-		font-size: var(--text-heading);
+		font-size: var(--text-title);
 		letter-spacing: var(--tracking-caps);
 		text-transform: uppercase;
 	}

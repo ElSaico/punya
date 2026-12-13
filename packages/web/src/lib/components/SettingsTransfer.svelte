@@ -125,13 +125,12 @@
 	dialog::backdrop {
 		background: oklch(0 0 0 / 0.6);
 	}
+	/* A dialog's title, like the game's "Filters". */
 	h2 {
 		margin: 0 0 0.75rem;
-		font-family: var(--font-display);
-		font-size: var(--text-label);
-		letter-spacing: var(--tracking-caps);
-		text-transform: uppercase;
-		color: var(--color-accent);
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--color-line);
+		font-size: var(--text-title);
 	}
 	p {
 		margin: 0 0 1rem;

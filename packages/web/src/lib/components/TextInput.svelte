@@ -41,13 +41,9 @@
 	.input::placeholder {
 		color: var(--color-text-muted);
 	}
+	/* Unlike buttons, a field never fills with the accent: the game's forms never do. */
 	.input:hover {
-		background: var(--color-accent);
-		color: var(--color-on-accent);
 		box-shadow: var(--glow) var(--color-accent);
-	}
-	.input:hover::placeholder {
-		color: var(--color-on-accent);
 	}
 	/* While typing, focus wins over hover so the text stays readable. */
 	.input:focus-visible,
@@ -65,9 +61,5 @@
 		border-color: var(--color-disabled);
 		box-shadow: none;
 		cursor: not-allowed;
-	}
-	.input:disabled:hover {
-		background: var(--color-disabled-text);
-		color: var(--color-disabled);
 	}
 </style>

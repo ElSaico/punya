@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { tab, keyboard } from '../testing/pointer.ts';
+	import { hover, keyboard, realPointer, tab, unhover } from '../testing/pointer.ts';
 	import { expect } from 'storybook/test';
 	import Badge from './Badge.svelte';
 	import Button from './Button.svelte';
@@ -12,6 +12,11 @@
 	const { Story } = defineMeta({ title: 'Primitives/All' });
 
 	let system = $state('');
+
+	const colours = (element: Element) => {
+		const { backgroundColor, color } = getComputedStyle(element);
+		return { backgroundColor, color };
+	};
 
 	function borderWidths(element: Element): number[] {
 		const style = getComputedStyle(element);
@@ -71,5 +76,48 @@
 >
 	{#snippet template()}
 		<TextInput label="Reference system" bind:value={system} />
+	{/snippet}
+</Story>
+
+<Story
+	name="Text input on hover"
+	play={async ({ canvas }) => {
+		if (!realPointer) return; // CSS :hover needs the real pointer of the test runner.
+		const input = canvas.getByRole('textbox', { name: 'Reference system' });
+		const button = canvas.getByRole('button', { name: 'Find' });
+		const field = colours(input);
+		const idle = colours(button);
+
+		await hover(input);
+		await expect(colours(input)).toEqual(field);
+		const glow = getComputedStyle(input).boxShadow;
+		await expect(glow).not.toBe('none');
+		await expect(glow).not.toContain('inset');
+
+		// Buttons still fill with the accent, like the game's cursor highlight.
+		await hover(button);
+		await expect(colours(button)).not.toEqual(idle);
+		await unhover(button);
+	}}
+>
+	{#snippet template()}
+		<TextInput label="Reference system" bind:value={system} />
+		<Button>Find</Button>
+	{/snippet}
+</Story>
+
+<Story
+	name="Unavailable text input on hover"
+	play={async ({ canvas }) => {
+		if (!realPointer) return;
+		const input = canvas.getByRole('textbox', { name: 'Reference system' });
+		const grey = colours(input);
+		await hover(input);
+		await expect(colours(input)).toEqual(grey);
+		await expect(getComputedStyle(input).boxShadow).toBe('none');
+	}}
+>
+	{#snippet template()}
+		<TextInput label="Reference system" value="Sol" disabled />
 	{/snippet}
 </Story>

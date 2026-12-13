@@ -39,15 +39,6 @@
 		display: grid;
 		gap: 0.75rem;
 	}
-	h2 {
-		margin: 0;
-		font-family: var(--font-display);
-		font-size: var(--text-label);
-		font-weight: normal;
-		letter-spacing: var(--tracking-caps);
-		text-transform: uppercase;
-		color: var(--color-text-muted);
-	}
 	.note {
 		margin: 0;
 		color: var(--color-text-muted);

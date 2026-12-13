@@ -134,7 +134,7 @@
 		</div>
 
 		<section class="ships" aria-labelledby="{id}-ships">
-			<h2 id="{id}-ships" class="label">Ship Profiles</h2>
+			<h2 id="{id}-ships">Ship Profiles</h2>
 			{#each settings.shipProfiles as profile (profile.id)}
 				<ShipProfileEditor
 					{profile}
