@@ -11,6 +11,7 @@ import {
 	type SiteActivity
 } from '@punya/domain';
 import { Hono, type Context } from 'hono';
+import { siteCors } from './cors.ts';
 import { resolveReferenceSystem } from './reference-system.ts';
 import { isServedRouteActivity, routeCandidates } from './route-opportunities.ts';
 import { siteCandidates } from './site-opportunities.ts';
@@ -37,15 +38,19 @@ export interface AppOptions {
 	now?: () => Date;
 	/** How EDSM and Spansh are reached; injectable for tests. */
 	fetch?: typeof fetch;
+	/** The site origins whose pages may read responses (REF-04); none by default. */
+	allowedOrigins?: readonly string[];
 }
 
 /** The REST API, without a server: `main.ts` serves it, tests call `request` on it. */
 export function createApp({
 	db,
 	now = () => new Date(),
-	fetch = globalThis.fetch
+	fetch = globalThis.fetch,
+	allowedOrigins = []
 }: AppOptions): Hono {
 	const app = new Hono();
+	app.use(siteCors(allowedOrigins));
 
 	/**
 	 * The Reference System named `name`, letting Cloudflare cache what follows; or the error response

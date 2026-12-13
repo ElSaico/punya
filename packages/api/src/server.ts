@@ -7,6 +7,8 @@ export interface ApiOptions {
 	databaseUrl: string;
 	/** The port to listen on; 0 picks a free one. */
 	port: number;
+	/** The site origins whose pages may read responses. */
+	allowedOrigins?: readonly string[];
 }
 
 export interface RunningApi {
@@ -16,10 +18,14 @@ export interface RunningApi {
 }
 
 /** Brings the database up to the latest schema, then serves the API. */
-export async function startApi({ databaseUrl, port }: ApiOptions): Promise<RunningApi> {
+export async function startApi({
+	databaseUrl,
+	port,
+	allowedOrigins = []
+}: ApiOptions): Promise<RunningApi> {
 	const connection = connect(databaseUrl);
 	await migrate(connection.db);
-	const app = createApp({ db: connection.db });
+	const app = createApp({ db: connection.db, allowedOrigins });
 	return new Promise((resolve) => {
 		const server = serve({ fetch: app.fetch, port }, (info: AddressInfo) => {
 			resolve({

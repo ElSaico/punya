@@ -117,7 +117,8 @@ export function profileNameError(raw: string): string | undefined {
 		: undefined;
 }
 
-function parseReferenceSystem(raw: unknown): ReferenceSystem | undefined {
+/** `raw` as a Reference System with a name and finite coordinates, or `undefined`. */
+export function parseReferenceSystem(raw: unknown): ReferenceSystem | undefined {
 	if (!isRecord(raw)) return undefined;
 	const { name, x, y, z } = raw;
 	if (typeof name !== 'string' || name.trim() === '') return undefined;
