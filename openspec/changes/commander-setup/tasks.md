@@ -210,3 +210,10 @@ Original story IDs: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, plus the header plac
     - "Unavailable text input on hover": the field keeps its grey and has no glow.
   - **Control:** with `TextInput.svelte` as it was before `e0f657a`, both stories failed. The new version was then restored.
   - **Dev server:** a screenshot with the rank field hovered showed the glow, the white panel title and the white section headings. It is not kept.
+- T-07 review, round 4, 13 December 2026: the developer clarified that round 3's point about orange backgrounds meant the panel itself, not the form fields. The input hover change (T-08, `00ce6d6` and `e0f657a`) therefore came from my misreading. The developer still chose it explicitly; whether it stays is for the developer to confirm.
+- **Change,** in `73ac731`:
+  - `Panel.svelte` has no fill, so panels sit on the page background like the game's, and only rows, tiles, buttons and fields are filled. The Identity page's sample panel and `docs/design/visual-identity.md` match.
+  - **New story,** "A panel has no fill", in `Primitives.stories.svelte`.
+  - The "Hue drives every colour" story failed at first, because the panel's transparent background does not change with the hue. It now skips transparent properties, which carry no theme colour; the panel's border and text are still checked.
+  - The contrast checks already pair every text token with the page background, so nothing new goes unchecked.
+- **Gates on `73ac731`** (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 145.
