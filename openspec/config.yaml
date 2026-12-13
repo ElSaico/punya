@@ -2,10 +2,10 @@ schema: spec-driven
 context: |
   This project follows CASD: read the CASD section of AGENTS.md before any work.
   Hold state: No hold. The developer (Bruno Marques) lifted the application hold on 10 December 2026.
-  Next eligible work: the intermittent container-suite failures under pnpm test (SIGSEGV in
-  db, api and listener workers; PostGIS containers stopping or reporting unhealthy), which the
-  developer attributes to I/O interference; evidence in the archived stable-story-tests tasks.md.
-  It needs framing and the developer's written scope approval before implementation.
+  Next eligible work: none until the developer decides. The container-suite failures recorded in
+  the archived stable-story-tests tasks.md came from a faulty memory module on the developer's
+  machine (confirmed by memtest86+ on 13 December 2026); with the bad page reserved, 20 full
+  pnpm test runs passed, so no change is needed for them.
   Ticket 14 (production-infrastructure, human operator) waits on the developer.
   Tickets 09 and 10 and stable-story-tests are archived.
   The developer owns product intent. Written confirmation in the working conversation
