@@ -33,7 +33,7 @@ All consulted on 11 December 2026.
 - **The game** sets almost everything in one squared, wide sans in capitals, with Sintony-like mixed case for longer descriptions (the Codex, the Powerplay overview). The clock and date stand apart from the panel text.
 - **DW3** sets headings, buttons and inputs in Eurostile, running text in Sintony, and Telegrama only for readouts: the countdown, the player counters, the date and time, and call signs.
 - **Punya:**
-  - Euro Caps, in capitals, for headings, labels and controls;
+  - Euro Caps, in capitals, for headings, labels and controls. Labels are 1.125rem, near the game's label size at 1080p, and headings 1.375rem; the developer found the first scale's 0.875rem labels too small on 13 December 2026;
   - Sintony for running text;
   - Telegrama for readouts: the Data Age, the Cycle countdown, timestamps and Merit estimates.
 - **Estimates:** they go in Telegrama because Sintony's tilde is flat enough to read `~120` as `-120`, and Euro Caps raises it like an accent. The Identity page shows the three side by side.
@@ -46,7 +46,7 @@ All consulted on 11 December 2026.
   - station services are a grid of large tiles, each with an icon, a title and a dim subtitle.
 - **DW3** follows the same anatomy: bordered panels, grids of linked tiles, 1–2 px borders and a thick left border to mark a highlighted block.
 - **Punya:**
-  - panels have square corners, a one-pixel line border and a raised header strip;
+  - panels have square corners and a one-pixel line border. Their title is accent capitals over an accent rule, with no fill, like the game's "Service Tariff" (`…183913`). The developer asked for this on 13 December 2026, while reviewing the commander-setup home page; it replaces a raised header strip with no counterpart in the game;
   - Opportunities are table rows on the surface colour with a ruled header;
   - cards carry a three-pixel accent rule down their left side.
 

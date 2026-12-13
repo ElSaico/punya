@@ -14,7 +14,7 @@
 	.error {
 		margin: 0.25rem 0 0;
 		min-height: 1lh;
-		font-size: var(--text-label);
+		font-size: var(--text-small);
 		color: var(--color-text-strong);
 	}
 </style>

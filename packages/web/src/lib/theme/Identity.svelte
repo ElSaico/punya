@@ -159,9 +159,9 @@
 			<dd class="t-display">Powerplay opportunities</dd>
 			<dt>Title · Euro Caps 1.5rem</dt>
 			<dd class="t-title">Acquisition near Sol</dd>
-			<dt>Heading · Euro Caps 1.125rem</dt>
+			<dt>Heading · Euro Caps 1.375rem</dt>
 			<dd class="t-heading">Bounty hunting</dd>
-			<dt>Label · Euro Caps 0.875rem, spaced capitals</dt>
+			<dt>Label · Euro Caps 1.125rem, spaced capitals</dt>
 			<dd class="t-label">Merits per kill</dd>
 			<dt>Body · Sintony 1rem</dt>
 			<dd class="t-body">
@@ -201,9 +201,9 @@
 	<section aria-labelledby="components">
 		<h2 id="components">Panel, button and tile</h2>
 		<div class="panel">
-			<div class="panel-head"><span class="t-label">Search</span></div>
+			<div class="panel-head">Search</div>
 			<div class="panel-body">
-				<p>A panel: hard corners, a thin line border, a capitalised header strip.</p>
+				<p>A panel: hard corners, a thin line border, a capitalised title over an accent rule.</p>
 				<div class="buttons">
 					<button class="button" type="button">Default</button>
 					<button class="button is-hover" type="button">Hover</button>
@@ -476,9 +476,14 @@
 		margin-bottom: 1rem;
 	}
 	.panel-head {
-		background: var(--color-surface-raised);
-		padding: 0.5rem 1rem;
-		border-bottom: 1px solid var(--color-line);
+		margin: 0 1rem;
+		padding: 0.75rem 0 0.375rem;
+		border-bottom: 1px solid var(--color-accent);
+		color: var(--color-accent);
+		font-family: var(--font-display);
+		font-size: var(--text-heading);
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
 	}
 	.panel-body {
 		padding: 1rem;

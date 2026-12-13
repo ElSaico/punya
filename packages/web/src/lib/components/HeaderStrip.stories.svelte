@@ -2,15 +2,18 @@
 	import { nextCycleTick } from '@punya/domain';
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, waitFor } from 'storybook/test';
-	import { CommanderStore } from '../commander/commander.svelte.ts';
 	import type { CommanderSettings } from '../commander/settings.ts';
-	import { memoryStorage } from '../testing/fakes.ts';
+	import { storeWith } from '../testing/fakes.ts';
 	import { selectOption } from '../testing/pointer.ts';
 	import HeaderStrip from './HeaderStrip.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Commander/Header strip',
-		component: HeaderStrip
+		component: HeaderStrip,
+		beforeEach: () => {
+			moving.time = new Date(TICK.getTime() - 2000);
+			for (const store of [CONTEXT, TICKING, SWITCHING, INCOMPLETE]) store.reset();
+		}
 	});
 
 	const SET_UP: CommanderSettings = {
@@ -23,9 +26,6 @@
 		],
 		activeShipProfileId: 'b'
 	};
-
-	const storeWith = (settings: CommanderSettings) =>
-		new CommanderStore(memoryStorage(JSON.stringify(settings)));
 
 	/** 6 days, 4 hours, 12 minutes and 9 seconds before a Cycle tick. */
 	const TICK = nextCycleTick(new Date('2026-12-13T12:00:00Z'));
@@ -44,12 +44,15 @@
 		return value;
 	}
 
+	const CONTEXT = storeWith(SET_UP);
+	const TICKING = storeWith(SET_UP);
 	const SWITCHING = storeWith(SET_UP);
+	const INCOMPLETE = storeWith({ version: 1, shipProfiles: [] });
 </script>
 
 <Story
 	name="The commander's context"
-	args={{ store: storeWith(SET_UP), now: () => FIXED }}
+	args={{ store: CONTEXT, now: () => FIXED }}
 	play={async ({ canvas }) => {
 		const header = canvas.getByRole('banner');
 		await expect(canvas.getByRole('combobox', { name: 'Pledged Power' })).toHaveValue(
@@ -69,7 +72,7 @@
 
 <Story
 	name="The countdown passes the tick"
-	args={{ store: storeWith(SET_UP), now: () => moving.time, refreshMs: 10 }}
+	args={{ store: TICKING, now: () => moving.time, refreshMs: 10 }}
 	play={async ({ canvas }) => {
 		const countdown = canvas.getByRole('banner').querySelector('time')!;
 		await expect(countdown).toHaveTextContent('00:00:02');
@@ -97,7 +100,7 @@
 
 <Story
 	name="Incomplete settings"
-	args={{ store: storeWith({ version: 1, shipProfiles: [] }), now: () => FIXED }}
+	args={{ store: INCOMPLETE, now: () => FIXED }}
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('combobox', { name: 'Pledged Power' })).toHaveValue('');
 		await expect(canvas.queryByRole('img')).toBeNull();

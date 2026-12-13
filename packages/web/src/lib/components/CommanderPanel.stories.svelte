@@ -1,23 +1,32 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, waitFor, within } from 'storybook/test';
-	import { CommanderStore } from '../commander/commander.svelte.ts';
 	import type { CommanderSettings, NamedShipProfile } from '../commander/settings.ts';
-	import { KNOWN_SYSTEMS, fakeApi, memoryStorage } from '../testing/fakes.ts';
+	import {
+		KNOWN_SYSTEMS,
+		fakeApi,
+		memoryStorage,
+		storeWith as resettable
+	} from '../testing/fakes.ts';
 	import PanelReload from '../testing/PanelReload.svelte';
 	import { click, keyboard } from '../testing/pointer.ts';
 	import CommanderPanel from './CommanderPanel.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Commander/Panel',
-		component: CommanderPanel
+		component: CommanderPanel,
+		beforeEach: () => {
+			RELOADED.value = undefined;
+			shipsMade = 0;
+			for (const store of [UNPLEDGED, EMPTY, WITH_SOL, RANKED, ONE_SHIP, THREE_SHIPS]) {
+				store.reset();
+			}
+		}
 	});
 
-	/** Names new Ship Profiles ship-1, ship-2… */
-	function counter() {
-		let next = 0;
-		return () => `ship-${++next}`;
-	}
+	/** Names new Ship Profiles ship-1, ship-2… within a run. */
+	let shipsMade = 0;
+	const newId = () => `ship-${++shipsMade}`;
 
 	const SHIPS: NamedShipProfile[] = [
 		{ id: 'a', name: 'Cutter', landingPad: 'L', cargoCapacity: 720, jumpRangeLy: 18 },
@@ -25,10 +34,8 @@
 		{ id: 'c', name: 'Viper', landingPad: 'S', cargoCapacity: 8, jumpRangeLy: 12 }
 	];
 
-	function storeWith(settings: Partial<CommanderSettings>) {
-		const storage = memoryStorage(JSON.stringify({ version: 1, shipProfiles: [], ...settings }));
-		return Object.assign(new CommanderStore(storage), { storage });
-	}
+	const storeWith = (settings: Partial<CommanderSettings>) =>
+		resettable({ version: 1, shipProfiles: [], ...settings });
 
 	/** Selects what a field holds and types over it, as a commander would. */
 	async function retype(input: HTMLElement, text: string) {
@@ -37,6 +44,7 @@
 	}
 
 	const RELOADED = memoryStorage();
+	const UNPLEDGED = storeWith({});
 	const EMPTY = storeWith({});
 	const WITH_SOL = storeWith({ referenceSystem: KNOWN_SYSTEMS[0]! });
 	const RANKED = storeWith({ rank: 12 });
@@ -85,12 +93,12 @@
 		);
 	}}
 >
-	<PanelReload storage={RELOADED} api={fakeApi()} newId={counter()} />
+	<PanelReload storage={RELOADED} api={fakeApi()} {newId} />
 </Story>
 
 <Story
 	name="An unpledged visitor is asked for a Power"
-	args={{ store: storeWith({}), api: fakeApi(), newId: counter() }}
+	args={{ store: UNPLEDGED, api: fakeApi(), newId }}
 	play={async ({ canvas }) => {
 		await expect(canvas.getByText(/^Pick the Power you are pledged to/)).toBeVisible();
 		await click(canvas.getByRole('button', { name: 'Jerome Archer' }));
@@ -100,7 +108,7 @@
 
 <Story
 	name="Autocomplete suggests stored systems"
-	args={{ store: EMPTY, api: fakeApi(), newId: counter() }}
+	args={{ store: EMPTY, api: fakeApi(), newId }}
 	play={async ({ canvas }) => {
 		await click(canvas.getByRole('combobox', { name: 'Reference System' }));
 		await keyboard('Co');
@@ -111,7 +119,7 @@
 
 <Story
 	name="An unknown system is not saved"
-	args={{ store: WITH_SOL, api: fakeApi(), newId: counter() }}
+	args={{ store: WITH_SOL, api: fakeApi(), newId }}
 	play={async ({ canvas }) => {
 		await retype(canvas.getByRole('combobox', { name: 'Reference System' }), 'Nowhere{Enter}');
 		await expect(await canvas.findByText('No system named Nowhere was found.')).toBeVisible();
@@ -121,7 +129,7 @@
 
 <Story
 	name="Rank left blank is unset"
-	args={{ store: RANKED, api: fakeApi(), newId: counter() }}
+	args={{ store: RANKED, api: fakeApi(), newId }}
 	play={async ({ canvas }) => {
 		const rank = canvas.getByRole('textbox', { name: 'Rank' });
 		await expect(rank).toHaveValue('12');
@@ -134,7 +142,7 @@
 
 <Story
 	name="Invalid values are explained and not saved"
-	args={{ store: ONE_SHIP, api: fakeApi(), newId: counter() }}
+	args={{ store: ONE_SHIP, api: fakeApi(), newId }}
 	play={async ({ canvas }) => {
 		const cases: [string, string, string][] = [
 			['Cargo capacity (t)', '-5', 'Cargo capacity is a whole number of tons, 0 or more'],
@@ -162,7 +170,7 @@
 
 <Story
 	name="Deleting the active Ship Profile"
-	args={{ store: THREE_SHIPS, api: fakeApi(), newId: counter() }}
+	args={{ store: THREE_SHIPS, api: fakeApi(), newId }}
 	play={async ({ canvas }) => {
 		const krait = canvas.getByRole('group', { name: 'Krait · active' });
 		await click(within(krait).getByRole('button', { name: 'Delete' }));

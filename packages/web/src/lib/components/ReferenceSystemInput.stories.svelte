@@ -7,7 +7,8 @@
 
 	const { Story } = defineMeta({
 		title: 'Commander/Reference System',
-		component: ReferenceSystemInput
+		component: ReferenceSystemInput,
+		beforeEach: () => QUIET_API.reset()
 	});
 
 	/** Kept apart, so its story can check which prefixes it was asked about. */

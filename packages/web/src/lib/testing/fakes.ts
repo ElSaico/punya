@@ -1,7 +1,7 @@
 /** Stand-ins for the browser's storage and Punya's API, shared by unit tests and stories. */
 import type { Resolution, SystemLookup } from '../api/client.ts';
-import type { SettingsStorage } from '../commander/commander.svelte.ts';
-import type { ReferenceSystem } from '../commander/settings.ts';
+import { CommanderStore, type SettingsStorage } from '../commander/commander.svelte.ts';
+import type { CommanderSettings, ReferenceSystem } from '../commander/settings.ts';
 
 /** Storage for one key, whose stored text tests can read. */
 export function memoryStorage(initial?: string): SettingsStorage & { value: string | undefined } {
@@ -16,6 +16,21 @@ export function memoryStorage(initial?: string): SettingsStorage & { value: stri
 	};
 }
 
+/**
+ * A store over its own storage, starting from `settings`. Stories call `reset` before each run:
+ * Storybook keeps modules loaded between visits, so a run must not inherit the last one's changes.
+ */
+export function storeWith(settings: CommanderSettings) {
+	const storage = memoryStorage();
+	const store = new CommanderStore(storage);
+	const reset = () => {
+		storage.value = JSON.stringify(settings);
+		store.connect(storage);
+	};
+	reset();
+	return Object.assign(store, { storage, reset });
+}
+
 export const KNOWN_SYSTEMS: ReferenceSystem[] = [
 	{ name: 'Sol', x: 0, y: 0, z: 0 },
 	{ name: 'Sothis', x: -352.8, y: 10.5, z: -346.3 },
@@ -23,10 +38,14 @@ export const KNOWN_SYSTEMS: ReferenceSystem[] = [
 ];
 
 /** Suggests and resolves from `KNOWN_SYSTEMS`, or acts as if the API were down. */
-export function fakeApi(down = false): SystemLookup & { prefixes: string[] } {
+export function fakeApi(down = false): SystemLookup & { prefixes: string[]; reset(): void } {
 	const prefixes: string[] = [];
 	return {
 		prefixes,
+		/** Forgets the prefixes asked about, for the next run. */
+		reset() {
+			prefixes.length = 0;
+		},
 		suggestSystems(prefix) {
 			prefixes.push(prefix);
 			if (down) return Promise.resolve([]);

@@ -22,13 +22,14 @@
 		border: 1px solid var(--color-line);
 		border-radius: 0;
 	}
+	/* Like the game's panel titles: accent capitals over a rule, with no fill. */
 	.head {
-		background: var(--color-surface-raised);
 		color: var(--color-accent);
-		border-bottom: 1px solid var(--color-line);
-		padding: 0.5rem 1rem;
+		border-bottom: 1px solid var(--color-accent);
+		margin: 0 1rem;
+		padding: 0.75rem 0 0.375rem;
 		font-family: var(--font-display);
-		font-size: var(--text-label);
+		font-size: var(--text-heading);
 		letter-spacing: var(--tracking-caps);
 		text-transform: uppercase;
 	}

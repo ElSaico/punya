@@ -122,6 +122,7 @@
 			<div>
 				<TextInput
 					label="Rank"
+					width="7rem"
 					bind:value={() => rank.text, typeRank}
 					inputmode="numeric"
 					placeholder="Not given"
@@ -190,10 +191,14 @@
 		text-align: left;
 	}
 	.row {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-		gap: 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem 2rem;
 		align-items: start;
+	}
+	.row > :global(:first-child) {
+		flex: 1 1 20rem;
+		max-width: 32rem;
 	}
 	.ships {
 		display: grid;

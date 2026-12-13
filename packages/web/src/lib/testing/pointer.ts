@@ -11,6 +11,12 @@ const underVitest = '__vitest_browser_runner__' in globalThis;
 /** Whether hover moves a real pointer, so CSS `:hover` styles can be checked. */
 export const realPointer = underVitest;
 
+/**
+ * Whether keys are really pressed. The browser acts on some only when they are: a synthetic Escape
+ * does not close a modal `<dialog>`.
+ */
+export const realKeyboard = underVitest;
+
 async function realEvents() {
 	return (await import('vitest/browser')).userEvent;
 }

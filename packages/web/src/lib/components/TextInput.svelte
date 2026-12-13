@@ -4,15 +4,17 @@
 	interface Props extends Omit<HTMLInputAttributes, 'class' | 'value'> {
 		label: string;
 		value?: string;
+		/** The input's width, in any CSS length, for values with a known size such as numbers. */
+		width?: string;
 	}
 
-	let { label, value = $bindable(''), type = 'text', ...rest }: Props = $props();
+	let { label, value = $bindable(''), width, type = 'text', ...rest }: Props = $props();
 	const id = $props.id();
 </script>
 
 <div class="field">
 	<label for={id}>{label}</label>
-	<input {id} class="input" {type} bind:value {...rest} />
+	<input {id} class="input" style:width {type} bind:value {...rest} />
 </div>
 
 <style>

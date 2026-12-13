@@ -95,6 +95,7 @@
 		<div>
 			<TextInput
 				label="Cargo capacity (t)"
+				width="7rem"
 				bind:value={() => cargo.text, typeCargo}
 				inputmode="numeric"
 				aria-invalid={cargoProblem !== undefined}
@@ -105,6 +106,7 @@
 		<div>
 			<TextInput
 				label="Jump range (ly)"
+				width="7rem"
 				bind:value={() => jumpRange.text, typeJumpRange}
 				inputmode="decimal"
 				aria-invalid={jumpRangeProblem !== undefined}
@@ -140,10 +142,13 @@
 		padding: 0 0.375rem;
 	}
 	.fields {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-		gap: 0.75rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 2rem;
 		align-items: start;
+	}
+	.fields > :first-child {
+		flex: 0 1 20rem;
 	}
 	.pads {
 		display: grid;
