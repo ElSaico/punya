@@ -11,7 +11,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - every V1-11-01 field rule is enforced;
     - a corrupt stored record yields empty settings;
     - deleting the active Ship Profile makes the first remaining one active.
-- [ ] 1.2 T-02 API access and the Reference System input. Owner: agent. Blockers: T-01.
+- [x] 1.2 T-02 API access and the Reference System input. Owner: agent. Blockers: T-01.
   - **Scope:**
     - `ALLOWED_ORIGINS` and Hono's `cors` middleware in the API (REF-04);
     - `PUBLIC_API_URL` and an API client in the web app;
@@ -61,6 +61,42 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - invalid settings are refused, and the store keeps what it had;
     - deleting the active Ship Profile makes the first remaining one active, and deleting the last leaves none active.
   - **Mutation checks:** making `withoutShipProfile` leave no profile active, and making the store skip validation, each failed its test. Both changes were reverted.
+- T-02, 13 December 2026: every gate ran on `90590e5` (same environment as T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 99.
+  - **The API (REF-04):** 13 tests in `packages/api/src/cors.test.ts` show:
+    - an allowed origin is named in the response, with `Vary: Origin`;
+    - another origin, and an empty configuration, are granted nothing;
+    - no credentials are allowed;
+    - a preflight offers only GET, and only the `Accept` header, whatever it asks for;
+    - `ALLOWED_ORIGINS` refuses anything that is not exactly an origin.
+  - **Mutation checks:** restoring Hono's default origin (`*`) failed 3 tests, and dropping `allowHeaders` failed the header test. Both were reverted.
+  - **Pinned defaults, observed on 13 December 2026:** Hono 4.13.23's `cors`, as read in its source and seen with `curl` against the app served by `@hono/node-server`.
+    - **Its defaults:**
+      - origin `*`;
+      - methods GET, HEAD, PUT, POST, DELETE, PATCH and QUERY;
+      - with no allowed headers set, it echoes whatever `Access-Control-Request-Headers` asks for;
+      - no credentials header unless enabled;
+      - `Vary: Origin` whenever the origin is not `*`.
+    - **What this change overrides:** origin to the configured list, methods to GET, and allowed headers to `Accept`, which stops the echo.
+    - **Seen on the running app, with `ALLOWED_ORIGINS=https://punya.uk`:**
+      - a GET from that origin got `access-control-allow-origin: https://punya.uk` and `vary: Origin`;
+      - a GET from another origin got only `vary: Origin`;
+      - a preflight asking for POST and `Authorization` got `access-control-allow-methods: GET` and `access-control-allow-headers: Accept`.
+    - With `ALLOWED_ORIGINS` empty, no allow-origin header was sent.
+  - **The web app:** 18 unit tests in `src/lib/api/client.test.ts` and the settings tests show:
+    - the client sends the prefix and an escaped name;
+    - it keeps only valid systems;
+    - it turns a 404 into "not found", and a 502, a network failure or an invalid body into "unreachable".
+  - **The combobox:** 6 stories show:
+    - suggestions appear for a prefix and can be chosen with the arrow keys and Enter, which marks `aria-selected` and `aria-activedescendant`;
+    - a click on a suggestion chooses it;
+    - Escape closes the list;
+    - a one-letter prefix asks for nothing;
+    - an unknown name, and an unreachable API, each show their message and leave the value unsaved.
+  - **Mutation checks:** dropping the hand-off of the resolved system, and making Enter ignore the highlighted option, failed two stories. Both were reverted.
+  - **Departures from `design.md`, for the developer's review at acceptance:**
+    - SvelteKit 3.4.1 has no `$env/static/public`. `PUBLIC_API_URL` is declared in `src/env.ts` with `defineEnvVars`, read when the app starts, and validated as an http(s) address. It is imported from `$app/env/public`.
+    - The API allows the `Accept` header, which the design called "no extra allowed headers". Listing it is what stops Hono echoing other headers.
+    - The security note's "Pinned defaults" line is still a placeholder. The observations above fill it.
 
 ## Story coverage
 
