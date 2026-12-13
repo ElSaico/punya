@@ -7,7 +7,7 @@ context: |
   developer's written scope approval before implementation. Ticket 14 (production-infrastructure,
   human operator) waits on the developer. Tickets 09 and 10 are archived.
   The developer owns product intent. Written confirmation in the working conversation
-  is enough for material decisions; record a summary with the reviewed Git revision.
+  is enough for material decisions; record a summary in the change's tasks.md with the reviewed Git revision.
   Each change keeps its implementation work in its own tasks.md.
   Adopted behavior is in openspec/specs. Use the project glossary and ADRs.
   Preserve uncertainty in game observations.
@@ -15,7 +15,6 @@ rules:
   proposal:
     - State the observable success condition and the affected requirement IDs.
     - List assumptions or alternative readings that could change the result, and the open questions.
-    - Record the developer's approval as a summary naming what, who, when, where and the reviewed Git revision.
   specs:
     - Requirement headings carry only the ID; retitle with RENAMED and never reuse a removed ID.
     - Give every requirement at least one scenario with WHEN and THEN.
@@ -26,6 +25,7 @@ rules:
   tasks:
     - Write vertical slices that can each be checked on their own, with explicit blockers.
     - Each task names its observable check; record evidence with the revision, environment and result.
+    - Record the developer's approval under the approval task, as a summary naming what, who, when, where and the reviewed Git revision; never in the proposal, design or deltas.
 operations:
   apply:
     guidance:
