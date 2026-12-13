@@ -14,7 +14,7 @@ Series run the full `pnpm test` from the project root on the developer's machine
     - write up the cause, citing the logs.
   - **Check:** the evidence names the failing request or step and why it fails, and says whether the Storybook server or load plays a part.
   - **If the cause cannot be found:** record what was ruled out, and take the change back to the developer.
-- [ ] 1.3 T-03 Fix the cause. Owner: agent. Blockers: T-02.
+- [x] 1.3 T-03 Fix the cause. Owner: agent. Blockers: T-02.
   - **Scope:** the root `test` script runs the browser suite after the other packages' suites, as `design.md` describes.
   - **Check:**
     - a deliberately failing test in one of the other packages, and then one in a web story, each make `pnpm test` exit with a failure, while every suite still runs; both are then removed;
@@ -26,6 +26,7 @@ Series run the full `pnpm test` from the project root on the developer's machine
 Approvals up to `0c0fe8e` are recorded in `proposal.md`, as reviewed at that revision. From kit 0.4.2 on, they are recorded here.
 
 - 12 December 2026, after T-02: the developer re-approved the revised OPS-02, design and T-03 in the working conversation, after reviewing revision `0c0fe8e`. The browser suite runs after the other packages' suites, and the db worker's SIGSEGV moves to a separate change. This record was first written in `proposal.md` (`d7b6111`) and moved here with the kit 0.4.3 update.
+- 13 December 2026, at acceptance: the developer approved the design as it stands at `bf7005c`, including the `--no-sort` sentence added during T-03, in the working conversation. Their reason: the fix is an improvement.
 
 ## Evidence
 
@@ -68,6 +69,18 @@ Approvals up to `0c0fe8e` are recorded in `proposal.md`, as reviewed at that rev
     - api: `app.test.ts` failed when its PostGIS container stopped mid-test (HTTP 409), and 53 tests passed with 14 skipped;
     - listener: `eddn/ingest.test.ts` failed when a container's health check reported "unhealthy", and 35 tests passed with 14 skipped.
   - Result: failed. These are the container-suite failures the developer moved to a separate change, but they leave T-03's gate check unmet until the developer decides.
+- **Waiver,** 13 December 2026: the developer (Bruno Marques) waived the container-suite failures in the working conversation.
+  - **What it covers:** SIGSEGV in api or listener workers, and PostGIS containers that stop mid-test or report "unhealthy". That includes the failed `pnpm test` gate on `fe97c0a`.
+  - **Scope:** this change's acceptance only.
+  - **Reason:** the developer attributes them to I/O interference on the machine.
+  - **The failed results stay recorded above.** The container suites' reliability belongs to a separate change.
+- Accepted, 13 December 2026: the developer accepted stable-story-tests at `bf7005c` in the working conversation. They had seen:
+  - the 40 runs without a story-frame start-up failure, with run 15 waived;
+  - the deliberate-failure checks;
+  - the gate results;
+  - the container-suite failures.
+
+  **Conditions:** the two waivers above.
 
 ## Story coverage
 
