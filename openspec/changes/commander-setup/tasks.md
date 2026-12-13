@@ -42,7 +42,7 @@ Story checks run as Storybook interaction tests in headless Chromium through `pn
     - one tile per v1 Activity, with `operationsFor` listed for the Pledged Power;
     - the tiles update when the Power changes;
     - no tile can be activated by pointer or keyboard.
-- [ ] 1.8 T-08 Text input hover. Owner: agent. Blockers: none.
+- [x] 1.8 T-08 Text input hover. Owner: agent. Blockers: none.
   - **Scope:** the modified V1-10-03: TextInput keeps its fill on hover and its border glows outward; an unavailable one stays grey.
   - **Check:** stories show, with the real pointer, each new V1-10-03 scenario, and that a button still inverts on hover.
 - [ ] 1.7 T-07 Developer review of the home page. Owner: developer. Blockers: T-03 to T-06, T-08.
@@ -188,3 +188,25 @@ Original story IDs: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, plus the header plac
     - With the old 14rem columns the story failed at 500 px (44 px against 30); the change was then restored.
     - Below 320 px a single column cannot fit her name, and it may wrap.
   - **Gates on `b35789d`** (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 142.
+- T-07 review, round 3, 13 December 2026: the developer said:
+  - the "Service Tariff" text that round 1 cited is not a panel title, only a heading for the tariffs below it;
+  - `h2` is unstyled;
+  - no in-game form has a solid orange background.
+
+  Asked to clarify, in the working conversation they chose:
+  - a shared `h2` style for section headings;
+  - text inputs that only glow at the border on hover;
+  - panel titles in the style of the game's Filters dialog.
+
+  The input hover changes V1-10-03, so a design-system delta, a design decision and T-08 were added in `00ce6d6`, for the developer's approval.
+
+- **Changes made,** in `e0f657a`:
+  - **Headings:** the theme now styles every `h2` as a section heading in white capitals at heading size, like the game's "Commodities list" and "Power standings". Before this, the theme set only their font, so they looked like field labels. "Activities" and "Ship Profiles" use it; the import dialog's title is the same at title size over a dim rule.
+  - **Panel titles:** white capitals at title size over a dim rule, like the game's "Filters" dialog title (`…190834`), in place of round 1's accent title over an accent rule. The Identity page's sample panel and `docs/design/visual-identity.md` are updated to match.
+  - **Text inputs (T-08):** on hover, a text input keeps its fill and text colours and its border glows outward. An unavailable one stays grey.
+- T-08, 13 December 2026: every gate in `openspec/casd.toml` ran on `e0f657a` (developer's machine, as for T-01). Result: passed. Test counts: domain 175, db 2, api 80, listener 49, web 144.
+  - **Two new stories in `Primitives.stories.svelte`,** using the real pointer:
+    - "Text input on hover": the hovered field keeps its colours and has an outer glow with no inner one, while a hovered button still changes colour;
+    - "Unavailable text input on hover": the field keeps its grey and has no glow.
+  - **Control:** with `TextInput.svelte` as it was before `e0f657a`, both stories failed. The new version was then restored.
+  - **Dev server:** a screenshot with the rank field hovered showed the glow, the white panel title and the white section headings. It is not kept.
